@@ -97,7 +97,8 @@ const isDir = statSync(input).isDirectory();
 const listPages = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? listPages(join(dir, e.name)) : e.name.endsWith('.html') ? [join(dir, e.name)] : []));
 const pageMatches = (f) => !onlyIds || matchesIds(basename(f, '.html')) || [...withoutCode(readFileSync(f, 'utf8')).matchAll(/data-frame="([^"]+)"/g)].some((m) => matchesIds(m[1]));
 const lotFilter = option('lot', null);
-const files = isDir ? listPages(input).filter((f) => !lotFilter || relative(input, f).split(/[\\/]/)[0] === lotFilter).filter(pageMatches) : [input];
+// Vues partielles (_changes/, _status/) : elles reprennent les sections du site complet, déjà contrôlées
+const files = isDir ? listPages(input).filter((f) => !relative(input, f).startsWith('_')).filter((f) => !lotFilter || relative(input, f).split(/[\\/]/)[0] === lotFilter).filter(pageMatches) : [input];
 
 const shots = [];
 const framePngs = [];

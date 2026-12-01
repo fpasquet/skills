@@ -5,7 +5,10 @@ Moins de 200 lignes : renvoyer vers les sources plutôt que recopier. Dernière 
 
 ## État
 
-Site construit dans `site/`, publié comme un seul artifact : {{URL}} (aussi dans `sources/site.json`).
+Site construit dans `site/`, publié {{comme un seul artifact : URL | sur un site statique : URL | les deux}} (aussi dans `sources/site.json` → `artifact`, `url`).
+
+- **Emplacement** : {{`specs/` de l'application <dépôt> (PR de specs, puis PR de code empilée) | dépôt de specs <dépôt>, dossier <projet>}}
+- **Publication** : {{artifact | site statique, déployé par la CI (preview par PR) | les deux}}
 
 | Lot | Sources | Écrans | Itération | Statut |
 |---|---|---|---|---|

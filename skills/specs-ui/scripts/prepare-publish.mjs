@@ -40,8 +40,9 @@ const stripEnvelope = (html) =>
 
 if (statSync(input).isDirectory()) {
   const siteDir = resolve(input);
-  // Pages et images ; les fichiers de suivi (.published.json, .build.json) ne se publient pas
-  const listPages = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.name.startsWith('.') ? [] : e.isDirectory() ? listPages(join(dir, e.name)) : e.name.endsWith('.html') || dir !== siteDir ? [join(dir, e.name)] : []));
+  // Pages et images ; les fichiers de suivi (.published.json, .build.json) et les vues partielles (_changes/, _status/,
+  // construites pour une revue ou un déploiement statique) ne se publient pas dans l'artifact
+  const listPages = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.name.startsWith('.') || (dir === siteDir && e.name.startsWith('_')) ? [] : e.isDirectory() ? listPages(join(dir, e.name)) : e.name.endsWith('.html') || dir !== siteDir ? [join(dir, e.name)] : []));
   const pages = listPages(siteDir).map((p) => relative(siteDir, p).split('\\').join('/')).sort();
   const hash = (path) => createHash('sha1').update(readFileSync(join(siteDir, path))).digest('hex');
   const statePath = join(siteDir, '.published.json');
@@ -64,6 +65,10 @@ if (statSync(input).isDirectory()) {
   if (second === '--check') {
     const site = JSON.parse(readFileSync(join(siteDir, '..', 'sources', 'site.json'), 'utf8'));
     const pending = [...(published['index.html'] !== hash('index.html') ? ['index.html'] : []), ...changed, ...removed.map((p) => `${p} (removed)`)];
+    if (!site.artifact && site.url) {
+      console.log(`Specs UI: no artifact, read on the static site ${site.url} (deployed by the CI).`);
+      process.exit(0);
+    }
     const where = site.artifact ? `artifact ${site.artifact}` : 'not published yet (no "artifact" in sources/site.json)';
     console.log(pending.length ? `Specs UI: ${pending.length} page(s) to publish, ${where}: ${pending.join(', ')}` : `Specs UI: published, up to date (${where}).`);
     process.exit(pending.length && process.argv.includes('--strict') ? 1 : 0);
