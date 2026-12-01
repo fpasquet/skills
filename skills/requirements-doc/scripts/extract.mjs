@@ -35,7 +35,9 @@ if (!existsSync(join(sourcesDir, 'site.json'))) {
 }
 const specs = readSpecs(specsDir);
 const { site, words } = specs;
+// Lien vers les specs : page de l'écran sur le site statique (site.json → url), sinon l'artifact
 const specsUrl = config.artifacts?.specs || site.artifact || '';
+const siteUrl = site.url ? site.url.replace(/\/?$/, '/') : '';
 const outDir = join(root, 'sources', 'generated');
 mkdirSync(outDir, { recursive: true });
 
@@ -128,7 +130,7 @@ const write = (file, content) => {
   written.push(`${file} (${Math.round(content.length / 1024)} Ko)`);
 };
 const header = (what) => `<!-- Généré par extract.mjs depuis les specs (${what}) : ne pas modifier, relancer l'extraction. -->\n\n`;
-const specsLink = (lot, screen) => (specsUrl ? `[specs](${specsUrl}) · \`${lot}/${screen}.html\`` : `\`${lot}/${screen}.html\``);
+const specsLink = (lot, screen) => (siteUrl ? `[specs](${siteUrl}${lot}/${screen}.html) · \`${lot}/${screen}.html\`` : specsUrl ? `[specs](${specsUrl}) · \`${lot}/${screen}.html\`` : `\`${lot}/${screen}.html\``);
 
 // Inventaire
 // Statut d'implémentation des écrans (specs : site.json → implementation, lot.json → status)

@@ -148,8 +148,11 @@ const destTop = git(existing, 'rev-parse', '--show-toplevel');
 const destFromApp = destTop ? posix(relative(destTop, dest)) || '.' : posix(relative(process.cwd(), dest));
 // La destination doit être dans le dépôt de l'application : sans son clone, ne pas créer de dossier fantôme, ni écrire
 // dans un dépôt qui contient aussi les specs (dépôt parent, ou dépôt de specs lui-même)
+// Seule exception : les specs dans l'application (dossier specs/ à la racine de son dépôt), où l'export est facultatif
+// et s'écrit dans le même dépôt, hors de specs/
 const within = (dir, parent) => dir === parent || dir.startsWith(parent + sep);
-if (!args.includes('--force') && (!destTop || (top && within(top, destTop)))) {
+const specsInApp = Boolean(top) && dirname(root) === join(top, 'specs') && destTop === top && !within(dest, dirname(root));
+if (!args.includes('--force') && !specsInApp && (!destTop || (top && within(top, destTop)))) {
   console.error(
     `${posix(relative(process.cwd(), dest))} is not in the application repository: ${destTop ? `the nearest git repository (${destTop}) also holds the specs` : 'no git repository there'}. Clone the application next to the specs repository or pass --to; --force writes anyway.`,
   );
@@ -158,11 +161,13 @@ if (!args.includes('--force') && (!destTop || (top && within(top, destTop)))) {
 const artifacts = Object.fromEntries(
   Object.entries({ ...config.artifacts, specs: config.artifacts?.specs || site.artifact }).filter(([key, url]) => url && key !== 'cdc'),
 );
-const link = (key, label) => (artifacts[key] ? `| ${label} | [artifact](${artifacts[key]}) |\n` : '');
+// Adresses de lecture : site statique (site.json → url, requirements.json → url) s'il est déployé, sinon artifact
+const readAt = { ...artifacts, ...(site.url ? { specs: site.url } : {}), ...(config.url ? { requirements: config.url } : {}) };
+const link = (key, label) => (readAt[key] ? `| ${label} | [${/^https:\/\/claude\.ai\//.test(readAt[key]) ? 'artifact' : 'site'}](${readAt[key]}) |\n` : '');
 let readme = `<!-- Généré par export.mjs (skill requirements-doc) depuis le cahier des charges : ne pas modifier ici. -->\n\n`;
 readme += `# ${product} · exigences de développement\n\n`;
 const byFeature = site.grouping === 'features';
-readme += `Extrait du cahier des charges pour l'équipe de développement et ses agents : règles et critères d'acceptation par ${wordsOf(site.grouping).one}, exigences non fonctionnelles, architecture et décisions techniques. Le document complet (${byFeature ? 'évolutions chiffrées' : 'lots chiffrés, planning'}, risques) se lit dans l'artifact du cahier des charges.\n\n`;
+readme += `Extrait du cahier des charges pour l'équipe de développement et ses agents : règles et critères d'acceptation par ${wordsOf(site.grouping).one}, exigences non fonctionnelles, architecture et décisions techniques. Le document complet (${byFeature ? 'évolutions chiffrées' : 'lots chiffrés, planning'}, risques) se lit ${config.url ? 'sur le site du cahier des charges' : "dans l'artifact du cahier des charges"}.\n\n`;
 readme += `| | |\n|---|---|\n`;
 if (version) readme += `| Version | ${version}${status ? ` (${status})` : ''} |\n`;
 readme += link('requirements', 'Cahier des charges') + link('specs', 'Specs UI') + link('prototype', 'Prototype');

@@ -70,8 +70,9 @@ const fill = (text) =>
   text
     .replaceAll('{{PRODUCT}}', product)
     .replaceAll('{{DATE}}', date)
-    .replaceAll('{{SPECS_LINK}}', links.specs ? `[artifact des specs](${links.specs})` : 'dossier `ui/` du projet')
-    .replaceAll('{{PROTOTYPE_LINK}}', links.prototype ? `[artifact du prototype](${links.prototype})` : 'aucun')
+    // Adresse de lecture : site statique (url) s'il est déployé, sinon artifact
+    .replaceAll('{{SPECS_LINK}}', site.url ? `[site des specs](${site.url})` : links.specs ? `[artifact des specs](${links.specs})` : 'dossier `ui/` du projet')
+    .replaceAll('{{PROTOTYPE_LINK}}', prototypeConfig?.url ? `[site du prototype](${prototypeConfig.url})` : links.prototype ? `[artifact du prototype](${links.prototype})` : 'aucun')
     .replaceAll('{{GROUPS}}', `${lots.length} ${lots.length > 1 ? words.plural : words.one}`)
     .replaceAll('{{SCREENS}}', String(screens))
     .replaceAll('{{STATES}}', String(states));

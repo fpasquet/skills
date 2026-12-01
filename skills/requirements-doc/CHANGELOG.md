@@ -1,5 +1,11 @@
 # Journal des versions
 
+## 2.6.0 · 01/12/2026
+
+- **Changements sur une branche** : `build.mjs --changes [<ref>]` écrit aussi `changes.md` et `changes.html`, ce qui a changé dans le cahier des charges depuis le point de départ de la branche (défaut : la branche par défaut du dépôt), modifications non commitées comprises. Identifiant par identifiant (RF, CA, NF, DT, RQ, dans les listes, les paragraphes et les tableaux) : ajouté, modifié (avant et après, mots changés surlignés dans la page), retiré, restauré ou supprimé (signalé : un identifiant ne disparaît jamais), puis le texte modifié hors identifiants, par section. Pour la revue d'une PR de specs et pour savoir ce qu'il reste à développer ; `stage.mjs` du skill `specs-ui` les reprend dans le site statique et le commentaire de PR. Le build simple reste identique octet pour octet ; la page HTML est produite par un module commun, `page.mjs`, et l'assemblage par `assembleSources`.
+- **Specs dans l'application** : avec `specs/requirements` dans le dépôt de l'application, l'export devient facultatif. `trace.mjs` analyse ce dépôt même quand `export.to` est renseigné, et `export.mjs` accepte une destination dans le même dépôt, hors de `specs/`. La doc décrit le cahier des charges dans la PR de specs, l'export et la traçabilité dans la PR de code.
+- **Site statique** : `requirements.json` → `url` (adresse du cahier des charges déployé) et `site.json` → `url` des specs remplacent l'artifact dans les liens : l'extraction renvoie chaque écran à sa page sur le site, l'index de l'export cite le site, et `prepare-publish.mjs --check` ne réclame pas d'artifact.
+
 ## 2.5.0 · 27/11/2026
 
 - **Specs découpées par fonctionnalités** (`site.json` → `"grouping": "features"`, `specs-ui` 3.10.0) : les libellés suivent (« fonctionnalité par fonctionnalité » en partie 3, colonne « Fonctionnalité » de l'inventaire, des points ouverts, de la couverture et du README de l'export), et `export.json` note le découpage pour `trace.mjs`.
