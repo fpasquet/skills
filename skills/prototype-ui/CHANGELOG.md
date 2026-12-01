@@ -1,5 +1,10 @@
 # Journal des versions
 
+## 2.7.0 · 01/12/2026
+
+- **Specs dans l'application** : le prototype vit dans `specs/prototype` quand les specs sont dans le dépôt de l'application, et passe par la PR de specs, jamais par une PR de code (`depot-specs.md` du skill `specs-ui` 3.11.0).
+- **Site statique** : le prototype peut se lire sur le site des specs déployé par la CI plutôt que dans un artifact (`stage.mjs` du skill `specs-ui` le range dans `prototype/`). `prototype.json` → `url` note son adresse, et `prepare-publish.mjs --check` ne réclame pas d'artifact quand elle est seule.
+
 ## 2.6.2 · 27/11/2026
 
 - **daisyUI** : `scripts/daisyui.mjs`, copie du module de `specs-ui` (3.10.0), applique les écarts du thème d'un produit existant déclarés par les specs (`site.json` → `daisyui.theme`) et charge les feuilles `join`, `glass` et les arrondis du thème depuis le dossier `utilities/` du paquet. Le prototype rend ainsi les mêmes classes que les maquettes et que l'application.
