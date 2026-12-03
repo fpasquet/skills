@@ -14,7 +14,7 @@ description: >
   tests, même sans prononcer le mot « cahier des charges ».
 metadata:
   author: fpasquet
-  version: "2.6.0"
+  version: "2.6.1"
 ---
 
 # Cahier des charges à partir des specs

@@ -18,7 +18,7 @@
  * (requirements.json → export.to, même avant le premier export, ou le dossier d'export lui-même) ; quand les specs
  * sont dans l'application (specs/requirements dans son dépôt), la racine de ce dépôt, avec ou sans export.
  * Sinon rien n'est analysé, et le script le dit. Les dossiers des specs, du prototype et du cahier des charges,
- * ainsi que node_modules, dist, build… sont ignorés.
+ * ainsi que node_modules, dist, build… et les fichiers ignorés par git sont écartés.
  *
  * Signale :
  *   - par groupe (lot ou fonctionnalité) : critères testés, seulement référencés, non couverts ;
@@ -29,6 +29,7 @@
  * --strict : code de sortie 1 s'il y a des identifiants inconnus ou retirés, des écrans livrés non testés ou un
  * export modifié à la main (CI).
  */
+import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync, existsSync, readdirSync, statSync, mkdirSync } from 'node:fs';
 import { join, resolve, relative, extname, sep, dirname } from 'node:path';
 import { createHash } from 'node:crypto';
@@ -118,6 +119,21 @@ const SKIP = new Set(['node_modules', '.git', 'dist', 'build', 'out', 'coverage'
 const EXTENSIONS = new Set(['.ts', '.tsx', '.js', '.jsx', '.mjs', '.cjs', '.mts', '.cts', '.vue', '.svelte', '.py', '.go', '.rb', '.php', '.java', '.kt', '.cs', '.rs', '.feature', '.sql', '.prisma', '.graphql', '.yml', '.yaml']);
 const excluded = [root, specsDir, prototypeDir].filter(Boolean).map((d) => d + sep);
 const isTest = (path) => /(?:^|[\\/])(?:__tests__|tests?|e2e|cypress|playwright)[\\/]|[.\-_](?:test|spec|e2e)\.[a-z]+$/i.test(path);
+// Fichiers ignorés par git (tests générés depuis les scénarios, sorties de build) : ils répètent les citations de leur
+// source, et un identifiant retiré y survit jusqu'à la génération suivante. Hors d'un dépôt git, rien n'est écarté.
+const ignoredBy = new Map(); // dépôt → Set des chemins absolus ignorés
+const gitIgnored = (file) => {
+  const repo = repoOf(dirname(file));
+  if (!repo) return false;
+  if (!ignoredBy.has(repo)) {
+    let listed = '';
+    try {
+      listed = execFileSync('git', ['ls-files', '--others', '--ignored', '--exclude-standard', '--directory', '-z'], { cwd: repo, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, stdio: ['ignore', 'pipe', 'ignore'] });
+    } catch {}
+    ignoredBy.set(repo, listed.split('\0').filter(Boolean).map((p) => resolve(repo, p)));
+  }
+  return ignoredBy.get(repo).some((p) => file === p || within(file, p.replace(/[\\/]$/, '')));
+};
 const citations = new Map(); // id → { tests: [file:line], code: [file:line] }
 let scanned = 0;
 for (const codeRoot of codeRoots) {
@@ -129,6 +145,7 @@ for (const codeRoot of codeRoots) {
     ? listFiles(codeRoot, (p, dir) => (dir ? !SKIP.has(p.split(sep).at(-1)) && !excluded.some((d) => (p + sep).startsWith(d)) : EXTENSIONS.has(extname(p))))
     : [codeRoot];
   for (const file of files) {
+    if (gitIgnored(file)) continue;
     scanned++;
     const text = readFileSync(file, 'utf8');
     if (!/(?:CA|RF|NF)-/.test(text)) continue;
