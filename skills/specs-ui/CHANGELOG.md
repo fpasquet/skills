@@ -1,5 +1,11 @@
 # Changelog
 
+## 3.12.0 · 3 déc. 2026
+
+- **`regroup.mjs`, points ouverts** : une section de points ouverts sans tableau (entrées en blocs ou en liste, texte libre) n'est plus perdue. Chaque entrée (ligne de tableau, élément de liste, bloc) va au groupe des écrans qu'elle cite s'ils sont tous dans le même, sinon à l'héritier de son lot ; le texte libre va à l'héritier. Les points d'un lot répartis entre plusieurs groupes sont signalés, et `"open": { "<lot>": "<groupe>" }` les garde ensemble (points communs à plusieurs groupes).
+- **`regroup.mjs`, règles** : `"rules": { "<lot>": { "<groupe>": ["<identifiant>", …] } }` répartit les règles d'un lot entre plusieurs groupes, les autres allant à l'héritier ; `--plan` liste les règles de chaque lot avec leur identifiant et leur rang. Les renvois « règle 4 », « règles 7 et 8 », « règles 9–13 » des fichiers d'un lot sont réécrits au rang de la règle dans son groupe, suivis du nom du groupe si elle est partie ailleurs ; un renvoi qui nomme un lot ou vise plusieurs groupes est signalé. La liste garde son indentation.
+- **`regroup.mjs`, contrôles** : rien n'est écrit si le nombre de règles ou de points ouverts change. Nouveaux avertissements : groupe sans en-tête à reprendre (`"intro"` dans le plan), en-tête gardé dont des écrans sont partis, texte d'en-tête, de points ouverts ou de commentaire de `<template>` qui parle encore de lots. Un groupe sans en-tête reprend la pastille de l'identité. Éprouvé sur un projet réel de six lots regroupés en huit fonctionnalités.
+
 ## 3.11.0 · 1 déc. 2026
 
 - **Specs dans l'application** : le dossier `specs/` du monorepo devient un emplacement à part entière, au même titre que le dépôt de specs, et non plus une ancienne disposition à déplacer. `depot-specs.md` décrit le choix, puis le circuit en deux PR : une **PR de specs** qui ne touche que `specs/`, relue sur sa preview et sa vue des changements, puis une **PR de code** créée depuis la branche de specs et ouverte vers elle, qui ne touche jamais `specs/`. Les statuts et les écarts découverts pendant l'implémentation vont sur la branche de specs, ou dans une PR de specs qui suit. Il décrit aussi la fusion squash, la séparation d'une branche mélangée, et la migration d'un dépôt de specs vers l'application (historique par `git subtree`, export facultatif, regroupement en fonctionnalités dans une PR à part).

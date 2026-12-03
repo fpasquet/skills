@@ -14,7 +14,7 @@ description: >
   statique (preview par PR) plutôt que dans un artifact.
 metadata:
   author: fpasquet
-  version: "3.11.0"
+  version: "3.12.0"
 ---
 
 # Specs UI maquettées en Tailwind
@@ -188,8 +188,8 @@ Les dossiers et `lot.json` gardent leur nom technique dans les deux cas. Le mobi
 
 **Changer de découpage** en cours de route (lots d'un produit désormais livré, groupes à réorganiser), projet commité :
 
-1. `node <skill>/scripts/regroup.mjs <projet>/ui --plan` écrit `<projet>/ui/regroup.json`, un groupe par lot actuel. Proposer les nouveaux groupes (nom de dossier, libellé, écrans dans l'ordre), les faire valider, puis les écrire dans ce fichier.
-2. `regroup.mjs <projet>/ui --dry-run`, puis sans option. Les écrans, leurs états, les ancres et les statuts ne changent pas. Chaque règle garde son identifiant dans `data-rf` (identifiant RF du cahier des charges) : ne jamais le retirer ni le copier sur une autre règle. Lire les avertissements : un en-tête de lot fusionné (introduction, parcours) est à reprendre à la main.
+1. `node <skill>/scripts/regroup.mjs <projet>/ui --plan` écrit `<projet>/ui/regroup.json`, un groupe par lot actuel, et liste les règles de chaque lot avec leur identifiant. Proposer les nouveaux groupes (nom de dossier, libellé, écrans dans l'ordre), les faire valider, puis les écrire dans ce fichier. Un lot réparti entre plusieurs groupes donne toutes ses règles au groupe qui reçoit le plus de ses écrans : proposer aussi la répartition de ses règles (`"rules": { "<lot>": { "<groupe>": ["<identifiant>", …] } }`), règle par règle selon l'écran qu'elle régit. Les points ouverts suivent les écrans qu'ils citent ; ceux d'un lot qui valent pour plusieurs groupes (points communs) restent ensemble avec `"open": { "<lot>": "<groupe>" }`.
+2. `regroup.mjs <projet>/ui --dry-run`, puis sans option. Les écrans, leurs états, les ancres et les statuts ne changent pas. Chaque règle garde son identifiant dans `data-rf` (identifiant RF du cahier des charges) : ne jamais le retirer ni le copier sur une autre règle. Les renvois « règle 4 » des écrans sont réécrits au rang de la règle dans son nouveau groupe. Rien n'est écrit si une règle ou un point ouvert se perdait. Traiter chaque avertissement : en-tête à reprendre (groupe sans en-tête, écrans partis ailleurs, en-tête d'un autre lot non fusionné), texte qui parle encore de lots, renvoi à une règle qui nomme un lot ou plusieurs groupes, points ouverts d'un lot répartis entre groupes.
 3. `build.mjs`, contrôle avec `capture.mjs`, puis mettre à jour `CONTEXTE.md` (tableau des groupes, inventaire, découpage) et supprimer `regroup.json`. La publication suivante retire de l'artifact les pages des anciens lots.
 4. Avec un cahier des charges : `regroup.mjs` du skill `requirements-doc`. Avec un prototype : `drift.mjs`, puis `--mark` une fois vérifié.
 
