@@ -2,7 +2,7 @@
 /**
  * Assemble le cahier des charges à partir de ses sources.
  *
- * Usage : node build.mjs <projet>/requirements
+ * Usage : node build.mjs <projet>/requirements [--changes [<ref>]]
  *
  * Lit <projet>/requirements/sources/*.md dans l'ordre de leur préfixe numérique (00-, 10-, 20-…), remplace chaque
  * <!-- include: generated/lot-sessions.md --> par le fichier indiqué (chemin relatif à <projet>/requirements/sources/),
@@ -10,17 +10,37 @@
  * <projet>/requirements/<output> (requirements.json → output, par défaut requirements.md). Les titres inclus sont décalés pour rester sous le titre qui les inclut :
  * <!-- include: generated/lot-sessions.md shift=0 --> pour ne pas décaler.
  * Ne pas lire le fichier produit : travailler dans les sources, puis lancer check.mjs.
+ *
+ * --changes [<ref>] : fait le build, puis écrit changes.md et changes.html dans <projet>/requirements/ : ce qui a
+ * changé dans le cahier des charges entre une référence git et l'arbre de travail (modifications non commitées
+ * comprises), identifiant par identifiant (RF, CA, NF, DT, RQ : ajouté, modifié, retiré, restauré, supprimé), plus
+ * les sections dont le texte a changé hors identifiants. Pour la revue d'une pull request de specs, ou pour savoir
+ * ce qu'il reste à développer. Comparaison avec la base commune de <ref> et de HEAD, comme une pull request
+ * GitHub ; sans <ref>, la branche par défaut du dépôt (origin/HEAD, sinon origin/main, sinon main). Ces deux
+ * fichiers ne se committent pas.
  */
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
-import { join, resolve, dirname } from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { render, inline } from './render.mjs';
+import { join, resolve } from 'node:path';
 import { loadConfig } from './config.mjs';
-import { anchorHeadings, include, sourceFiles } from './assemble.mjs';
+import { anchorHeadings, assembleSources, sourceFiles } from './assemble.mjs';
+import { buildPage } from './page.mjs';
+import { writeChanges } from './changes.mjs';
 
-const root = process.argv[2] && resolve(process.argv[2]);
+// Arguments : le dossier, puis --changes [<ref>] (ou --changes=<ref>)
+const args = process.argv.slice(2);
+const positional = [];
+let changes = null;
+for (let i = 0; i < args.length; i++) {
+  if (args[i] === '--changes') {
+    changes = { ref: null };
+    if (positional.length && args[i + 1] && !args[i + 1].startsWith('-')) changes.ref = args[++i];
+  } else if (args[i].startsWith('--changes=')) changes = { ref: args[i].slice('--changes='.length) || null };
+  else positional.push(args[i]);
+}
+if (changes && !changes.ref && positional[1]) changes.ref = positional[1];
+const root = positional[0] && resolve(positional[0]);
 if (!root || !existsSync(join(root, 'sources'))) {
-  console.error('Usage: node build.mjs <projet>/requirements   (the folder must contain sources/)');
+  console.error('Usage: node build.mjs <projet>/requirements [--changes [<ref>]]   (the folder must contain sources/)');
   process.exit(2);
 }
 const sourcesDir = join(root, 'sources');
@@ -29,7 +49,8 @@ const files = sourceFiles(sourcesDir);
 const missing = [];
 
 // Titres de niveau 2 et 3 : ancre explicite <a id> devant le texte, puis table des matières vers ces ancres
-const assembled = anchorHeadings(files.map((f) => include(sourcesDir, readFileSync(join(sourcesDir, f), 'utf8'), missing).trim()).join('\n\n'));
+const source = assembleSources(sourcesDir, missing);
+const assembled = anchorHeadings(source);
 let doc = assembled.text;
 const headings = assembled.headings;
 const toc = headings.map((h) => `${h.level === 3 ? '  ' : ''}- [${h.text.replace(/<[^>]+>/g, '')}](#${h.id})`).join('\n');
@@ -49,40 +70,21 @@ if (missing.length) console.log(`WARNING: missing included files: ${[...new Set(
 // copie du Markdown (complet ou par partie). Deux fichiers : <nom>.html (document complet, ouvrable en
 // local, diagrammes rendus par mermaid) et publish/<nom>.html (sans enveloppe, pour l'outil Artifact, qui
 // rend les diagrammes lui-même).
-const skillDir = join(dirname(fileURLToPath(import.meta.url)), '..');
-const template = readFileSync(join(skillDir, 'templates', 'page.html'), 'utf8');
 const product = (config.title ?? 'Produit').split('·')[0].trim();
-const parts = docWithoutToc.split(/^(?=## )/m);
-const intro = parts.shift();
-let partIndex = 0;
-const content = [
-  render(intro),
-  `<p class="legend"><span><strong class="id id-rf">RF</strong> règle fonctionnelle</span><span><strong class="id id-ca">CA</strong> critère d'acceptation</span><span><strong class="id id-nf">NF</strong> exigence non fonctionnelle</span><span><strong class="id id-dt">DT</strong> décision technique</span><span><strong class="id id-rq">RQ</strong> risque</span></p>`,
-  ...parts.map((part) => {
-    const html = render(part).replace(/^(<h2[^>]*>[\s\S]*?<\/h2>)/, `<div class="part-head">$1<button type="button" class="btn btn-small" data-copy-part="${partIndex}">Copier cette partie</button></div>`);
-    partIndex++;
-    return `<section class="part">${html}</section>`;
-  }),
-].join('\n');
-const nav = [];
-for (const h of headings) {
-  const label = inline(h.text.replace(/<[^>]+>/g, ''));
-  if (h.level === 2) nav.push({ link: `<a href="#${h.id}">${label}</a>`, children: [] });
-  else nav[nav.length - 1]?.children.push(`<li><a href="#${h.id}">${label}</a></li>`);
-}
-const navHtml = nav.map((n) => `<li>${n.link}${n.children.length ? `<ul>${n.children.join('')}</ul>` : ''}</li>`).join('');
-const data = JSON.stringify({ markdown: output, parts: parts.map((p) => p.trim() + '\n') }).replace(/</g, '\\u003c');
-const page = template
-  .replace('{{TITLE}}', () => `Cahier des charges ${product}`)
-  .replaceAll('{{PRODUCT}}', () => product)
-  .replace('{{INITIAL}}', () => product.charAt(0).toUpperCase())
-  .replaceAll('{{NAV}}', () => navHtml)
-  .replace('{{CONTENT}}', () => content)
-  .replace('{{DATA}}', () => data);
+const { page, local } = buildPage({ markdown: output, body: docWithoutToc, headings, title: `Cahier des charges ${product}`, product });
 const htmlName = (config.output ?? 'requirements.md').replace(/\.md$/, '.html');
 mkdirSync(join(root, 'publish'), { recursive: true });
 writeFileSync(join(root, 'publish', htmlName), page);
-const local = `<!doctype html>\n<html lang="fr">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n${page.replace(/<script type="application\/json"/, '<script src="https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.min.js"></script>\n<script>mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "neutral" });</script>\n<script type="application/json"')}\n</html>\n`;
 writeFileSync(join(root, htmlName), local);
 console.log(`Built ${join(root, htmlName)} (local) and publish/${htmlName} (artifact): ${Math.round(page.length / 1024)} Ko.`);
 if (config.artifacts.requirements) console.log(`Publish: same file, same artifact (${config.artifacts.requirements}), with prepare-publish.mjs.`);
+
+// ---------- Changements depuis une référence git (--changes) ----------
+if (changes) {
+  try {
+    writeChanges({ root, sourcesDir, after: source, ref: changes.ref, product, output: config.output ?? 'requirements.md', html: htmlName });
+  } catch (error) {
+    console.error(`ERROR (--changes): ${error.message}`);
+    process.exit(1);
+  }
+}

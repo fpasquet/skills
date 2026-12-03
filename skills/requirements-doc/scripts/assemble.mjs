@@ -42,6 +42,15 @@ export function include(sourcesDir, text, missing = [], depth = 0) {
 }
 
 /**
+ * Document assemblé, avant ancres et sommaire : les sources dans l'ordre, inclusions faites, séparées par une
+ * ligne vide. Partagé par build.mjs (arbre de travail) et changes.mjs (sources lues à une référence git).
+ */
+export const assembleSources = (sourcesDir, missing = []) =>
+  sourceFiles(sourcesDir)
+    .map((f) => include(sourcesDir, readFileSync(join(sourcesDir, f), 'utf8'), missing).trim())
+    .join('\n\n');
+
+/**
  * Titres des niveaux donnés (hors blocs de code) : ancre explicite <a id> devant le texte, quel que soit le moteur
  * de rendu Markdown. Renvoie le texte et la liste des titres ({ level, text, id }).
  */

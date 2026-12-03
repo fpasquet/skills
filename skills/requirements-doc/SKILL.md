@@ -1,20 +1,20 @@
 ---
 name: requirements-doc
 description: >
-  Rédige un cahier des charges complet, publié comme artifact HTML lisible (sommaire, recherche par
-  identifiant, diagrammes) et livré en Markdown, à partir de specs UI et
-  fonctionnelles (projet du skill specs-ui) : présentation et périmètre, utilisateurs et rôles,
-  spécifications fonctionnelles et UI par lot ou fonctionnalité avec critères d'acceptation,
-  identité visuelle, exigences non fonctionnelles, architecture, stack technique détaillée,
-  infrastructure, lots ou évolutions chiffrés en fourchettes, planning, risques et
-  points ouverts. L'architecture est déduite des specs, proposée en options puis validée. Utiliser dès
-  que la personne parle de cahier des charges, CDC, spécifications techniques, dossier de conception,
-  document pour l'équipe de dev, architecture ou stack à partir des specs, chiffrage ou découpage en
-  lots, passage des lots aux fonctionnalités, export des exigences vers le dépôt de l'application ou
-  couverture des critères par tests, même sans prononcer le mot « cahier des charges ».
+  Rédige un cahier des charges complet, publié comme page HTML lisible (sommaire, recherche par
+  identifiant, diagrammes) et livré en Markdown, à partir de specs UI et fonctionnelles (projet du
+  skill specs-ui) : présentation et périmètre, utilisateurs et rôles, spécifications par lot ou
+  fonctionnalité avec critères d'acceptation, identité visuelle, exigences non fonctionnelles,
+  architecture, stack, infrastructure, lots ou évolutions chiffrés en fourchettes, planning, risques
+  et points ouverts. L'architecture est déduite des specs, proposée en options puis validée.
+  Utiliser dès que la personne parle de cahier des charges, CDC, spécifications techniques, dossier
+  de conception, document pour l'équipe de dev, architecture ou stack à partir des specs, chiffrage
+  ou découpage en lots, passage des lots aux fonctionnalités, export des exigences vers
+  l'application, changements du cahier des charges sur une branche ou couverture des critères par
+  tests, même sans prononcer le mot « cahier des charges ».
 metadata:
   author: fpasquet
-  version: "2.5.0"
+  version: "2.6.0"
 ---
 
 # Cahier des charges à partir des specs
@@ -22,9 +22,9 @@ metadata:
 Ce skill part d'un projet de specs (skill `specs-ui`, et le prototype du skill `prototype-ui` s'il existe) et produit le **cahier des charges** de l'équipe de développement. Les sources sont en Markdown, une par partie. Le build les assemble en deux formats :
 
 - un document **Markdown**, pour un outil de documentation, et dont la partie utile au code s'**exporte** vers le dépôt de l'application (étape 6) ;
-- une **page HTML** publiée comme artifact : sommaire qui suit la lecture, recherche par identifiant, pastilles RF / CA / NF / DT / RQ, diagrammes, thème clair et sombre, boutons « Copier le Markdown », pour le document entier ou une partie. La partie fonctionnelle et UI vient des specs **par extraction** (aucune réécriture), la partie technique (architecture, stack, infrastructure) est **proposée puis validée** avec la personne, et la partie 9 porte des **estimations en fourchettes** avec leurs hypothèses : les lots d'un produit à construire, ou les évolutions d'un produit existant découpé par fonctionnalités.
+- une **page HTML**, publiée comme artifact ou sur un site statique : sommaire qui suit la lecture, recherche par identifiant, pastilles RF / CA / NF / DT / RQ, diagrammes, thème clair et sombre, boutons « Copier le Markdown », pour le document entier ou une partie. La partie fonctionnelle et UI vient des specs **par extraction** (aucune réécriture), la partie technique (architecture, stack, infrastructure) est **proposée puis validée** avec la personne, et la partie 9 porte des **estimations en fourchettes** avec leurs hypothèses : les lots d'un produit à construire, ou les évolutions d'un produit existant découpé par fonctionnalités.
 
-Document et échanges en français. Code des scripts en anglais ; commentaires en français. `<skill>` désigne le dossier de ce skill. `<projet>` désigne le dossier du projet dans le **dépôt de specs**, séparé du code de l'application (`references/depot-specs.md` du skill `specs-ui`) ; les scripts se lancent depuis la racine de ce dépôt. Aucune dépendance : Node suffit.
+Document et échanges en français. Code des scripts en anglais ; commentaires en français. `<skill>` désigne le dossier de ce skill. `<projet>` désigne le dossier du projet : `specs` quand les specs vivent dans l'application, ou son dossier dans un dépôt de specs (`references/depot-specs.md` du skill `specs-ui`) ; les scripts se lancent depuis la racine du dépôt. Aucune dépendance : Node suffit.
 
 **Dans le chat claude.ai** (pas d'outil Artifact multi-fichiers, bac à sable `/mnt/user-data/`) : lire d'abord `references/claude-ai.md` du skill `specs-ui`. Il remplace la reprise d'un projet et la publication décrites ici ; tout le reste s'applique.
 
@@ -34,7 +34,7 @@ Les specs d'un produit pèsent souvent plus d'1 Mo de HTML ; le cahier des charg
 
 1. **`<projet>/requirements/REQUIREMENTS.md` est la mémoire** : à lire en premier en reprise, et à s'en contenter tant que possible. Elle contient l'avancement par source, les contraintes, les **décisions techniques DT**, les hypothèses d'estimation et ce qui reste à valider. La tenir à jour à la fin de chaque étape, sous 150 lignes.
 2. **Ne jamais lire le HTML des specs** : `extract.mjs` en tire la matière en Markdown dans `<projet>/requirements/sources/generated/` (environ 7 fois plus court). Le modèle principal lit `generated/inventaire.md` et `<projet>/ui/CONTEXTE.md`, puis seulement les extraits utiles des groupes (par morceaux).
-3. **Ne jamais lire les documents assemblés** (`<projet>/requirements/requirements.md` et `.html`, nommés par `requirements.json` → `output`), ni `<projet>/requirements/publish/`, ni l'export de l'application (`export.mjs --check` dit s'il est à jour). On travaille dans `<projet>/requirements/sources/` (une source par partie), puis `build.mjs` et `check.mjs`.
+3. **Ne jamais lire les documents assemblés** (`<projet>/requirements/requirements.md` et `.html`, nommés par `requirements.json` → `output`), ni `<projet>/requirements/publish/`, ni l'export de l'application (`export.mjs --check` dit s'il est à jour). Pour savoir ce qui a changé sur une branche, lire l'en-tête de `changes.md` (`build.mjs --changes`, étape 5) et la sortie du script, pas le détail. On travaille dans `<projet>/requirements/sources/` (une source par partie), puis `build.mjs` et `check.mjs`.
 4. **Un fichier par partie** : modifier une partie, c'est modifier sa source, pas relire le document.
 5. **Déléguer au bon modèle** :
 
@@ -50,12 +50,13 @@ Les specs d'un produit pèsent souvent plus d'1 Mo de HTML ; le cahier des charg
 | Plan, identifiants, style | `references/plan.md` |
 | Architecture, stack, infrastructure | `references/architecture.md` |
 | Lots ou évolutions, estimations | `references/estimations.md` |
-| Dépôt de specs, export vers l'application | `depot-specs.md` du skill `specs-ui`, puis l'étape 6 |
+| Emplacement des specs, PR de specs et de code, export vers l'application | `depot-specs.md` du skill `specs-ui`, puis l'étape 6 |
+| Publication hors artifact, preview de PR | `hebergement.md` du skill `specs-ui` |
 | Chat claude.ai | `claude-ai.md` du skill `specs-ui` |
 
 ## Étape 0 · Prérequis et préparation
 
-Les livrables de la chaîne vivent dans le dossier du projet, dans le dépôt de specs : `<projet>/ui` (specs), `<projet>/prototype` (prototype), `<projet>/requirements` (ce cahier des charges). Un dossier `specs/` encore dans le dépôt de l'application se déplace vers le dépôt de specs (`depot-specs.md` du skill `specs-ui`, « Migrer ») ; d'ici là, `<projet>` vaut `specs`. Un projet à l'ancienne disposition (`specs-ui/`, `cdc/` à la racine, `cdc.json`, `CDC.md`) se range d'abord avec `migrate-layout.mjs` du skill `specs-ui` ; d'ici là, les scripts lisent encore `cdc.json`.
+Les livrables de la chaîne vivent dans le dossier du projet, dans l'application (`specs/`) ou dans un dépôt de specs : `<projet>/ui` (specs), `<projet>/prototype` (prototype), `<projet>/requirements` (ce cahier des charges). Un projet à l'ancienne disposition (`specs-ui/`, `cdc/` à la racine, `cdc.json`, `CDC.md`) se range d'abord avec `migrate-layout.mjs` du skill `specs-ui` ; d'ici là, les scripts lisent encore `cdc.json`.
 
 Il faut un projet `specs-ui` (avec `sources/site.json`). Sinon, proposer d'abord les specs (skill `specs-ui`). D'autres documents fonctionnels donnés par la personne (brief, notes) se lisent au cadrage et se citent en documents de référence.
 
@@ -122,7 +123,17 @@ Le build écrit trois fichiers :
 - `<projet>/requirements/requirements.html` : la page complète, ouvrable en local, avec les diagrammes rendus ;
 - `<projet>/requirements/publish/requirements.html` : la même page sans enveloppe, pour l'outil Artifact (hors du dépôt git : elle se régénère).
 
-Le dépôt de specs versionne les sources, `requirements.md`, `sources/generated/` et `.published.json` ; `requirements.html` et `publish/` restent hors du dépôt (`.gitignore` donné dans `depot-specs.md`).
+On versionne les sources, `requirements.md`, `sources/generated/` et `.published.json` ; `requirements.html`, `publish/` et `changes.*` restent hors du dépôt (`.gitignore` donné dans `depot-specs.md`).
+
+**Changements sur une branche** (revue d'une PR de specs, ou ce qui reste à développer) :
+
+```sh
+node <skill>/scripts/build.mjs <projet>/requirements --changes [<ref>]   # défaut : la branche par défaut (origin/HEAD)
+```
+
+Le build écrit aussi `changes.md` et `changes.html` : identifiant par identifiant (RF, CA, NF, DT, RQ), ce qui est ajouté, modifié (avant et après, mots changés surlignés dans la page), retiré ou supprimé depuis le point de départ de la branche, modifications non commitées comprises, puis le texte modifié hors identifiants, par section. Un identifiant supprimé est signalé : il ne doit jamais disparaître. `stage.mjs` du skill `specs-ui` reprend la page dans le site statique et l'en-tête dans le résumé de la PR.
+
+**Publier.** Selon la publication choisie (`hebergement.md` du skill `specs-ui`) : sur un **site statique**, la CI construit et déploie (`requirements.json` → `url` note l'adresse) ; dans un **artifact**, ci-dessous.
 
 Dans le chat claude.ai, publier la version autonome de `requirements.html` et livrer `requirements.md` (`claude-ai.md` §3 du skill `specs-ui`) au lieu de ce qui suit.
 
@@ -130,7 +141,7 @@ Dans le chat claude.ai, publier la version autonome de `requirements.html` et li
 
 ## Étape 6 · Exporter vers le dépôt de l'application
 
-Le cahier des charges complet reste dans le dépôt de specs : ses lots ou évolutions chiffrés, son planning et ses risques n'ont rien à faire dans le code. L'application reçoit ce dont le code et ses tests ont besoin, en Markdown généré, un fichier par partie et par groupe :
+Depuis un **dépôt de specs**, l'export est la seule partie du cahier des charges que voit le code : ses lots ou évolutions chiffrés, son planning et ses risques n'ont rien à y faire. **Specs dans l'application**, il est facultatif : le code, les agents et `trace.mjs specs/requirements` lisent le cahier des charges sur place (`sources/lots/<groupe>-criteres.md`, `sources/generated/lot-<groupe>.md`). Un export y sert encore à donner un dossier court et sans chiffrage (`--to docs/requirements`, accepté dans le même dépôt hors de `specs/`), et se commite dans la PR de code. L'application reçoit ce dont le code et ses tests ont besoin, en Markdown généré, un fichier par partie et par groupe :
 
 ```sh
 node <skill>/scripts/export.mjs <projet>/requirements --to ../<app>/docs/requirements   # la première fois
@@ -163,7 +174,7 @@ node <skill>/scripts/regroup.mjs <projet>/requirements
 
 ## Maintenir pendant les développements
 
-Le cahier des charges vit dans le dépôt de specs (`<projet>/requirements/`), et l'application en a l'export (étape 6), que l'équipe et ses agents lisent sans rien construire. Il suit les specs, qui suivent l'implémentation (skill `specs-ui`, étape 7). Les développeurs et le client lisent le document complet dans l'artifact.
+Le cahier des charges vit dans `<projet>/requirements/`, dans l'application ou dans un dépôt de specs, dont l'application reçoit alors l'export (étape 6). Il suit les specs, qui suivent l'implémentation (skill `specs-ui`, étape 7) ; dans l'application, ses changements passent par la PR de specs, jamais par la PR de code (`depot-specs.md` §3). Les développeurs et le client lisent le document complet dans l'artifact ou sur le site statique.
 
 **Identifiants stables.** Le code et les tests citent les identifiants **CA-…**, **RF-…** et **NF-…** : un identifiant ne change jamais de sens et n'est jamais réutilisé.
 
@@ -176,14 +187,14 @@ Le cahier des charges vit dans le dépôt de specs (`<projet>/requirements/`), e
 **Traçabilité avec le code.** Un test cite le critère qu'il vérifie dans son nom (« CA-CONN-27 · refuse une clé d'API »).
 
 ```sh
-node <skill>/scripts/trace.mjs <projet>/requirements [--code ../<app>/apps] [--write] [--strict]   # depuis le dépôt de specs
+node <skill>/scripts/trace.mjs <projet>/requirements [--code ../<app>/apps] [--write] [--strict]   # sur les sources (specs/requirements dans l'application)
 node <skill>/scripts/trace.mjs docs/requirements [--strict]                                        # depuis l'application, sur l'export
 ```
 
 `trace.mjs` donne, par groupe, les critères **testés**, seulement **référencés** dans le code, ou **non couverts**. Il signale les identifiants cités dans le code mais définis nulle part (critère retiré, faute de frappe) et les écrans « Livré » dans les specs dont des critères ne sont pas testés.
 
-- **Code analysé** : `--code`, sinon `requirements.json` → `code`, sinon tout le dépôt git de l'export (`export.to`, même avant le premier export), dossier de l'export exclu. Sans `export.to`, rien n'est analysé depuis un dépôt de specs, et le script le dit ; seule l'ancienne disposition (`specs/requirements` dans l'application) analyse le dépôt qui la contient.
+- **Code analysé** : `--code`, sinon `requirements.json` → `code`, sinon, specs dans l'application (`specs/requirements`), tout le dépôt qui les contient, avec ou sans export ; sinon tout le dépôt git de l'export (`export.to`, même avant le premier export). Les dossiers des specs, du prototype et du cahier des charges sont exclus. Depuis un dépôt de specs sans `export.to`, rien n'est analysé, et le script le dit.
 - **Sur l'export**, il lit les définitions et les statuts des écrans dans l'export lui-même : la CI de l'application n'a pas besoin du dépôt de specs, seulement de ce skill installé. Il signale aussi un fichier de l'export modifié à la main ; `--strict` sert à la CI.
-- `--write` (dépôt de specs seulement) produit `sources/generated/couverture.md`, à inclure dans une annexe (`<!-- include: generated/couverture.md -->`) quand on veut publier l'avancement.
+- `--write` (sur les sources seulement, pas sur l'export) produit `sources/generated/couverture.md`, à inclure dans une annexe (`<!-- include: generated/couverture.md -->`) quand on veut publier l'avancement.
 
-**À chaque évolution** : réextraire, mettre à jour les critères touchés, `build`, `check`, `trace`, monter la version dans `00-titre.md`, publier, commiter dans le dépôt de specs (sources, Markdown construit, `.published.json`), puis `export.mjs` et commiter l'export dans l'application, avec le code concerné quand il y en a.
+**À chaque évolution** : réextraire, mettre à jour les critères touchés, `build` (`--changes` pour la relire), `check`, `trace`, monter la version dans `00-titre.md`, publier, commiter avec les specs (sources, Markdown construit, `.published.json`), puis, s'il y a un export, `export.mjs` et le commiter avec le code concerné (dans la PR de code, quand les specs sont dans l'application).

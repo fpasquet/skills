@@ -10,7 +10,7 @@ description: >
   sans prononcer le mot « prototype ».
 metadata:
   author: fpasquet
-  version: "2.6.2"
+  version: "2.7.0"
 ---
 
 # Prototype UI à partir des specs
@@ -19,7 +19,7 @@ Ce skill part d'un projet de specs (skill `specs-ui`) et en fait un **prototype 
 
 Textes de l'interface, scénarios et échanges sont en français. Le code (scripts, attributs, variables, actions, identifiants) est en anglais ; ses commentaires peuvent être en français.
 
-`<skill>` désigne le dossier de ce skill : les scripts se lancent avec `node <skill>/scripts/…` depuis la racine du dépôt de specs, séparé du code de l'application. `<projet>` désigne le dossier du projet dans ce dépôt (`<projet>/ui` pour les specs, `<projet>/prototype` pour le prototype) : voir `references/depot-specs.md` du skill `specs-ui`. Un projet à l'ancienne disposition (`specs-ui/`, `prototype-ui/` à la racine) se range d'abord avec `migrate-layout.mjs` du skill `specs-ui`.
+`<skill>` désigne le dossier de ce skill : les scripts se lancent avec `node <skill>/scripts/…` depuis la racine du dépôt qui contient les specs : l'application (dossier `specs/`) ou un dépôt de specs séparé. `<projet>` désigne le dossier du projet dans ce dépôt (`specs` dans l'application) (`<projet>/ui` pour les specs, `<projet>/prototype` pour le prototype) : voir `references/depot-specs.md` du skill `specs-ui`. Un projet à l'ancienne disposition (`specs-ui/`, `prototype-ui/` à la racine) se range d'abord avec `migrate-layout.mjs` du skill `specs-ui`.
 
 **Dans le chat claude.ai** (pas d'outil Artifact multi-fichiers, bac à sable `/mnt/user-data/`) : lire d'abord `references/claude-ai.md` du skill `specs-ui`. Il remplace la reprise d'un projet, la publication et les contrôles en navigateur décrits ici ; tout le reste s'applique.
 
@@ -130,6 +130,8 @@ Chaque étape de chaque scénario est contrôlée sur son écran, avec son état
 
 ## Étape 7 · Publier
 
+Selon la publication choisie pour le projet (`hebergement.md` du skill `specs-ui`) : sur un **site statique**, la CI construit le prototype et le déploie avec les specs (`stage.mjs` du skill `specs-ui` le range dans `prototype/`), et `prototype.json` → `url` note son adresse ; rien d'autre à faire que commiter. Dans un **artifact**, la suite de cette étape.
+
 Dans le chat claude.ai, la publication est une version autonome en un seul fichier (`claude-ai.md` §3 du skill `specs-ui`) : la suite de cette étape ne s'applique pas. Dans cette version, chaque page s'affiche dans un cadre sans adresse propre : une action change de page avec `$store.app.go(…)` et lit un paramètre avec `$store.app.param(…)`, jamais par `location` directement.
 
 ```sh
@@ -144,7 +146,7 @@ Publier avec l'outil Artifact :
 
 Puis lancer `prepare-publish.mjs <projet>/prototype --confirm` et noter l'URL dans `PROTOTYPE.md` et dans `prototype.json` → `artifact`. Chaque visiteur a ses propres données, gardées dans son navigateur. `prepare-publish.mjs <projet>/prototype --check` dit, sans rien préparer, si l'artifact est en retard sur le site local.
 
-Dans le dépôt de specs, commiter `src/`, `fiches/`, `PROTOTYPE.md`, `site/.published.json` et `src/specs-sync.json`. Le prototype ne va jamais dans le dépôt de l'application. Le site construit se reconstruit avec `build.mjs` et reste hors du dépôt, avec `node_modules/`, `.check/` et `.build-tmp/` : le `.gitignore` créé par `scaffold.mjs` ignore `site/*` sauf `site/.published.json`. Un projet plus ancien ajoute ces deux lignes à son `.gitignore`.
+Commiter `src/`, `fiches/`, `PROTOTYPE.md`, `site/.published.json` et `src/specs-sync.json` avec les specs : dans `specs/prototype` quand les specs vivent dans l'application, et alors dans la PR de specs, jamais dans une PR de code (`depot-specs.md` §3 du skill `specs-ui`). Le site construit se reconstruit avec `build.mjs` et reste hors du dépôt, avec `node_modules/`, `.check/` et `.build-tmp/` : le `.gitignore` créé par `scaffold.mjs` ignore `site/*` sauf `site/.published.json`. Un projet plus ancien ajoute ces deux lignes à son `.gitignore`.
 
 ## Suivre les specs
 

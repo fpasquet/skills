@@ -10,7 +10,7 @@ Un _skill_ est un ensemble d'instructions réutilisables qui étend les capacit�
 # Lister les skills disponibles sans rien installer
 npx skills add <source> --list
 
-# Installer toute la chaîne dans le dépôt de specs (choix de l'agent en interactif)
+# Installer toute la chaîne là où vivent les specs : l'application (dossier specs/) ou un dépôt de specs
 npx skills add <source> --skill specs-ui prototype-ui requirements-doc
 
 # Dans le dépôt de l'application : design system, et traçabilité des critères en CI
@@ -79,12 +79,12 @@ Une nouvelle version d'un skill se réimporte de la même façon. Claude Code su
 
 | Skill                                                      | Version | Description                                                                                     |
 | ---------------------------------------------------------- | ------- | ----------------------------------------------------------------------------------------------- |
-| [`specs-ui`](skills/specs-ui/README.md)                     | 3.8.0   | Specs UI maquettées en HTML + Tailwind (et daisyUI) : propositions d'identité, écrans desktop et mobile annotés, parcours, règles |
-| [`prototype-ui`](skills/prototype-ui/README.md)             | 2.6.0   | Prototype cliquable en HTML + Tailwind + Alpine.js, avec scénarios de test guidés et mode démo  |
-| [`requirements-doc`](skills/requirements-doc/README.md) | 2.4.0   | Cahier des charges en Markdown et en page HTML : fonctionnel, architecture, stack, lots chiffrés ; export vers l'application |
-| [`design-system`](skills/design-system/README.md)       | 1.2.0   | Design system React : tokens, classes sémantiques (du projet ou de daisyUI), shadcn/ui sur Radix, Storybook ; création, maintenance, migration |
+| [`specs-ui`](skills/specs-ui/README.md)                     | 3.11.0  | Specs UI maquettées en HTML + Tailwind (et daisyUI) : propositions d'identité, écrans desktop et mobile annotés, parcours, règles ; vue des changements d'une PR, site statique |
+| [`prototype-ui`](skills/prototype-ui/README.md)             | 2.7.0   | Prototype cliquable en HTML + Tailwind + Alpine.js, avec scénarios de test guidés et mode démo  |
+| [`requirements-doc`](skills/requirements-doc/README.md) | 2.6.0   | Cahier des charges en Markdown et en page HTML : fonctionnel, architecture, stack, lots chiffrés ; changements d'une branche, export vers l'application |
+| [`design-system`](skills/design-system/README.md)       | 1.2.1   | Design system React : tokens, classes sémantiques (du projet ou de daisyUI), shadcn/ui sur Radix, Storybook ; création, maintenance, migration |
 
-Les trois skills de conception publient leur résultat comme un artifact claude.ai partageable (dans le chat claude.ai, un fichier HTML autonome), et gardent une copie locale. `design-system` travaille dans le code de l'application : il s'utilise depuis Claude Code ou un autre agent de code, pas depuis le chat.
+Les trois skills de conception publient leur résultat comme un artifact claude.ai partageable, sur un site statique déployé par la CI (un bucket derrière IAP, par exemple, avec une preview par PR), ou les deux ; dans le chat claude.ai, un fichier HTML autonome. `design-system` travaille dans le code de l'application : il s'utilise depuis Claude Code ou un autre agent de code, pas depuis le chat.
 
 ## 🔗 La chaîne de travail
 
@@ -94,22 +94,26 @@ specs-ui ──────────► prototype-ui ────────
  règles, parcours     scénarios de test         lots et estimations
 ```
 
-Les livrables vivent dans un **dépôt de specs**, séparé du code de l'application. Leurs sources (du HTML par écran) ne viennent plus noyer les PR de l'application, et le chiffrage du cahier des charges reste hors du code. Le dépôt est dédié à un projet, ou partagé entre plusieurs avec un dossier par projet : c'est votre choix, les skills fonctionnent de la même façon. `<projet>` désigne le dossier des livrables d'un projet (`.` dans un dépôt dédié, `orbe/` dans un dépôt partagé) :
+Les livrables vivent au choix **dans l'application** (dossier `specs/` du monorepo) ou dans un **dépôt de specs** séparé, dédié à un projet ou partagé entre plusieurs : les skills fonctionnent de la même façon. `<projet>` désigne le dossier des livrables d'un projet (`specs` dans l'application, `.` dans un dépôt dédié, `orbe/` dans un dépôt partagé) :
 
 ```text
-orbe-specs/                   # dépôt de specs dédié (ou specs/orbe/ dans un dépôt partagé)
-├── ui/                       # specs : sources par écran, CONTEXTE.md (mémoire)
-├── prototype/                # prototype : sources, PROTOTYPE.md (mémoire)
-└── requirements/             # cahier des charges : sources par partie, REQUIREMENTS.md (mémoire)
+orbe-app/                     # specs dans l'application
+├── apps/…                    # le code, avec src/styles/tokens.css : copie des tokens des specs
+└── specs/
+    ├── ui/                   # specs : sources par écran, CONTEXTE.md (mémoire)
+    ├── prototype/            # prototype : sources, PROTOTYPE.md (mémoire)
+    └── requirements/         # cahier des charges : sources par partie, REQUIREMENTS.md (mémoire)
 
-orbe-app/                     # dépôt de l'application
-├── docs/requirements/        # export du cahier des charges : critères par lot, exigences, architecture
-└── src/styles/tokens.css     # copie des tokens des specs, avec sa provenance
+orbe-specs/                   # ou dépôt de specs dédié (specs/orbe/ dans un dépôt partagé) : ui/, prototype/, requirements/
+orbe-app/docs/requirements/   # l'application reçoit alors l'export du cahier des charges
 ```
 
-`prototype-ui` et `requirements-doc` lisent `<projet>/ui/` ; le cahier des charges reprend aussi le prototype s'il existe. Chaque dossier garde une mémoire courte (`CONTEXTE.md`, `PROTOTYPE.md`, `REQUIREMENTS.md`) avec les URL des artifacts publiés : une nouvelle session reprend là où la précédente s'est arrêtée, et met à jour les mêmes artifacts. Le client et l'équipe lisent les livrables dans les artifacts.
+- **Dans l'application**, les specs passent par leur propre PR, qui ne touche que `specs/` et se relit sur sa preview et sa **vue des changements** (seuls les états d'écran ajoutés, modifiés ou retirés, avec leur version d'avant ; critères ajoutés ou modifiés du cahier des charges). Le code part d'une branche créée depuis la branche de specs, dans une PR empilée qui ne touche jamais `specs/` : chaque revue reste simple.
+- **Dans un dépôt de specs**, les droits se règlent à part (un client, plusieurs projets), et l'application reçoit un export.
 
-Le détail est dans [`depot-specs.md`](skills/specs-ui/references/depot-specs.md) : structure et `.gitignore`, deux clones côte à côte, partage, migration d'un projet dont `specs/` est encore dans l'application (avec son historique). Un tel dossier fonctionne toujours, et un projet à l'ancienne disposition (`specs-ui/`, `prototype-ui/`, `cdc/` côte à côte) se range avec `migrate-layout.mjs` du skill `specs-ui`.
+`prototype-ui` et `requirements-doc` lisent `<projet>/ui/` ; le cahier des charges reprend aussi le prototype s'il existe. Chaque dossier garde une mémoire courte (`CONTEXTE.md`, `PROTOTYPE.md`, `REQUIREMENTS.md`) avec les adresses de lecture : une nouvelle session reprend là où la précédente s'est arrêtée.
+
+Le détail est dans [`depot-specs.md`](skills/specs-ui/references/depot-specs.md) (emplacements, PR de specs et PR de code, `.gitignore`, migration dans les deux sens avec l'historique) et [`hebergement.md`](skills/specs-ui/references/hebergement.md) (artifact ou site statique, Google Cloud avec IAP, CI et previews). Un projet à l'ancienne disposition (`specs-ui/`, `prototype-ui/`, `cdc/` côte à côte) se range avec `migrate-layout.mjs` du skill `specs-ui`.
 
 ### Le design system de l'application
 
@@ -117,16 +121,16 @@ Le détail est dans [`depot-specs.md`](skills/specs-ui/references/depot-specs.md
 
 ### Pendant les développements
 
-L'application reçoit seulement ce dont le code a besoin, en fichiers générés qui ne se modifient jamais sur place :
+Le code reçoit seulement ce dont il a besoin, en fichiers générés qui ne se modifient jamais sur place :
 
-- **l'export du cahier des charges** (`export.mjs`) : règles et critères d'acceptation par lot, exigences non fonctionnelles, architecture, stack et infrastructure, en Markdown, un fichier par lot. Les lots chiffrés, le planning et les risques restent dans le dépôt de specs ;
-- **la copie des tokens** (`tokens.mjs`).
+- **la copie des tokens** (`tokens.mjs`), dans la PR de code ;
+- **l'export du cahier des charges** (`export.mjs`) : règles et critères d'acceptation par lot, exigences non fonctionnelles, architecture, stack et infrastructure, en Markdown, un fichier par lot, sans les lots chiffrés, le planning ni les risques. Nécessaire depuis un dépôt de specs, facultatif quand les specs sont dans l'application.
 
 Les specs suivent l'implémentation :
 
-- **statut par écran** dans les specs (À développer, En cours, Livré, Écart), repris dans le cahier des charges et dans l'export ;
-- **traçabilité** : les tests citent les critères d'acceptation (`CA-CONN-27`), et `trace.mjs docs/requirements --strict` mesure la couverture dans la CI de l'application, sans le dépôt de specs ;
-- **un écart** se tranche, puis se reporte dans les specs, le prototype et le cahier des charges, dans un commit du dépôt de specs qui cite la PR de code ; l'export et les tokens se régénèrent dans cette PR ;
+- **statut par écran** dans les specs (À développer, En cours, À faire évoluer, Livré, Écart), repris dans le cahier des charges et dans l'export ; une vue ne montre que ce qui reste à développer et les écarts ;
+- **traçabilité** : les tests citent les critères d'acceptation (`CA-CONN-27`), et `trace.mjs` mesure la couverture dans la CI de l'application, sur `specs/requirements` ou sur l'export ;
+- **un écart** se tranche, puis se reporte dans les specs, le prototype et le cahier des charges, jamais dans la PR de code : sur la branche de specs, dans une PR de specs qui suit, ou dans le dépôt de specs ; l'export et les tokens se régénèrent dans la PR de code ;
 - **fraîcheur** : `export.mjs --check` pour l'application, `tokens.mjs --check` pour les tokens, `prepare-publish.mjs --check` pour les artifacts, `drift.mjs` pour le prototype.
 
 ## 📂 Architecture du dépôt

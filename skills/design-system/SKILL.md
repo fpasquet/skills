@@ -12,7 +12,7 @@ description: >
   bibliothèque de composants) ou d'ajouter un composant d'interface partagé, même sans dire « design system ».
 metadata:
   author: fpasquet
-  version: "1.2.0"
+  version: "1.2.1"
 ---
 
 # Design system React : tokens, classes sémantiques, shadcn/ui, Storybook
@@ -80,7 +80,7 @@ Deux rédacteurs ne touchent jamais les mêmes fichiers. **Seul le modèle princ
    - **créer** : ni tokens ni classes sémantiques, des couleurs et des listes d'utilitaires répétées dans le JSX ;
    - **migrer** : un design system existe, mais suit d'autres conventions (Tailwind v3, shadcn d'origine avec ses utilitaires et ses `data-slot`, CSS Modules, styled-components, bibliothèque de composants) ;
    - **maintenir** : le socle suit déjà ces conventions.
-5. Un projet qui a des specs du skill `specs-ui` a déjà ses tokens. Les specs vivent dans un dépôt de specs, à part : l'application en garde une **copie** avec sa provenance (`tokens.mjs`), qu'on ne modifie jamais à la main. Une couleur se change dans les specs, puis se recopie. Ancienne disposition, `specs/ui/tokens.css` dans le dépôt de l'application : il est importé tel quel, jusqu'au déplacement des specs.
+5. Un projet qui a des specs du skill `specs-ui` a déjà ses tokens. Que les specs vivent dans `specs/` de l'application ou dans un dépôt de specs à part, l'application en garde une **copie** avec sa provenance (`tokens.mjs`), qu'on ne modifie jamais à la main. Une couleur se change dans les specs (PR de specs), puis se recopie (PR de code) : un changement d'identité ne touche le code que dans la PR de code. Une feuille d'entrée qui importe encore `specs/ui/tokens.css` directement (disposition 3.0 à 3.6 de `specs-ui`) fonctionne, mais fait passer l'identité par la PR de specs : `tokens.mjs` pose la copie à la place.
 6. Les classes : un projet qui utilise daisyUI garde ses classes (mode daisyUI, ligne `daisyui` de l'audit). Pour un nouveau design system, demander avec **AskUserQuestion** si les classes sont celles du projet (recommandé : maîtrise complète, à la daisyUI) ou celles de daisyUI (moins de CSS à écrire, mise en forme imposée par daisyUI).
 
 ## Étape 1 · Poser le socle (créer, migrer)
@@ -119,7 +119,7 @@ Détails, Next.js ou Vite, CI : `references/setup.md`.
   node <skill>/scripts/tokens.mjs <app> --check [--from <projet>/ui]  # à jour ? modifiée à la main ? (--strict en CI)
   ```
 
-  Le script liste les tokens ajoutés et retirés. Il refuse de remplacer un fichier qui n'est pas une copie des specs, ou une copie modifiée à la main, sans `--force` : comparer d'abord. `<app>` et `<projet>/ui` se lisent depuis le dossier courant, quel qu'il soit. Le chemin du clone du dépôt de specs est noté dans la mémoire par `scaffold.mjs --specs` ; sans design system, l'en-tête de la copie donne le dépôt et le chemin source. Une feuille d'entrée qui importait encore `specs/ui/tokens.css` (ancienne disposition) importe la copie après le premier passage.
+  Le script liste les tokens ajoutés et retirés. Il refuse de remplacer un fichier qui n'est pas une copie des specs, ou une copie modifiée à la main, sans `--force` : comparer d'abord. `<app>` et `<projet>/ui` se lisent depuis le dossier courant, quel qu'il soit. Le chemin des specs (`specs/ui` dans l'application, ou le clone du dépôt de specs) est noté dans la mémoire par `scaffold.mjs --specs` ; sans design system, l'en-tête de la copie donne le dépôt et le chemin source. Une feuille d'entrée qui importait encore `specs/ui/tokens.css` directement importe la copie après le premier passage.
 - **Avec daisyUI** : les couleurs de son thème en place deviennent les tokens (pré-remplies par `scaffold.mjs`), puis les thèmes intégrés se coupent et le thème du projet se supprime : `theme.css` pointe daisyUI sur les tokens (`references/daisyui.md`).
 - **Toujours** :
   - une ligne par token, en hexadécimal, avec un commentaire d'usage (la page Tokens les affiche) ;
@@ -225,7 +225,7 @@ Dire à la personne ce qui a été contrôlé et ce qui ne l'a pas été. Une su
 | `scripts/scaffold.mjs` | Socle sans rien écraser : tokens, thème, classes, Storybook, vitest, ESLint, conventions, mémoire ; dépendances à installer ; `--classes daisyui` |
 | `scripts/rehome.mjs` | Composant de shadcn rangé (un fichier par sous-composant, `index.ts`), classes sémantiques et premier jet du CSS ; avec `--keep-classes`, découpe aussi un fichier d'application qui contient plusieurs composants |
 | `scripts/retoken.mjs` | Classes de shadcn et couleurs de daisyUI réécrites avec les tokens dans le code d'une application (`bg-card`, `bg-base-100` → `bg-surface`), d'après `theme.css` ; peut être relancé |
-| `scripts/tokens.mjs` | Copie des tokens des specs (dépôt de specs) avec leur provenance ; `--check` : copie en retard ou modifiée à la main |
+| `scripts/tokens.mjs` | Copie des tokens des specs (`specs/` de l'application ou dépôt de specs) avec leur provenance ; `--check` : copie en retard ou modifiée à la main |
 | `scripts/project.mjs` | Repérage des emplacements (application, ou paquet de composants d'un monorepo), partagé par les scripts |
 | `references/setup.md` | Mise en place : Next.js ou Vite, Storybook, vitest, ESLint, polices, messages, CI |
 | `references/tokens.md` | Vocabulaire des tokens, tokens tirés du code, mode sombre, thème shadcn, mises en page nommées |

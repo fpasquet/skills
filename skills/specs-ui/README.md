@@ -11,17 +11,21 @@ Skill pour agents IA (Claude Code…) qui produit des **spécifications UI maque
 3. **Inventorie** les écrans et les parcours, et les fait valider avant de dessiner.
 4. **Rédige les specs** en sources par écran (`<projet>/ui/sources/`), construites par `build.mjs` en un site multi-pages (une page par écran). Chaque écran a une maquette desktop (1280 × 820) et mobile (390 × 844), une note, le flux (Depuis / Ensuite) et des annotations numérotées. S'y ajoutent les règles fonctionnelles, les parcours, les points ouverts, le journal des itérations et une annexe sur l'identité.
 5. **Itère** sur les retours, sans toucher aux écrans déjà validés. Les relecteurs annotent directement les pages publiées : bouton « Retours », clic sur un point d'une maquette ou d'un texte, correction ou question, puis export Markdown à coller dans la conversation. Chaque retour y cite l'écran, l'état, le cadre et le fichier source, pour une correction ciblée.
-6. **Publie** le site comme un seul artifact claude.ai multi-pages ; une mise à jour ne republie que les pages modifiées. Dans le chat claude.ai, le site devient un seul fichier HTML autonome, et le projet se garde d'une conversation à l'autre dans une archive `specs.zip`.
+6. **Publie** le site comme un seul artifact claude.ai multi-pages (une mise à jour ne republie que les pages modifiées), ou sur un **site statique** que la CI déploie, par exemple dans un bucket Google Cloud servi derrière IAP, avec une preview par PR. Dans le chat claude.ai, le site devient un seul fichier HTML autonome, et le projet se garde d'une conversation à l'autre dans une archive `specs.zip`.
 7. **Prépare la suite**, en option : Design System pour Claude Design, prototype cliquable (skill `prototype-ui`), cahier des charges (skill `requirements-doc`).
-8. **Suit l'implémentation** : les specs vivent dans un dépôt de specs, à part du code de l'application (`<projet>/ui/`, sources versionnées, site HTML reconstruit à la demande). Chaque écran porte son statut (À développer, En cours, Livré, Écart), et un écart constaté pendant le développement se reporte dans les specs, puis dans le prototype et le cahier des charges. L'application n'en reçoit que l'export du cahier des charges et une copie des tokens : ses PR restent lisibles.
+8. **Suit l'implémentation** : chaque écran porte son statut (À développer, En cours, À faire évoluer, Livré, Écart), et un écart constaté pendant le développement se reporte dans les specs, puis dans le prototype et le cahier des charges. Une vue ne montre que ce qui reste à développer et les écarts.
+9. **Se relit par ses changements** : la vue des changements d'une branche ne montre que les états d'écran ajoutés, modifiés ou retirés, chacun avec sa version d'avant et ses textes modifiés, et un résumé pour la PR.
 
 La mémoire du projet, `<projet>/ui/CONTEXTE.md`, permet de reprendre le travail sans relire les specs : les agents lisent et modifient de petits fichiers plutôt que des documents de 300 Ko.
 
 Les tokens (`tokens.css`, bloc `@theme` Tailwind v4) et les classes des maquettes sont repris tels quels pendant les développements, par une copie que le skill `design-system` tient à jour. Pour un produit sous daisyUI, déclaré dans `sources/site.json`, les maquettes emploient ses classes (`btn btn-primary`), réglées par un thème pointé sur les tokens, comme dans l'application.
 
-`<projet>` désigne le dossier des livrables d'un projet dans le dépôt de specs. Ce dépôt est dédié à un projet, ou partagé entre plusieurs avec un dossier par projet : c'est votre choix, les skills fonctionnent de la même façon.
+`<projet>` désigne le dossier des livrables d'un projet. Il vit au choix **dans l'application** (dossier `specs/` du monorepo : une PR de specs, relue sur sa preview, puis une PR de code empilée dessus), ou dans un **dépôt de specs** séparé, dédié à un projet ou partagé entre plusieurs, dont l'application reçoit un export du cahier des charges et une copie des tokens. Les skills fonctionnent de la même façon partout ([`depot-specs.md`](references/depot-specs.md)).
 
 ```text
+orbe-app/specs/        dans l'application : <projet> vaut specs
+├── ui/, prototype/, requirements/
+
 orbe-specs/            dépôt dédié : <projet> vaut .
 ├── ui/                specs (ce skill)
 ├── prototype/         prototype (skill prototype-ui)
@@ -44,7 +48,8 @@ specs-ui/
 │   ├── site-existant.md             extraire et reproduire l'identité d'un site
 │   ├── redaction-specs.md           inventaire, anatomie d'un écran, états, itérations
 │   ├── claude-ai.md                 chat claude.ai : archive du projet, version autonome, réseau (trois skills)
-│   └── depot-specs.md               dépôt de specs : structure, ce que reçoit l'application, partage, migration
+│   ├── depot-specs.md               où vivent les specs (application ou dépôt de specs), PR de specs et de code, migration
+│   └── hebergement.md               artifact ou site statique : vues de revue, Google Cloud + IAP, CI et previews
 ├── templates/
 │   ├── propositions.html            3 dispositions × 3 thèmes, combinables en direct
 │   ├── specs.html                   document de specs (2 écrans d'exemple)
@@ -54,7 +59,10 @@ specs-ui/
 │   ├── design-system-daisyui.html   le même catalogue, sur les classes de daisyUI
 │   └── design-sync/                 modèles du paquet « tokens seuls » pour Claude Design
 └── scripts/
-    ├── build.mjs                    construit un document depuis ses sources (tokens, coquilles, habillage, typographie)
+    ├── build.mjs                    construit le site depuis ses sources ; vues --changes (revue) et --status (à développer)
+    ├── site.mjs, views.mjs          modules du build : compilation du site, vues de revue, lecture d'une référence git
+    ├── stage.mjs                    assemble les livrables d'un projet en un site statique à déployer
+    ├── pr-scope.mjs                 specs dans l'application : la branche touche-t-elle les specs, le code, les deux ?
     ├── daisyui.mjs                  daisyUI dans les pages : feuilles des composants employés, thème sur les tokens
     ├── split.mjs                    découpe un document existant en sources par écran
     ├── capture.mjs                  contrôles et captures (planche --sheet, --frames, --thumbnails, --themes)
@@ -85,12 +93,16 @@ specs-ui/
 - « Voici notre charte (bleu #003b71, police Marianne) : maquette le parcours de dépôt de dossier, desktop et mobile. »
 - « Sur E3, remplace la modale par un panneau latéral et ajoute un filtre par auteur. »
 - « E5 est livré, E6 est en cours ; sur E3 le code n'affiche pas Codex, note l'écart. »
-- « Déplace les specs du dépôt de l'application vers mon dépôt de specs, avec leur historique. »
+- « Déplace les specs du dépôt de specs dans `specs/` de l'application, avec leur historique. »
+- « Ouvre la PR de specs pour le nouvel écran d'export, puis la PR de code par-dessus. »
+- « Montre-moi seulement ce qui a changé dans les specs sur cette branche. »
+- « Qu'est-ce qui reste à développer, et quels écarts sont ouverts ? »
+- « Déploie les specs sur notre bucket GCS derrière IAP, avec une preview par PR. »
 
 ## Installation
 
 ```bash
-# Dans le dépôt de specs (choix de l'agent en interactif)
+# Dans le dépôt qui contient les specs : l'application ou le dépôt de specs (choix de l'agent en interactif)
 npx skills add <source> --skill specs-ui
 
 # Globalement, pour tous vos projets

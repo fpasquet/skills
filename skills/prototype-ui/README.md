@@ -7,7 +7,7 @@ Skill qui transforme des specs UI maquettées (skill `specs-ui`) en **prototype 
 - scénarios de test guidés ;
 - mode démo.
 
-Il est publié comme un artifact claude.ai multi-pages.
+Il est publié comme un artifact claude.ai multi-pages, ou sur le site statique des specs (preview par PR comprise).
 
 ## Installation
 
@@ -49,7 +49,7 @@ npx skills add <source> --skill prototype-ui -g
 | `scripts/daisyui.mjs` | daisyUI dans les pages (copie du module de `specs-ui`) : feuilles des composants employés, thème pointé sur les tokens |
 | `scripts/check.mjs` | Liens, presets, erreurs JS et Alpine, icônes, débordement, étapes de scénario ; planches des scénarios et des pages |
 | `scripts/outline.mjs` | Résumé des états d'une page avec leurs lignes, ou des coquilles (`--shells`), pour lire peu |
-| `scripts/prepare-publish.mjs` | Prépare la publication incrémentale avec l'outil Artifact ; `--check` : artifact en retard sur le site local |
+| `scripts/prepare-publish.mjs` | Prépare la publication incrémentale avec l'outil Artifact ; `--check` : artifact en retard sur le site local (rien à suivre sur un site statique seul) |
 | `scripts/drift.mjs` | Écrans modifiés dans les specs depuis leur reprise dans le prototype (`--mark` après la reprise) |
 
 ## Démarrage rapide

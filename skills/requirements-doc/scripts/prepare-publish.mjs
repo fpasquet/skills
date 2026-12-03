@@ -35,6 +35,11 @@ if (mode === '--confirm') {
   process.exit(0);
 }
 const upToDate = published.sha1 === hash;
+// Lu sur un site statique seulement : la CI déploie, il n'y a pas d'artifact à suivre
+if (!url && config.url && mode === '--check') {
+  console.log(`Requirements: no artifact, read on the static site ${config.url} (deployed by the CI).`);
+  process.exit(0);
+}
 const where = url ? `artifact ${url}` : 'not published yet (no "artifacts.requirements" in requirements.json)';
 if (mode === '--check') {
   console.log(upToDate ? `Requirements: published, up to date (${where}).` : `Requirements: page changed since the last publish, ${where}.`);

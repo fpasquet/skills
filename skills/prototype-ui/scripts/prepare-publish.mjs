@@ -51,6 +51,11 @@ const removed = all ? [] : Object.keys(published).filter((p) => !pages.includes(
 if (second === '--check') {
   const config = JSON.parse(readFileSync(join(resolve(input), 'src', 'prototype.json'), 'utf8'));
   const pending = [...(published['index.html'] !== hash('index.html') ? ['index.html'] : []), ...changed, ...removed.map((p) => `${p} (removed)`)];
+  // Lu sur un site statique seulement : la CI déploie, il n'y a pas d'artifact à suivre
+  if (!config.artifact && config.url) {
+    console.log(`Prototype: no artifact, read on the static site ${config.url} (deployed by the CI).`);
+    process.exit(0);
+  }
   const where = config.artifact ? `artifact ${config.artifact}` : 'not published yet (no "artifact" in src/prototype.json)';
   console.log(pending.length ? `Prototype: ${pending.length} file(s) not published, ${where}: ${pending.join(', ')}` : `Prototype: published, up to date (${where}).`);
   process.exit(pending.length && process.argv.includes('--strict') ? 1 : 0);

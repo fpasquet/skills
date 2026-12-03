@@ -15,8 +15,8 @@
  *
  * Code analysé : --code (chemins depuis le dossier courant, séparés par des virgules), sinon
  * requirements.json → code (chemins depuis le dossier du cahier des charges), sinon le dépôt git de l'export
- * (requirements.json → export.to, même avant le premier export, ou le dossier d'export lui-même), sinon, dans
- * l'ancienne disposition seulement (specs/requirements dans le dépôt de l'application), la racine de ce dépôt.
+ * (requirements.json → export.to, même avant le premier export, ou le dossier d'export lui-même) ; quand les specs
+ * sont dans l'application (specs/requirements dans son dépôt), la racine de ce dépôt, avec ou sans export.
  * Sinon rien n'est analysé, et le script le dit. Les dossiers des specs, du prototype et du cahier des charges,
  * ainsi que node_modules, dist, build… sont ignorés.
  *
@@ -74,11 +74,11 @@ const specsRepo = exported ? null : repoOf(root);
 // remonter les dossiers trouverait un dépôt sans rapport (dépôt parent, dépôt de specs lui-même)
 const appRepo = exportDir ? repoOf(exportDir) : null;
 const appUsable = Boolean(appRepo) && (!specsRepo || (!within(specsRepo, appRepo) && appRepo !== commonOf(specsRepo, appRepo)));
-// Ancienne disposition : specs/requirements à la racine du dépôt de l'application. Dans un dépôt de specs (dédié ou
-// partagé), deux niveaux au-dessus désignent le dépôt de specs ou son dossier parent, pas l'application
+// Specs dans l'application : specs/requirements à la racine de son dépôt, export facultatif. Dans un dépôt de specs
+// (dédié ou partagé), deux niveaux au-dessus désignent le dépôt de specs ou son dossier parent, pas l'application
 const legacyApp = resolve(root, '../..');
-const legacy = !exported && !exportDir && dirname(root).split(sep).pop() === 'specs' && [null, legacyApp].includes(specsRepo);
-const defaultCode = exported ? [appRepo ?? legacyApp] : exportDir ? (appUsable ? [appRepo] : []) : legacy ? [legacyApp] : [];
+const legacy = !exported && dirname(root).split(sep).pop() === 'specs' && [null, legacyApp].includes(specsRepo);
+const defaultCode = exported ? [appRepo ?? legacyApp] : legacy ? [legacyApp] : exportDir ? (appUsable ? [appRepo] : []) : [];
 if (!exported && !valueOf('--code') && !config.code && !defaultCode.length) {
   console.log(exportDir
     ? `NOTE: no code traced: the export folder (requirements.json → export.to: ${config.export.to}) is not in a clone of the application. Clone it next to the specs repository, or pass --code.`

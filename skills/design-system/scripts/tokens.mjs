@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 /**
  * Copie dans l'application les tokens des specs (skill specs-ui), avec leur provenance, et dit si la copie est à jour.
- * Les specs vivent dans un dépôt de specs, à part : l'application ne peut pas importer leur fichier, elle en garde une
- * copie qu'on ne modifie jamais à la main. Une couleur, une police ou un rayon se change dans les specs, puis ce script
+ * Que les specs vivent dans specs/ de l'application ou dans un dépôt de specs à part, l'application en garde une copie
+ * qu'on ne modifie jamais à la main : un changement d'identité passe par la PR de specs, puis la copie par la PR de code. Une couleur, une police ou un rayon se change dans les specs, puis ce script
  * recopie le fichier.
  *
  * Usage : node tokens.mjs <app-dir> --from <projet>/ui [--check] [--strict] [--force] [--dry-run] [--styles <dir>]
@@ -13,7 +13,7 @@
  *   --force    remplace un fichier de tokens qui n'est pas une copie des specs, ou une copie modifiée à la main
  *
  * La copie remplace le fichier de tokens que la feuille d'entrée importe, sinon <styles>/tokens.css. Une feuille
- * d'entrée qui importait directement les tokens des specs (ancienne disposition, specs/ dans l'application) importe
+ * d'entrée qui importait directement les tokens des specs (specs/ui/tokens.css de l'application) importe
  * ensuite la copie. Les tokens
  * ajoutés et retirés sont listés : un token retiré casse les classes qui l'utilisent (audit.mjs les trouve), un token
  * de couleur ajouté demande sa valeur sombre dans le bloc .dark de theme.css si l'application a un mode sombre.
