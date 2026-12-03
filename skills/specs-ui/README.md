@@ -29,7 +29,8 @@ orbe-app/specs/        dans l'application : <projet> vaut specs
 orbe-specs/            dépôt dédié : <projet> vaut .
 ├── ui/                specs (ce skill)
 ├── prototype/         prototype (skill prototype-ui)
-└── requirements/      cahier des charges (skill requirements-doc)
+├── requirements/      cahier des charges (skill requirements-doc)
+└── reflexions/        analyses d'une question ouverte, avant de la maquetter
 
 specs/                 dépôt partagé : <projet> vaut orbe, atlas…
 ├── orbe/              ui/, prototype/, requirements/

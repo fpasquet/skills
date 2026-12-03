@@ -14,7 +14,7 @@ description: >
   statique (preview par PR) plutôt que dans un artifact.
 metadata:
   author: fpasquet
-  version: "3.12.1"
+  version: "3.13.0"
 ---
 
 # Specs UI maquettées en Tailwind
@@ -76,7 +76,8 @@ Les trois skills de la chaîne rangent les livrables d'un projet dans un seul do
 <projet>/
 ├── ui/              ce skill : specs maquettées
 ├── prototype/       skill prototype-ui (facultatif)
-└── requirements/    skill requirements-doc : cahier des charges (facultatif)
+├── requirements/    skill requirements-doc : cahier des charges (facultatif)
+└── reflexions/      analyses d'une question ouverte, avant de la maquetter (facultatif, Markdown)
 ```
 
 ```
@@ -272,7 +273,8 @@ Selon le type de changement :
 - **identité** : passe par `tokens.css`, puis reconstruire ;
 - **coquille** : se fait dans `shells.html`, puis reconstruire (c'est une maintenance, pas une itération) ;
 - **disposition d'un écran qui fait débat** : maquetter des variantes `E5-A` / `E5-B` côte à côte ;
-- **évolution transverse** : analyse d'impact, décisions, inventaire révisé dans `CONTEXTE.md` et les propositions, puis production en commençant par le lot qui la porte.
+- **évolution transverse** : analyse d'impact, décisions, inventaire révisé dans `CONTEXTE.md` et les propositions, puis production en commençant par le lot qui la porte ;
+- **question ouverte qui demande une analyse avant toute maquette** (coûts, faisabilité, plusieurs pistes) : une réflexion dans `<projet>/reflexions/<sujet>.md`, en Markdown : date et statut (brouillon, tranchée), question posée, ce qui existe déjà (écrans, règles, parties du cahier des charges), pistes avec leurs conséquences, recommandation. Une fois tranchée et maquettée, son en-tête renvoie aux écrans, règles et itération qui la portent ; elle reste comme trace du raisonnement, citée par `CONTEXTE.md`. Les specs et le cahier des charges font foi, pas la réflexion.
 
 ### Retours de relecture
 

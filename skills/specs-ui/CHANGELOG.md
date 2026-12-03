@@ -1,5 +1,11 @@
 # Changelog
 
+## 3.13.0 · 3 déc. 2026
+
+- **Réflexions** : `<projet>/reflexions/`, une analyse par fichier Markdown, pour une question ouverte qui demande d'être étudiée avant d'être maquettée (coûts, faisabilité, plusieurs pistes). Méthode à l'étape 5 ; structure dans `SKILL.md`, `README.md` et `depot-specs.md` §2. Elles restent dans le dépôt, hors du site.
+- **`depot-specs.md` §8.1, import dans l'application**, d'après une première migration réelle : préparer l'application avant l'import (`.gitignore`, ignore du formateur, que le hook pre-commit respecte) ; ce que coûte l'historique (commit de fusion obligatoire, messages des commits importés vérifiés par la CI, renvois `(#n)` vers les PR de l'application, commits revenus en double) ; sans historique, une copie en un seul commit par `git archive` ; une seule PR possible pour les skills, la préparation et l'import ; contrôle par fichier identique, puis fichiers régénérés par une version plus récente des skills commités à part ; copie des tokens reposée avec `design-system` 1.2.2.
+- **`hebergement.md` §3** : IAP activé sur le service Cloud Run suit un mappage de domaine (vérifié) ; le certificat arrive 15 à 60 minutes après l'enregistrement DNS. Specs, cahier des charges et prototype partagent un seul site, un seul service et un seul IAP.
+
 ## 3.12.1 · 3 déc. 2026
 
 - **`hebergement.md`, Google Cloud** : ce qu'un premier déploiement réel a demandé. L'API et l'agent de service d'IAP se créent avant le service ; le montage du bucket prend l'option `implicit-dirs`, sans laquelle nginx répond 404 sur `main/` ; la racine redirige vers `main/` ; qui déploie a besoin de `roles/iap.admin` et du droit d'agir en tant que le compte du service ; les ressources Terraform correspondantes. Un domaine personnalisé avec IAP sur le service reste à vérifier.

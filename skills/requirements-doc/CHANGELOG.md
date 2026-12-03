@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 2.6.1 · 03/12/2026
+
+- **`trace.mjs`, fichiers ignorés par git** : les tests générés depuis les scénarios (dossier ignoré par git) répétaient les citations de leurs sources, et un identifiant retiré y survivait jusqu'à la génération suivante, signalé à tort comme encore cité. Les fichiers que git ignore ne sont plus analysés ; hors d'un dépôt git, rien ne change.
+
 ## 2.6.0 · 01/12/2026
 
 - **Changements sur une branche** : `build.mjs --changes [<ref>]` écrit aussi `changes.md` et `changes.html`, ce qui a changé dans le cahier des charges depuis le point de départ de la branche (défaut : la branche par défaut du dépôt), modifications non commitées comprises. Identifiant par identifiant (RF, CA, NF, DT, RQ, dans les listes, les paragraphes et les tableaux) : ajouté, modifié (avant et après, mots changés surlignés dans la page), retiré, restauré ou supprimé (signalé : un identifiant ne disparaît jamais), puis le texte modifié hors identifiants, par section. Pour la revue d'une PR de specs et pour savoir ce qu'il reste à développer ; `stage.mjs` du skill `specs-ui` les reprend dans le site statique et le commentaire de PR. Le build simple reste identique octet pour octet ; la page HTML est produite par un module commun, `page.mjs`, et l'assemblage par `assembleSources`.
