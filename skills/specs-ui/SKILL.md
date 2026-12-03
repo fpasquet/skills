@@ -14,7 +14,7 @@ description: >
   statique (preview par PR) plutôt que dans un artifact.
 metadata:
   author: fpasquet
-  version: "3.12.0"
+  version: "3.12.1"
 ---
 
 # Specs UI maquettées en Tailwind

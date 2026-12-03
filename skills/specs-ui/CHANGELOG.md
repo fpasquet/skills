@@ -1,5 +1,12 @@
 # Changelog
 
+## 3.12.1 · 3 déc. 2026
+
+- **`hebergement.md`, Google Cloud** : ce qu'un premier déploiement réel a demandé. L'API et l'agent de service d'IAP se créent avant le service ; le montage du bucket prend l'option `implicit-dirs`, sans laquelle nginx répond 404 sur `main/` ; la racine redirige vers `main/` ; qui déploie a besoin de `roles/iap.admin` et du droit d'agir en tant que le compte du service ; les ressources Terraform correspondantes. Un domaine personnalisé avec IAP sur le service reste à vérifier.
+- **Previews** : une preview se redépose en entier à chaque push (suppression, puis copie), pour que la règle de cycle de vie compte depuis le dernier push et n'efface pas les pages inchangées d'une PR active. Le workflow GitHub Actions est corrigé en ce sens.
+- **`hebergement.md` §5, Cloud Build** : deux déclencheurs et un pipeline. Le déclencheur de PR ne filtre pas sur les fichiers (`pr-scope.mjs` décide) ; le clone n'a qu'un commit (récupération de la base avec un jeton d'application GitHub passé par `GIT_CONFIG_*`) ; le commentaire passe par l'application GitHub ; pas d'événement de fermeture, la règle de cycle de vie suffit.
+- `depot-specs.md` : le nom de la branche de specs n'a pas d'effet sur la CI.
+
 ## 3.12.0 · 3 déc. 2026
 
 - **`regroup.mjs`, points ouverts** : une section de points ouverts sans tableau (entrées en blocs ou en liste, texte libre) n'est plus perdue. Chaque entrée (ligne de tableau, élément de liste, bloc) va au groupe des écrans qu'elle cite s'ils sont tous dans le même, sinon à l'héritier de son lot ; le texte libre va à l'héritier. Les points d'un lot répartis entre plusieurs groupes sont signalés, et `"open": { "<lot>": "<groupe>" }` les garde ensemble (points communs à plusieurs groupes).

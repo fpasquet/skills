@@ -38,23 +38,33 @@ Sans outil Artifact (autre agent que Claude, CI), le site statique est la seule 
 IAP ne protège pas un bucket servi directement : le site se sert depuis un service Cloud Run (image nginx) qui monte le bucket en lecture seule, et IAP s'active sur ce service. C'est le montage décrit par Google dans « [Enable IAP for Cloud Storage buckets](https://cloud.google.com/iap/docs/enabling-gcs-cloud-run) » : s'y reporter pour les commandes à jour, celles-ci donnent l'ordre des étapes.
 
 ```sh
-# Bucket privé, un dossier par branche : main/ pour le site principal, pr-<n>/ pour les previews
+# Une fois par projet : l'API d'IAP et son agent de service, qui n'existe pas avant d'être créé
+gcloud services enable iap.googleapis.com
+gcloud beta services identity create --service=iap.googleapis.com     # service-<numéro>@gcp-sa-iap.iam.gserviceaccount.com
+
+# Bucket privé, un dossier par version : main/ pour le site principal, pr-<n>/ pour les previews
 gcloud storage buckets create gs://<bucket> --location=europe-west1 --uniform-bucket-level-access --public-access-prevention
 
 # Service nginx qui sert le bucket (montage en lecture seule), IAP activé, aucun accès non authentifié
 gcloud beta run deploy specs --region=europe-west1 --image=nginx --port=80 --execution-environment=gen2 \
-  --add-volume=name=site,type=cloud-storage,bucket=<bucket>,readonly=true \
+  --service-account=<compte du service> --min-instances=0 \
+  --add-volume=name=site,type=cloud-storage,bucket=<bucket>,readonly=true,mount-options=implicit-dirs \
   --add-volume-mount=volume=site,mount-path=/usr/share/nginx/html \
   --no-allow-unauthenticated --iap
 
-# Lecteurs : un groupe ou tout le domaine de l'organisation
+# L'agent d'IAP invoque le service ; les lecteurs : un groupe ou tout le domaine de l'organisation
+gcloud run services add-iam-policy-binding specs --region=europe-west1 \
+  --member=serviceAccount:service-<numéro>@gcp-sa-iap.iam.gserviceaccount.com --role=roles/run.invoker
 gcloud beta iap web add-iam-policy-binding --region=europe-west1 --resource-type=cloud-run --service=specs \
   --member=domain:<domaine> --role=roles/iap.httpsResourceAccessor
 ```
 
-- Le compte de service du service Cloud Run lit le bucket (`roles/storage.objectViewer`), l'agent de service d'IAP l'invoque (`roles/run.invoker`, ajouté par la console ou à la main selon le guide).
-- Un domaine personnalisé (`specs.orbe.dev`) passe par un équilibreur de charge ou le mappage de domaine de Cloud Run ; l'adresse `run.app` suffit pour commencer.
-- **Previews** : une règle de cycle de vie du bucket supprime les objets de `pr-` après quelques semaines (`matchesPrefix`), en plus de la suppression à la fermeture de la PR (§4).
+- **Montage** : sans l'option `implicit-dirs`, les dossiers n'existent pas pour nginx (un bucket ne connaît que des objets) et `main/` répond 404. Le compte du service lit le bucket (`roles/storage.objectViewer`), et rien d'autre.
+- **Racine** : un `index.html` à la racine du bucket redirige vers `main/` (`<meta http-equiv="refresh" content="0; url=main/">`), déposé avec le site principal.
+- **Droits de qui déploie** (une personne, ou une chaîne de déploiement) : `roles/iap.admin` pour déclarer les lecteurs, et `roles/iam.serviceAccountUser` sur le compte du service, sans quoi la création échoue sur `iam.serviceaccounts.actAs`.
+- **Terraform** : `google_cloud_run_v2_service` avec `iap_enabled = true` et `launch_stage = "BETA"`, le volume `gcs` (`mount_options = ["implicit-dirs"]`), `google_cloud_run_v2_service_iam_member` pour l'agent d'IAP, `google_iap_web_cloud_run_service_iam_member` pour les lecteurs. L'API et l'agent d'IAP se créent avant, à la main.
+- **Adresse** : l'adresse `run.app` fonctionne derrière IAP dès le déploiement. Un domaine personnalisé (`specs.orbe.dev`) passe par le mappage de domaine de Cloud Run ou par un équilibreur de charge ; la documentation de Google ne dit pas si IAP activé sur le service suit un mappage de domaine : le vérifier avant de l'annoncer, l'équilibreur étant facturé en permanence.
+- **Previews** : une règle de cycle de vie du bucket supprime les objets de `pr-` après quelques semaines (`matchesPrefix`). Comme elle compte l'âge de chaque objet, une preview se **redépose en entier** à chaque push (supprimer le dossier, puis copier) : une synchronisation ne réécrirait pas les pages inchangées, qui disparaîtraient d'une PR encore active.
 - Ailleurs, même principe : n'importe quel hébergement de fichiers derrière une authentification (S3 + CloudFront, GitHub Pages privé, serveur interne). Le skill ne crée aucune infrastructure.
 
 ## 4. CI : déployer le site et les previews (GitHub Actions)
@@ -112,7 +122,15 @@ jobs:
       - if: steps.build.outcome == 'success'
         uses: google-github-actions/setup-gcloud@v2
       - if: steps.build.outcome == 'success'
-        run: gcloud storage rsync --recursive --delete-unmatched-destination-objects "$RUNNER_TEMP/site" "$BUCKET/${{ steps.build.outputs.dest }}"
+        run: |
+          DEST="$BUCKET/${{ steps.build.outputs.dest }}"
+          if [ "${{ github.event_name }}" = pull_request ]; then
+            gcloud storage rm --recursive "$DEST" --quiet || true    # tout redéposer : la règle de cycle de vie compte depuis le dernier push
+            gcloud storage rsync --recursive "$RUNNER_TEMP/site" "$DEST"
+          else
+            gcloud storage rsync --recursive --delete-unmatched-destination-objects "$RUNNER_TEMP/site" "$DEST"
+            printf '<!doctype html><meta http-equiv="refresh" content="0; url=main/">' | gcloud storage cp - "$BUCKET/index.html"
+          fi
       - if: steps.build.outcome == 'success' && github.event_name == 'pull_request'
         env: { GH_TOKEN: '${{ github.token }}' }
         run: |
@@ -145,3 +163,20 @@ jobs:
 - Une PR ouverte depuis un fork n'obtient pas de jeton d'identité : pas de preview, le reste de la CI passe.
 - La PR de code empilée sur la PR de specs (`depot-specs.md` §3) a pour base la branche de specs : `pr-scope.mjs` répond `code`, et elle n'a pas de preview de specs.
 - Les sites construits ne se commitent jamais : la CI les reconstruit (quelques secondes).
+
+## 5. CI : Cloud Build
+
+Quand les déploiements de l'application passent déjà par Cloud Build, le site des specs peut y passer aussi : deux déclencheurs, un pipeline, un compte de service. Le pipeline reprend les étapes du §4 ; ce qui change :
+
+| Déclencheur | Événement | Dépose |
+|---|---|---|
+| site principal | push sur la branche principale, fichiers `specs/**` et `skills-lock.json` | `main/`, et la redirection de la racine |
+| preview | pull request, toute branche de base | `pr-<n>/`, la vue des changements, le commentaire |
+
+- **Un déclencheur de pull request ne filtre pas sur les fichiers** : il tourne sur chaque PR, et le build décide avec `pr-scope.mjs` (portée `specs` : preview ; sinon arrêt sans erreur). Placer ce contrôle le plus tôt possible : une PR de code ne paie alors que l'installation des skills.
+- **Le clone n'a qu'un commit**, sans branche de base : `pr-scope.mjs` et `--changes` n'ont rien à comparer. Le build récupère l'historique et la base (`git fetch --unshallow <dépôt> +refs/heads/<base>:refs/remotes/origin/<base>`), avec un jeton en lecture (`contents: read`) d'une application GitHub. Le jeton passe par des variables d'environnement (`GIT_CONFIG_COUNT`, `GIT_CONFIG_KEY_0=http.https://github.com/.extraHeader`, `GIT_CONFIG_VALUE_0=Authorization: Basic <base64 de x-access-token:jeton>`), jamais dans `.git/config` ni dans le journal. Ajouter `safe.directory` pour le dossier du build.
+- **Substitutions** : `_PR_NUMBER` et `_BASE_BRANCH` n'existent que pour une PR ; `substitutionOption: ALLOW_LOOSE` laisse le même pipeline servir aux deux déclencheurs.
+- **Commentaire** : Cloud Build n'a pas de jeton GitHub. L'application GitHub, avec `pull_requests: write`, crée ou met à jour un seul commentaire, retrouvé par un marqueur caché (`<!-- specs-preview -->`).
+- **Fermeture d'une PR** : Cloud Build n'a pas d'événement pour elle ; la règle de cycle de vie (§3) efface seule la preview.
+- **Compte de service du build** : `roles/storage.objectAdmin` sur le bucket, `roles/logging.logWriter`, l'accès au secret de l'application GitHub. Qui déclare les déclencheurs (Terraform, chaîne de déploiement) doit pouvoir agir en tant que ce compte (`roles/iam.serviceAccountUser`).
+- Un premier dépôt du site principal se lance à la main après la création du déclencheur (`gcloud builds triggers run <déclencheur> --branch=main`).
