@@ -32,6 +32,7 @@ Le produit existe : on ne chiffre que ce qui reste à livrer, listé dans `gener
 - **Pas de lot « Socle »** : l'infrastructure existe. Un prérequis technique (migration de données, nouvelle intégration) devient une évolution à part.
 - **Estimer** comme ci-dessous, en ajoutant la reprise de l'existant (lecture du code, non-régression : + 10 à 20 %). Un écart d'affichage se chiffre souvent en heures (0,5 à 1 j).
 - **Planning** seulement quand plusieurs évolutions s'enchaînent ; sinon, l'ordre proposé et pourquoi.
+- **Sans estimation** : quand le cahier des charges ne sert plus à chiffrer (produit livré, suivi par issues et PR), `requirements.json` → `"estimates": false`. La partie 9 s'appelle « Évolutions » et garde, par évolution, l'objectif, le périmètre, les dépendances, où elle en est (issue, PR de code) et les critères de fin, sans estimation, synthèse des charges, hypothèses ni planning. `check.mjs` vérifie encore que chaque écran à livrer est cité ; `regroup.mjs` pose le gabarit `90-evolutions-sans-estimation.md`. Un `90-evolutions.md` existant se réécrit à la main.
 
 ## Estimer
 

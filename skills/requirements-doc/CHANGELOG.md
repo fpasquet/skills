@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 2.7.0 · 03/12/2026
+
+- **Évolutions sans estimation** : `requirements.json` → `"estimates": false`, pour un produit livré dont le cahier des charges ne sert plus à chiffrer. La partie 9 s'appelle « Évolutions » : objectif, périmètre, dépendances, où en est chaque évolution (issue, PR de code), critères de fin, sans estimation, synthèse des charges, hypothèses ni planning. `check.mjs` ne réclame plus de fourchette mais vérifie toujours que chaque écran à livrer est cité ; `regroup.mjs` pose le gabarit `90-evolutions-sans-estimation.md`. Méthode : `references/estimations.md`.
+
 ## 2.6.1 · 03/12/2026
 
 - **`trace.mjs`, fichiers ignorés par git** : les tests générés depuis les scénarios (dossier ignoré par git) répétaient les citations de leurs sources, et un identifiant retiré y survivait jusqu'à la génération suivante, signalé à tort comme encore cité. Les fichiers que git ignore ne sont plus analysés ; hors d'un dépôt git, rien ne change.
