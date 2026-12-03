@@ -12,7 +12,7 @@ description: >
   bibliothèque de composants) ou d'ajouter un composant d'interface partagé, même sans dire « design system ».
 metadata:
   author: fpasquet
-  version: "1.2.1"
+  version: "1.2.2"
 ---
 
 # Design system React : tokens, classes sémantiques, shadcn/ui, Storybook

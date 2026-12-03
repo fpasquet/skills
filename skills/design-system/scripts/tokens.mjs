@@ -28,6 +28,7 @@ import {
   parseTokensCopy,
   read,
   rel,
+  sourceLabel,
   specsTokensFile,
   tokenNames,
   tokensCopy,
@@ -80,7 +81,10 @@ if (options.check) {
 }
 
 // ---------- Copie ----------
-if (copy && !copy.edited && tokensHash(sourceText) === copy.hash) {
+// Mêmes tokens, même source : rien à écrire. Des specs déplacées (dépôt de specs vers specs/ de l'application, ou
+// l'inverse) donnent les mêmes tokens sous une autre provenance, que la copie reprend.
+const moved = copy && !copy.edited && tokensHash(sourceText) === copy.hash && copy.source !== sourceLabel(source);
+if (copy && !copy.edited && tokensHash(sourceText) === copy.hash && !moved) {
   console.log(`${shown} is already up to date with ${copy.source}, nothing written.`);
   for (const note of notes) console.log(`NOTE: ${note}`);
   process.exit(0);
@@ -104,6 +108,7 @@ if (!options['dry-run']) {
   writeFileSync(target, tokensCopy(source));
 }
 console.log(`${options['dry-run'] ? 'Would copy' : 'Copied'} ${relative(process.cwd(), source)} to ${shown}.`);
+if (moved) console.log(`Same tokens, new provenance: ${copy.source} → ${sourceLabel(source)}.`);
 if (added.length && current) console.log(`Tokens added (${added.length}): ${added.join(', ')}`);
 if (removed.length) console.log(`Tokens removed (${removed.length}): ${removed.join(', ')}. Classes that use them break: run audit.mjs.`);
 const darkMode = /\.dark\s*\{/.test(read(project.theme ?? join(project.styles, 'theme.css')));

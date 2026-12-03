@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 1.2.2 · 03/12/2026
+
+- **`tokens.mjs`, specs déplacées** : quand les specs changent de place (dépôt de specs vers `specs/` de l'application, ou l'inverse), les tokens sont les mêmes mais la provenance change. La copie est maintenant réécrite avec sa nouvelle provenance, au lieu de « déjà à jour, rien d'écrit », même avec `--force`.
+
 ## 1.2.1 · 01/12/2026
 
 - Documentation : les specs peuvent vivre dans `specs/` de l'application (`specs-ui` 3.11.0) aussi bien que dans un dépôt de specs. Dans les deux cas, l'application garde une copie des tokens (`tokens.mjs`) : un changement d'identité passe par la PR de specs, puis la copie par la PR de code. Un import direct de `specs/ui/tokens.css` n'est plus présenté comme une ancienne disposition, mais comme un raccourci qui mêle les deux PR.
