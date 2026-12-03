@@ -33,7 +33,8 @@ const dryRun = args.includes('--dry-run');
 const skillDir = join(dirname(fileURLToPath(import.meta.url)), '..');
 const sourcesDir = join(root, 'sources');
 const lotsDir = join(sourcesDir, 'lots');
-const specs = readSpecs(specsDirOf(root, loadConfig(root)));
+const config = loadConfig(root);
+const specs = readSpecs(specsDirOf(root, config));
 const { words, groups } = specs;
 if (!groups.length) {
   console.error('No group found in the specs (sources/site.json → lots).');
@@ -135,6 +136,8 @@ if (archive) {
   mkdirSync(join(root, 'archive'), { recursive: true });
   renameSync(oldPart9, join(root, 'archive', '90-lots.md'));
 }
-if (addEvolutions) copyFileSync(join(skillDir, 'templates', 'sources', '90-evolutions.md'), join(sourcesDir, '90-evolutions.md'));
+// Sans estimation (requirements.json → "estimates": false), le gabarit ne demande ni charges ni planning
+const evolutionsTemplate = config.estimates === false ? '90-evolutions-sans-estimation.md' : '90-evolutions.md';
+if (addEvolutions) copyFileSync(join(skillDir, 'templates', 'sources', evolutionsTemplate), join(sourcesDir, '90-evolutions.md'));
 execFileSync(process.execPath, [join(skillDir, 'scripts', 'extract.mjs'), root], { stdio: 'inherit' });
 console.log(`Next: ${addEvolutions ? 'write 90-evolutions.md (references/estimations.md), ' : ''}update REQUIREMENTS.md, then build.mjs and check.mjs; export.mjs renames the exported files of the groups.`);

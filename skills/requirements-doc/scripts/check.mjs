@@ -10,7 +10,8 @@
  *   - les liens internes vers une ancre inexistante ;
  *   - par lots : les lots des specs absents du découpage, ou sans estimation ;
  *   - par fonctionnalités (specs : site.json → grouping) : les écrans à livrer absents des évolutions, une partie 9
- *     encore découpée en lots, ou sans estimation ; sans rien à livrer, la partie 9 n'est pas attendue ;
+ *     encore découpée en lots, ou sans estimation (sauf requirements.json → "estimates": false) ; sans rien à livrer,
+ *     la partie 9 n'est pas attendue ;
  *   - les états d'écran de l'inventaire absents du document ;
  *   - les blocs de code non refermés (diagrammes) ;
  *   - les identifiants d'exigences ou de décisions en double (RF-, NF-, DT-, CA-).
@@ -49,6 +50,8 @@ const specsDir = specsDirOf(root, config);
 const specs = readSpecs(specsDir);
 const byFeature = specs.grouping === 'features';
 const deliverable = byFeature ? deliverableScreens(specs) : [];
+// Évolutions sans estimation : le cahier des charges suit ce qui reste à livrer sans le chiffrer
+const estimates = !(byFeature && config.estimates === false);
 
 // Parties attendues (titres de niveau 2, par mots-clés)
 const h2 = [...prose.matchAll(/^## (.+)$/gm)].map((m) => m[1].toLowerCase());
@@ -62,7 +65,7 @@ const expected = [
   ['stack technique', /stack|socle/],
   ['infrastructure', /infra/],
   ...(byFeature
-    ? deliverable.length ? [['évolutions et estimations', /évolution|estimation/]] : []
+    ? deliverable.length ? [[estimates ? 'évolutions et estimations' : 'évolutions', /évolution|estimation/]] : []
     : [['découpage en lots', /lot|découpage/], ['estimations', /estimation|charge/]]),
   ['risques et points ouverts', /risque|ouvert/],
 ];
@@ -101,7 +104,7 @@ if (!byFeature) {
   else if (!deliverable.length) console.log('NOTE: nothing left to deliver in the specs: the evolutions part can be removed.');
   const missingScreens = deliverable.filter(({ screen }) => !new RegExp(`(?:#${screen}[a-z-]*\\)|\\b${screen}[a-z]?\\b)`, 'i').test(lotSection)).map(({ screen }) => screen.toUpperCase());
   if (deliverable.length && missingScreens.length) problems.push(`screens to deliver absent from the evolutions part (${missingScreens.length}): ${missingScreens.slice(0, 12).join(', ')}`);
-  if (deliverable.length && !effortRange.test(lotSection)) problems.push('no effort range found in the evolutions part (e.g. "4 à 6 j")');
+  if (deliverable.length && estimates && !effortRange.test(lotSection)) problems.push('no effort range found in the evolutions part (e.g. "4 à 6 j"), or set requirements.json → "estimates": false');
 }
 const inventory = existsSync(join(root, 'sources', 'generated', 'inventaire.md')) ? readFileSync(join(root, 'sources', 'generated', 'inventaire.md'), 'utf8') : '';
 const states = [...new Set([...inventory.matchAll(/\]\(#(e\d+[a-z-]*)\)/g)].map((m) => m[1]))];

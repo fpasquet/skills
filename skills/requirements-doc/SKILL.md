@@ -14,7 +14,7 @@ description: >
   tests, même sans prononcer le mot « cahier des charges ».
 metadata:
   author: fpasquet
-  version: "2.6.1"
+  version: "2.7.0"
 ---
 
 # Cahier des charges à partir des specs
@@ -94,7 +94,7 @@ Rien de technique ne s'écrit comme décidé sans validation : une recommandatio
 Suivre `references/estimations.md`. La partie 9 dépend du découpage des specs (`site.json` → `grouping`) :
 
 - **par lots** (produit à construire), `90-lots.md` : lot 0 « Socle », puis les lots des specs ; par lot, objectif, périmètre, dépendances, livrables, critères de fin et fourchette en jours ; puis synthèse, hypothèses et planning (`gantt`) ;
-- **par fonctionnalités** (produit existant ou livré), `90-evolutions.md` : seulement ce qui reste à livrer (`generated/a-livrer.md`), regroupé en évolutions chiffrées, sans lot « Socle ». **Rien à livrer : pas de partie 9** (`init.mjs` ne la crée pas ; supprimer le fichier quand tout est livré) ;
+- **par fonctionnalités** (produit existant ou livré), `90-evolutions.md` : seulement ce qui reste à livrer (`generated/a-livrer.md`), regroupé en évolutions chiffrées, sans lot « Socle » ; sans chiffrage (`requirements.json` → `"estimates": false`), des évolutions sans estimation. **Rien à livrer : pas de partie 9** (`init.mjs` ne la crée pas ; supprimer le fichier quand tout est livré) ;
 - **risques et décisions** : les risques **RQ-xx** vont dans `95-risques.md` (les points ouverts des specs y sont inclus automatiquement), les décisions produit datées dans `99-annexes.md`.
 
 ## Étape 5 · Construire, contrôler, publier
