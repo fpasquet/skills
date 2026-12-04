@@ -94,7 +94,9 @@ function formatDate(value) {
 }
 
 // Bandeau d'une page de dossier ou de calculateur, posé juste après <body> : retour à l'accueil, nature de la page,
-// date de mise à jour et ce qui a été lu. Ses styles sont limités à sa classe et ne touchent pas la page.
+// date de mise à jour et ce qui a été lu. Ses styles sont limités à sa classe et ne touchent pas la page. Le body de
+// la page a souvent ses marges et son padding : un script les compense, pour que le bandeau colle au haut de la
+// fenêtre, sur toute sa largeur, et rend sous lui l'espace que la page avait en haut. Sans script, il reste en place.
 function withBar(html, kind, page) {
   const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   const facts = [kind, page.updated && `mis à jour le ${formatDate(page.updated)}`, page.sources && `lu dans ${page.sources}`].filter(Boolean);
@@ -103,7 +105,18 @@ function withBar(html, kind, page) {
 .specs-stage-bar a{color:#4f46e5;text-decoration:none;font-weight:600}
 .specs-stage-bar a:hover,.specs-stage-bar a:focus-visible{text-decoration:underline}
 @media (prefers-color-scheme:dark){.specs-stage-bar{background:#1e1e1c;border-color:#33332f;color:#a3a39c}.specs-stage-bar a{color:#a5b4fc}}
-</style><a href="../index.html">← ${esc(title)}</a><span>${esc(facts.join(' · '))}</span></nav>`;
+</style><a href="../index.html">← ${esc(title)}</a><span>${esc(facts.join(' · '))}</span></nav>
+<script>(() => {
+  const bar = document.currentScript.previousElementSibling;
+  const fit = () => {
+    const css = getComputedStyle(document.body);
+    const n = (name) => parseFloat(css[name]) || 0;
+    const side = (s) => n('margin' + s) + n('border' + s + 'Width') + n('padding' + s);
+    bar.style.margin = '-' + side('Top') + 'px -' + side('Right') + 'px ' + (n('marginTop') + n('paddingTop')) + 'px -' + side('Left') + 'px';
+  };
+  fit();
+  addEventListener('resize', fit);
+})();</script>`;
   return /<body[^>]*>/i.test(html) ? html.replace(/<body[^>]*>/i, (tag) => `${tag}\n${bar}`) : `${bar}\n${html}`;
 }
 
