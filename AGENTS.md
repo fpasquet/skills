@@ -8,6 +8,8 @@ Catalogue de skills d'agents, installés avec le CLI [`skills`](https://github.c
 
 Les trois skills forment une chaîne : `specs-ui` (specs maquettées) → `prototype-ui` (prototype cliquable) → `requirements-doc` (cahier des charges, document pour l'équipe de développement). Les deux derniers lisent le projet produit par le premier. Leurs livrables vivent dans l'application (dossier `specs/`, une PR de specs puis une PR de code empilée) ou dans un **dépôt de specs** séparé (`skills/specs-ui/references/depot-specs.md`), et se lisent dans un artifact claude.ai ou sur un site statique déployé par la CI (`skills/specs-ui/references/hebergement.md`) : aucun des deux ne doit devenir obligatoire. `design-system` travaille dans le code de l'application (tokens, classes sémantiques, shadcn/ui, Storybook) ; il copie les tokens des specs quand elles existent, et marche aussi sans elles. Depuis un dépôt de specs, l'application reçoit aussi l'export du cahier des charges (`export.mjs` de `requirements-doc`).
 
+`github-tickets` est à part : il crée, prend, termine et trie les tickets d'un dépôt GitHub selon les conventions de ce dépôt (modèles, labels, projet), sans en imposer aucune.
+
 ## Invariants
 
 1. **Emplacement** : `skills/<skill>/SKILL.md`, un seul niveau sous `skills/`. Un `SKILL.md` ailleurs n'est pas découvert par le CLI.

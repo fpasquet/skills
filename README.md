@@ -83,8 +83,9 @@ Une nouvelle version d'un skill se réimporte de la même façon. Claude Code su
 | [`prototype-ui`](skills/prototype-ui/README.md)             | 2.7.0   | Prototype cliquable en HTML + Tailwind + Alpine.js, avec scénarios de test guidés et mode démo  |
 | [`requirements-doc`](skills/requirements-doc/README.md) | 2.6.0   | Cahier des charges en Markdown et en page HTML : fonctionnel, architecture, stack, lots chiffrés ; changements d'une branche, export vers l'application |
 | [`design-system`](skills/design-system/README.md)       | 1.2.1   | Design system React : tokens, classes sémantiques (du projet ou de daisyUI), shadcn/ui sur Radix, Storybook ; création, maintenance, migration |
+| [`github-tickets`](skills/github-tickets/README.md)     | 1.0.0   | Tickets GitHub selon les conventions du dépôt : créer au format des modèles, prendre, finir (PR en brouillon), trier ; type, statut et priorité dans le projet |
 
-Les trois skills de conception publient leur résultat comme un artifact claude.ai partageable, sur un site statique déployé par la CI (un bucket derrière IAP, par exemple, avec une preview par PR), ou les deux ; dans le chat claude.ai, un fichier HTML autonome. `design-system` travaille dans le code de l'application : il s'utilise depuis Claude Code ou un autre agent de code, pas depuis le chat.
+Les trois skills de conception publient leur résultat comme un artifact claude.ai partageable, sur un site statique déployé par la CI (un bucket derrière IAP, par exemple, avec une preview par PR), ou les deux ; dans le chat claude.ai, un fichier HTML autonome. `design-system` travaille dans le code de l'application : il s'utilise depuis Claude Code ou un autre agent de code, pas depuis le chat. `github-tickets` aussi : il passe par `gh` et `git`.
 
 ## 🔗 La chaîne de travail
 
