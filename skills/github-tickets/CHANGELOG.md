@@ -1,5 +1,11 @@
 # Journal des versions
 
+## 1.0.1 · 04/12/2026
+
+- Recherche de doublons avant de créer un ticket : issues et PR ensemble (`gh search issues --include-prs`),
+  formulations variées (singulier et pluriel, synonymes, mots du code) dans chaque langue du dépôt, car la recherche
+  de GitHub ne les rapproche pas ; les recherches faites et les résultats proches sont dits à la personne.
+
 ## 1.0.0 · 04/12/2026
 
 - Première version : créer, prendre, finir et trier les tickets d'un dépôt GitHub selon ses propres conventions
