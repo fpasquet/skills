@@ -1,0 +1,136 @@
+---
+name: github-tickets
+description: >
+  Crée, prend, termine et trie les tickets (issues) d'un dépôt GitHub en suivant ses propres conventions : modèles
+  d'issues (.github/ISSUE_TEMPLATE), labels et leurs descriptions, CONTRIBUTING.md, modèle de PR, consignes des agents
+  (AGENTS.md, CLAUDE.md), et le projet GitHub qui suit les tickets (Status, Priority, type du ticket). Créer : un
+  ticket au format du modèle, sans doublon, ajouté au projet. Prendre : assigné, passé en cours, branche ou worktree,
+  critères d'acceptation en liste de travail. Finir : critères vérifiés, contrôles du dépôt, PR en brouillon qui cite
+  le ticket, ticket passé en revue. Trier : type, labels et priorité proposés pour les tickets qui en manquent.
+  Utiliser dès que la personne parle de créer, ouvrir, rédiger, prendre, commencer, terminer, livrer ou trier un
+  ticket, une issue, un bug à signaler, une tâche du backlog ou du board GitHub, même sans dire « ticket ».
+compatibility: >
+  gh (GitHub CLI) connecté, avec la portée project pour les projets ; Node 18+ pour le script ; git.
+metadata:
+  version: "1.0.0"
+---
+
+# Tickets GitHub
+
+Ce skill fait les gestes répétés autour d'un ticket : le créer au bon format, le prendre, le livrer, trier ceux qui
+arrivent. **Les conventions viennent du dépôt, jamais du skill** : modèles, labels, statuts, noms de branche, contrôles
+et règles de PR se lisent dans le dépôt à chaque fois. Le skill n'impose rien qu'un dépôt n'ait pas déclaré.
+
+Échanges, corps des tickets et descriptions de PR dans la langue du dépôt (celle de ses modèles et de son
+`CONTRIBUTING.md`) ; titres, branches et commits selon ses conventions.
+
+## Économiser le contexte
+
+1. **Lire seulement ce que le mode demande** (table ci-dessous), et dans un fichier long, la section utile (`grep -n`
+   des titres, puis `sed -n`), jamais tout `CONTRIBUTING.md` ni tous les modèles.
+2. **Un ticket se lit par `ticket.mjs show`** (type, labels, assignés, champs, statut dans le projet, en quelques
+   lignes), puis `gh issue view <n> --comments` pour le texte. Jamais `--json` sans liste de champs.
+3. **Chercher plutôt que lister** : `gh issue list --search "<mots> in:title,body" --state all --limit 10`.
+4. **Labels avec leur description** (`gh label list --json name,description --limit 200`) : la description dit à quoi
+   sert un label (domaine, partie du code, dossier de documentation) ; c'est souvent tout ce qu'il faut pour classer.
+
+| Mode | À lire dans le dépôt |
+|---|---|
+| Créer | le modèle choisi dans `.github/ISSUE_TEMPLATE/`, les labels, la section de `CONTRIBUTING.md` sur les tickets |
+| Prendre | le ticket, la section de `CONTRIBUTING.md` sur la prise d'un ticket, les règles de branche d'`AGENTS.md` ou `CLAUDE.md` |
+| Finir | le ticket, `.github/pull_request_template.md`, les contrôles demandés avant une PR (`AGENTS.md`, `CONTRIBUTING.md`, cibles `check` d'un Makefile, scripts du `package.json`) |
+| Trier | la liste des tickets ouverts, les labels, les règles de priorité de `CONTRIBUTING.md` |
+
+## Le projet et les champs
+
+Le **projet** est le projet GitHub (Projects) qui suit les tickets : lien dans `CONTRIBUTING.md` ou le `README.md`,
+sinon `gh project list --owner <propriétaire>`. Le donner au script par `--project <propriétaire>/<numéro>` ou
+`GITHUB_TICKETS_PROJECT` ; un ticket déjà dans un seul projet n'en a pas besoin.
+
+```bash
+node <skill>/scripts/ticket.mjs show <ticket>                       # type, labels, champs, statut
+node <skill>/scripts/ticket.mjs set <ticket> Status="In progress"   # champ du projet (ajoute le ticket au projet)
+node <skill>/scripts/ticket.mjs set <ticket> Type=Bug Priority=High # type du ticket, champ de l'organisation
+```
+
+`<ticket>` : numéro (dépôt courant), `<propriétaire>/<dépôt>#<n>` ou URL. Les noms de champs et d'options se
+comparent sans casse ; un nom inconnu fait lister les champs et options existants. `Champ=` efface la valeur. Le
+script ne règle ni labels ni assignés : `gh issue edit <n> --add-label … --add-assignee @me`.
+
+## Écritures distantes
+
+Créer ou modifier un ticket, pousser une branche, ouvrir une PR écrivent sur GitHub. **Annoncer chaque écriture et
+attendre l'accord de la personne**, sauf si elle l'a déjà donné pour cette tâche ou si les consignes du dépôt le
+permettent. Une PR s'ouvre en brouillon ; le skill ne la passe jamais en revue prête et ne fusionne jamais.
+
+**Agent lancé par une plateforme, sans personne au clavier** (les consignes du dépôt ou la demande le disent) : la
+plateforme publie et fait avancer le ticket. Ne rien pousser, n'ouvrir aucune PR, ne changer ni statut ni assigné :
+s'arrêter aux commits et au compte rendu.
+
+## Créer un ticket
+
+1. **Comprendre la demande** : le constat ou le besoin, où il se voit, ce qui dira que c'est fait. Ce qui manque se
+   demande en une seule fois ; ce qui se déduit (dépôt, version, partie du code) se cherche plutôt que se demander.
+2. **Chercher un doublon** (ouvert ou fermé, deux ou trois recherches de mots-clés). Un ticket proche se propose à la
+   place, ou en lien (`Refs #n`).
+3. **Choisir le modèle** dans `.github/ISSUE_TEMPLATE/` : son `name` et sa `description` disent quand le prendre. Lire
+   ce seul fichier : `title` (préfixe du titre), `type`, `labels`, et ses champs `body`, dans l'ordre.
+4. **Rédiger au format du formulaire**, comme GitHub le rend : pour chaque champ, `### <label>`, une ligne vide, puis
+   la valeur ; un champ facultatif vide vaut `_No response_` ; une liste déroulante donne l'option choisie ; des cases
+   à cocher, `- [X] <label>` ou `- [ ] <label>`. Les blocs `markdown` du modèle ne se recopient pas. Les **critères
+   d'acceptation**, s'il y en a, se rédigent un par ligne (`- [ ] …`), vérifiables par quelqu'un qui n'a pas suivi la
+   conversation.
+5. **Classer** : les labels du modèle, puis ceux dont la description correspond (domaine, partie touchée), et une
+   priorité selon les règles du dépôt. Aucun label inventé : un manque se signale.
+6. **Montrer le ticket** (titre, type, labels, priorité, corps) et attendre l'accord, puis :
+
+   ```bash
+   gh issue create --title "<titre>" --body-file <fichier> --label "<a>,<b>" --type <Type>
+   node <skill>/scripts/ticket.mjs set <n> Status=<statut d'entrée> Priority=<priorité> --project <p>
+   ```
+
+   Sans `--type` (gh ancien) : `ticket.mjs set <n> Type=<Type>`. Le statut d'entrée est le premier du projet
+   (souvent Backlog), sauf règle du dépôt.
+
+Aucun secret dans un ticket : au plus les 4 derniers caractères d'un jeton ou d'une clé. Une faille de sécurité suit
+la procédure du dépôt (`SECURITY.md`) avant tout ticket public.
+
+## Prendre un ticket
+
+1. **Lire le ticket** (`show`, puis `gh issue view <n> --comments`) et vérifier qu'il est prenable : critères
+   d'acceptation présents, statut « prêt » si le projet en a un, personne d'autre d'assigné, aucun préalable ouvert
+   (ticket lié, PR de documentation ou de specs à fusionner d'abord, si le dépôt l'exige). Sinon, le dire et s'arrêter.
+2. **S'assigner et passer le ticket en cours** (accord de la personne) : `gh issue edit <n> --add-assignee @me`, puis
+   `ticket.mjs set <n> Status="<statut en cours>"`.
+3. **Créer la branche** depuis la branche par défaut à jour (`git fetch origin`), nommée selon le dépôt ; par défaut
+   `<type>/<sujet-en-kebab-case>`, le type tiré du ticket (Bug → `fix`, Feature → `feat`, tâche → `chore`, `refactor`,
+   `docs`, `ci` selon sa nature). Si la personne travaille sur plusieurs tickets à la fois, ou si le dépôt le demande,
+   un worktree à côté du dépôt : `git worktree add ../<dépôt>-<sujet> -b <branche> origin/<branche par défaut>`.
+4. **Faire des critères la liste de travail** (outil de tâches de l'agent s'il existe), un critère par tâche.
+5. **Lire ce que les labels désignent** : la description d'un label de domaine ou de partie du code dit souvent quel
+   dossier de documentation ou de code lire ; s'en tenir à celui-là.
+6. Un **bug** commence par un test ou une commande qui le reproduit et échoue.
+
+## Finir un ticket
+
+1. **Critère par critère**, dire où il est tenu (fichier, test) ; un critère non tenu se dit, avec la raison.
+2. **Lancer les contrôles du dépôt** : la commande qu'il désigne avant une PR (cible `check` d'un Makefile, script
+   `check`, ou la liste de `CONTRIBUTING.md`) ; une version limitée aux changements pendant le travail si elle existe.
+   Vérifier les messages de commit si le dépôt a commitlint
+   (`npx commitlint --from origin/<branche par défaut> --to HEAD`). Dans un worktree sans `node_modules`, appeler les
+   binaires du dépôt principal plutôt que de réinstaller.
+3. **Relecture du dépôt** : si ses consignes déclarent un sous-agent de relecture pour la fin d'un travail, le lancer.
+4. **Rédiger la PR** à partir de `.github/pull_request_template.md` : chaque section remplie, cases cochées seulement
+   pour ce qui a été fait, ticket cité (`Fixes #<n>` s'il est entièrement traité, `Refs #<n>` sinon). Titre selon les
+   conventions du dépôt.
+5. **Avec l'accord de la personne** : pousser, ouvrir la PR en brouillon (`gh pr create --draft`), puis
+   `ticket.mjs set <n> Status="<statut en revue>"`.
+
+## Trier les tickets
+
+1. **Repérer les tickets à trier** : ouverts sans type, sans label de domaine, sans priorité ou sans statut dans le
+   projet (`gh issue list --state open --limit 200 --json number,title,labels`, puis `show` sur les seuls candidats).
+2. **Proposer un tableau** : numéro, titre, type, labels, priorité, et la raison en quelques mots ; signaler les
+   doublons probables et les tickets sans critères.
+3. **Appliquer après validation**, ticket par ticket (`gh issue edit`, `ticket.mjs set`) ; un doublon se ferme avec
+   la raison « not planned » et un lien vers l'autre ticket.
