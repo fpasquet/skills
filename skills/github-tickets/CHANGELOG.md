@@ -1,5 +1,15 @@
 # Journal des versions
 
+## 1.1.0 · 04/12/2026
+
+- `ticket.mjs show` donne les liens du ticket : parent, sous-tickets (terminés sur le total), tickets qui le bloquent
+  (ouverts ou tous fermés) et qu'il bloque.
+- Créer : un préalable que le dépôt suit dans un ticket à part (specs, documentation, décision) se rédige avec le
+  ticket principal, et se lie comme le dépôt le dit (sous-ticket, ticket bloquant : `--parent`, `--blocking`).
+- Prendre : un ticket bloqué par un ticket ouvert ne se prend pas ; ce qui bloque est nommé.
+- Trier : les tickets bloqués (`is:blocked`) que leur statut dit prêts, et les préalables demandés par le dépôt qui
+  manquent, sont signalés.
+
 ## 1.0.1 · 04/12/2026
 
 - Recherche de doublons avant de créer un ticket : issues et PR ensemble (`gh search issues --include-prs`),

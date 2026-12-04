@@ -12,7 +12,7 @@ description: >
 compatibility: >
   gh (GitHub CLI) connecté, avec la portée project pour les projets ; Node 18+ pour le script ; git.
 metadata:
-  version: "1.0.1"
+  version: "1.1.0"
 ---
 
 # Tickets GitHub
@@ -28,8 +28,8 @@ et règles de PR se lisent dans le dépôt à chaque fois. Le skill n'impose rie
 
 1. **Lire seulement ce que le mode demande** (table ci-dessous), et dans un fichier long, la section utile (`grep -n`
    des titres, puis `sed -n`), jamais tout `CONTRIBUTING.md` ni tous les modèles.
-2. **Un ticket se lit par `ticket.mjs show`** (type, labels, assignés, champs, statut dans le projet, en quelques
-   lignes), puis `gh issue view <n> --comments` pour le texte. Jamais `--json` sans liste de champs.
+2. **Un ticket se lit par `ticket.mjs show`** (type, labels, assignés, champs, parent, sous-tickets, tickets qui le
+   bloquent ou qu'il bloque, statut dans le projet, en quelques lignes), puis `gh issue view <n> --comments` pour le texte. Jamais `--json` sans liste de champs.
 3. **Chercher plutôt que lister**, issues et PR ensemble, ouvertes ou fermées :
    `gh search issues --include-prs --repo <propriétaire>/<dépôt> "<mots>" --limit 10`.
 4. **Labels avec leur description** (`gh label list --json name,description --limit 200`) : la description dit à quoi
@@ -49,7 +49,7 @@ sinon `gh project list --owner <propriétaire>`. Le donner au script par `--proj
 `GITHUB_TICKETS_PROJECT` ; un ticket déjà dans un seul projet n'en a pas besoin.
 
 ```bash
-node <skill>/scripts/ticket.mjs show <ticket>                       # type, labels, champs, statut
+node <skill>/scripts/ticket.mjs show <ticket>                       # type, labels, champs, liens, statut
 node <skill>/scripts/ticket.mjs set <ticket> Status="In progress"   # champ du projet (ajoute le ticket au projet)
 node <skill>/scripts/ticket.mjs set <ticket> Type=Bug Priority=High # type du ticket, champ de l'organisation
 ```
@@ -87,7 +87,12 @@ s'arrêter aux commits et au compte rendu.
    conversation.
 5. **Classer** : les labels du modèle, puis ceux dont la description correspond (domaine, partie touchée), et une
    priorité selon les règles du dépôt. Aucun label inventé : un manque se signale.
-6. **Montrer le ticket** (titre, type, labels, priorité, corps) et attendre l'accord, puis :
+6. **Préalable** : si le modèle ou `CONTRIBUTING.md` demandent un travail avant celui-ci (specs, documentation,
+   décision) et le suivent dans un ticket à part, le rédiger aussi, selon le modèle et le titre que le dépôt indiquent,
+   avec ses propres critères ; ce qui relève du préalable sort des critères du ticket principal. Sans convention du
+   dépôt, le proposer sans l'imposer.
+7. **Montrer le ticket**, et son préalable s'il y en a un (titre, type, labels, priorité, corps), et attendre l'accord,
+   puis :
 
    ```bash
    gh issue create --title "<titre>" --body-file <fichier> --label "<a>,<b>" --type <Type>
@@ -95,7 +100,10 @@ s'arrêter aux commits et au compte rendu.
    ```
 
    Sans `--type` (gh ancien) : `ticket.mjs set <n> Type=<Type>`. Le statut d'entrée est le premier du projet
-   (souvent Backlog), sauf règle du dépôt.
+   (souvent Backlog), sauf règle du dépôt. Le préalable se crée ensuite, lié au ticket principal comme le dépôt le
+   dit : sous-ticket qui le bloque (`gh issue create … --parent <n> --blocking <n>`), ou seulement bloquant
+   (`--blocking <n>`) ; sur un ticket existant, `gh issue edit <n> --add-sub-issue <m> --add-blocked-by <m>`. Un `gh` trop ancien
+   pour ces options : lier les tickets dans l'interface web, et le dire.
 
 Aucun secret dans un ticket : au plus les 4 derniers caractères d'un jeton ou d'une clé. Une faille de sécurité suit
 la procédure du dépôt (`SECURITY.md`) avant tout ticket public.
@@ -103,8 +111,10 @@ la procédure du dépôt (`SECURITY.md`) avant tout ticket public.
 ## Prendre un ticket
 
 1. **Lire le ticket** (`show`, puis `gh issue view <n> --comments`) et vérifier qu'il est prenable : critères
-   d'acceptation présents, statut « prêt » si le projet en a un, personne d'autre d'assigné, aucun préalable ouvert
-   (ticket lié, PR de documentation ou de specs à fusionner d'abord, si le dépôt l'exige). Sinon, le dire et s'arrêter.
+   d'acceptation présents, statut « prêt » si le projet en a un, personne d'autre d'assigné, aucun préalable ouvert :
+   ni ticket ouvert dans « Bloqué par » de `show`, ni PR de documentation ou de specs à fusionner d'abord si le dépôt
+   l'exige. Sinon, le dire en nommant ce qui bloque, et s'arrêter. Un sous-ticket ouvert qui ne bloque pas se signale
+   seulement : il peut être une partie du travail.
 2. **S'assigner et passer le ticket en cours** (accord de la personne) : `gh issue edit <n> --add-assignee @me`, puis
    `ticket.mjs set <n> Status="<statut en cours>"`.
 3. **Créer la branche** depuis la branche par défaut à jour (`git fetch origin`), nommée selon le dépôt ; par défaut
@@ -134,8 +144,11 @@ la procédure du dépôt (`SECURITY.md`) avant tout ticket public.
 ## Trier les tickets
 
 1. **Repérer les tickets à trier** : ouverts sans type, sans label de domaine, sans priorité ou sans statut dans le
-   projet (`gh issue list --state open --limit 200 --json number,title,labels`, puis `show` sur les seuls candidats).
+   projet (`gh issue list --state open --limit 200 --json number,title,labels`, puis `show` sur les seuls candidats),
+   et les tickets bloqués (`gh issue list --search "is:blocked" --state open`) dont le statut dit qu'on peut les
+   prendre.
 2. **Proposer un tableau** : numéro, titre, type, labels, priorité, et la raison en quelques mots ; signaler les
-   doublons probables et les tickets sans critères.
+   doublons probables, les tickets sans critères, ceux qui attendent un préalable que le dépôt demande sans qu'il
+   existe, et ceux qu'on dit prêts alors qu'un ticket ouvert les bloque.
 3. **Appliquer après validation**, ticket par ticket (`gh issue edit`, `ticket.mjs set`) ; un doublon se ferme avec
    la raison « not planned » et un lien vers l'autre ticket.
