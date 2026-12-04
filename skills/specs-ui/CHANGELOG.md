@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.14.2 · 4 déc. 2026
+
+- **`stage.mjs`, bandeau des dossiers et calculateurs** : le bandeau colle au haut de la fenêtre, sur toute sa largeur, même quand la page donne des marges ou un padding à son `body`. Il était posé dans ce padding, décollé du haut et des bords. Un court script compense ces marges au chargement et au redimensionnement, et rend sous le bandeau l'espace que la page avait en haut ; sans script, le bandeau reste où il était.
+
 ## 3.14.1 · 4 déc. 2026
 
 - **`stage.mjs`, métadonnées des dossiers et calculateurs** : une valeur entre guillemets doubles qui contient une apostrophe (`content="Le trajet d'un jeton"`) n'est plus coupée à l'apostrophe, sur l'accueil comme dans le bandeau. Une balise `<meta>` dont l'attribut `content` précède `name`, ou qui contient `>` dans une valeur, est aussi reconnue.
