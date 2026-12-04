@@ -36,7 +36,8 @@ champs d'un projet (`gh auth refresh -s project`) ; Node 18+ ; git.
 
 ## Le script
 
-`scripts/ticket.mjs` règle ce que `gh issue edit` ne sait pas toujours régler, par les noms des champs et options :
+`scripts/ticket.mjs` lit un ticket et ses liens (parent, sous-tickets, tickets qui le bloquent ou qu'il bloque), et
+règle ce que `gh issue edit` ne sait pas toujours régler, par les noms des champs et options :
 
 ```bash
 node scripts/ticket.mjs show 42

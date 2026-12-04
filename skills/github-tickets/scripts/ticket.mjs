@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Lit et règle les champs d'un ticket GitHub que `gh issue edit` ne sait pas toujours régler :
 // type du ticket, champs d'un projet (Status…) et champs de ticket de l'organisation (Priority…).
+// `show` donne aussi ses liens : parent, sous-tickets, tickets qui le bloquent et qu'il bloque.
 // Aucune dépendance : passe par `gh api graphql` (gh connecté, portée `project` pour les projets).
 import { execFileSync } from 'node:child_process';
 
@@ -48,6 +49,7 @@ function parseTicket(value) {
 }
 
 const FIELD = '... on ProjectV2FieldCommon { name }';
+const LINKED = 'number title state repository { nameWithOwner }';
 const ISSUE = `query($owner: String!, $repo: String!, $number: Int!) {
   repository(owner: $owner, name: $repo) {
     issue(number: $number) {
@@ -55,6 +57,11 @@ const ISSUE = `query($owner: String!, $repo: String!, $number: Int!) {
       issueType { name }
       labels(first: 50) { nodes { name } }
       assignees(first: 10) { nodes { login } }
+      parent { ${LINKED} }
+      subIssuesSummary { total completed }
+      subIssues(first: 20) { nodes { ${LINKED} } }
+      blockedBy(first: 20) { nodes { ${LINKED} } }
+      blocking(first: 20) { nodes { ${LINKED} } }
       issueFieldValues(first: 20) { nodes {
         ... on IssueFieldSingleSelectValue { name field { ... on IssueFieldSingleSelect { name } } }
         ... on IssueFieldTextValue { value field { ... on IssueFieldText { name } } }
@@ -125,6 +132,13 @@ function targetProject(issue, option) {
   );
 }
 
+/** Un ticket lié, court : `#n` dans le même dépôt, `<propriétaire>/<dépôt>#n` ailleurs, puis son état. */
+function linked(issue, other) {
+  const repo = other.repository.nameWithOwner;
+  const here = issue.url.includes(`github.com/${repo}/issues/`);
+  return `${here ? '' : repo}#${other.number} ${other.title} (${other.state.toLowerCase()})`;
+}
+
 const same = (a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' }) === 0;
 
 function show(issue) {
@@ -137,6 +151,15 @@ function show(issue) {
   console.log(`Labels : ${issue.labels.nodes.map((label) => label.name).join(', ') || '-'}`);
   console.log(`Assignés : ${issue.assignees.nodes.map((person) => person.login).join(', ') || '-'}`);
   console.log(`Champs du ticket : ${fields.join(', ') || '-'}`);
+  if (issue.parent) console.log(`Parent : ${linked(issue, issue.parent)}`);
+  const { total, completed } = issue.subIssuesSummary;
+  if (total) console.log(`Sous-tickets (${completed}/${total} terminés) : ${issue.subIssues.nodes.map((sub) => linked(issue, sub)).join(' ; ')}`);
+  // Un ticket bloquant fermé ne bloque plus : seuls les ouverts empêchent de prendre le ticket.
+  const open = issue.blockedBy.nodes.filter((other) => other.state === 'OPEN');
+  if (issue.blockedBy.nodes.length) {
+    console.log(`Bloqué par${open.length ? '' : ' (tous fermés)'} : ${issue.blockedBy.nodes.map((other) => linked(issue, other)).join(' ; ')}`);
+  }
+  if (issue.blocking.nodes.length) console.log(`Bloque : ${issue.blocking.nodes.map((other) => linked(issue, other)).join(' ; ')}`);
   for (const item of issue.projectItems.nodes) {
     const values = item.fieldValues.nodes
       .filter((value) => value.field && !['Title'].includes(value.field.name))
