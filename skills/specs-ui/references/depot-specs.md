@@ -30,7 +30,9 @@ orbe-app/                     specs dans l'application : <projet> vaut specs
     ├── ui/                   specs (skill specs-ui) : sources, CONTEXTE.md, site/.published.json
     ├── prototype/            prototype (skill prototype-ui), facultatif
     ├── requirements/         cahier des charges (skill requirements-doc), facultatif
-    └── reflexions/           analyses d'une question ouverte, avant de la maquetter, facultatif
+    ├── reflexions/           analyses d'une question ouverte, avant de la maquetter, facultatif
+    ├── dossiers/             un sujet précis, détaillé et lu dans le code (pages HTML), facultatif
+    └── calculateurs/         pages interactives de calcul, facultatif
 
 orbe-specs/                   dépôt de specs dédié : <projet> vaut .
 ├── README.md, ui/, prototype/, requirements/
