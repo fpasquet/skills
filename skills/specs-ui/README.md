@@ -30,7 +30,9 @@ orbe-specs/            dépôt dédié : <projet> vaut .
 ├── ui/                specs (ce skill)
 ├── prototype/         prototype (skill prototype-ui)
 ├── requirements/      cahier des charges (skill requirements-doc)
-└── reflexions/        analyses d'une question ouverte, avant de la maquetter
+├── reflexions/        analyses d'une question ouverte, avant de la maquetter
+├── dossiers/          un sujet précis, détaillé et lu dans le code (pages HTML, publiées sur le site)
+└── calculateurs/      pages interactives de calcul (coûts, dimensionnement), publiées sur le site
 
 specs/                 dépôt partagé : <projet> vaut orbe, atlas…
 ├── orbe/              ui/, prototype/, requirements/
@@ -62,7 +64,7 @@ specs-ui/
 └── scripts/
     ├── build.mjs                    construit le site depuis ses sources ; vues --changes (revue) et --status (à développer)
     ├── site.mjs, views.mjs          modules du build : compilation du site, vues de revue, lecture d'une référence git
-    ├── stage.mjs                    assemble les livrables d'un projet en un site statique à déployer
+    ├── stage.mjs                    assemble les livrables, dossiers et calculateurs d'un projet en un site statique
     ├── pr-scope.mjs                 specs dans l'application : la branche touche-t-elle les specs, le code, les deux ?
     ├── daisyui.mjs                  daisyUI dans les pages : feuilles des composants employés, thème sur les tokens
     ├── split.mjs                    découpe un document existant en sources par écran

@@ -14,7 +14,7 @@ description: >
   statique (preview par PR) plutôt que dans un artifact.
 metadata:
   author: fpasquet
-  version: "3.13.0"
+  version: "3.14.0"
 ---
 
 # Specs UI maquettées en Tailwind
@@ -77,7 +77,9 @@ Les trois skills de la chaîne rangent les livrables d'un projet dans un seul do
 ├── ui/              ce skill : specs maquettées
 ├── prototype/       skill prototype-ui (facultatif)
 ├── requirements/    skill requirements-doc : cahier des charges (facultatif)
-└── reflexions/      analyses d'une question ouverte, avant de la maquetter (facultatif, Markdown)
+├── reflexions/      analyses d'une question ouverte, avant de la maquetter (facultatif, Markdown)
+├── dossiers/        un sujet précis, détaillé et lu dans le code (facultatif, une page HTML par sujet)
+└── calculateurs/    pages interactives : coûts, dimensionnement (facultatif, une page HTML par outil)
 ```
 
 ```
@@ -275,6 +277,12 @@ Selon le type de changement :
 - **disposition d'un écran qui fait débat** : maquetter des variantes `E5-A` / `E5-B` côte à côte ;
 - **évolution transverse** : analyse d'impact, décisions, inventaire révisé dans `CONTEXTE.md` et les propositions, puis production en commençant par le lot qui la porte ;
 - **question ouverte qui demande une analyse avant toute maquette** (coûts, faisabilité, plusieurs pistes) : une réflexion dans `<projet>/reflexions/<sujet>.md`, en Markdown : date et statut (brouillon, tranchée), question posée, ce qui existe déjà (écrans, règles, parties du cahier des charges), pistes avec leurs conséquences, recommandation. Une fois tranchée et maquettée, son en-tête renvoie aux écrans, règles et itération qui la portent ; elle reste comme trace du raisonnement, citée par `CONTEXTE.md`. Les specs et le cahier des charges font foi, pas la réflexion.
+- **sujet technique qui demande d'être expliqué en détail** (sécurité d'un secret, trajet d'une donnée, fonctionnement d'un service) : un **dossier**, `<projet>/dossiers/<sujet>.html` ; **outil de calcul** (coût, dimensionnement, quotas) : un **calculateur**, `<projet>/calculateurs/<sujet>.html`. Ce sont des pages HTML autonomes, avec leur style, leurs schémas et, pour un calculateur, leurs scripts ; `stage.mjs` les publie sur le site statique telles quelles, avec un bandeau commun, et les range sur l'accueil (« Dossiers », « Calculateurs »). Leur `<head>` porte `<title>`, `<meta name="description">`, `<meta name="specs:updated" content="AAAA-MM-JJ">` et, quand la page décrit du code, `<meta name="specs:sources" content="application@<commit> · bibliothèque@<commit>">` ; `stage.mjs` signale ce qui manque. Un dossier :
+  - est **lu dans le code** à des commits nommés, et dit ce qu'il ne couvre pas ;
+  - **cite les identifiants** qu'il éclaire (règles, exigences, décisions) ; le cahier des charges et `CONTEXTE.md` renvoient à lui (`../dossiers/<sujet>.html` depuis `requirements/`) ;
+  - **suit le code** : quand une PR change ce qu'il décrit, il se relit et se corrige dans la PR de specs qui suit, avec ses commits et sa date. Un écart entre le dossier et le code se tranche comme un écart des specs ; un écart entre le dossier et le cahier des charges se corrige dans le même temps.
+
+  Les valeurs d'un calculateur (tarifs, réglages, relevés) disent leur source et leur date. Les specs et le cahier des charges font foi : un dossier ou un calculateur les explique ou les chiffre, il ne les remplace pas.
 
 ### Retours de relecture
 

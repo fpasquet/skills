@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.14.0 · 4 déc. 2026
+
+- **Dossiers et calculateurs** : deux dossiers facultatifs du projet, `<projet>/dossiers/` (un sujet précis, détaillé et lu dans le code : sécurité d'un secret, trajet d'une donnée) et `<projet>/calculateurs/` (pages interactives : coûts, dimensionnement), une page HTML autonome par sujet, avec son style, ses schémas et ses scripts. Métadonnées dans `<head>` : titre, `description`, `specs:updated`, `specs:sources` (commits lus). Méthode à l'étape 5 : un dossier est lu dans le code à des commits nommés, cite les identifiants qu'il éclaire, est cité par le cahier des charges, et se relit quand le code qu'il décrit change.
+- **`stage.mjs`** publie ces pages sous `dossiers/` et `calculateurs/`, avec un bandeau commun (retour à l'accueil, nature, date de mise à jour, code lu), les range sur l'accueil et signale les métadonnées manquantes. `--changes [<ref>]` ajoute à `changes.md` les pages ajoutées, modifiées ou retirées depuis le point de départ de la branche, modifications non commitées comprises. Le workflow de `hebergement.md` le passe aux previews.
+
 ## 3.13.0 · 3 déc. 2026
 
 - **Réflexions** : `<projet>/reflexions/`, une analyse par fichier Markdown, pour une question ouverte qui demande d'être étudiée avant d'être maquettée (coûts, faisabilité, plusieurs pistes). Méthode à l'étape 5 ; structure dans `SKILL.md`, `README.md` et `depot-specs.md` §2. Elles restent dans le dépôt, hors du site.

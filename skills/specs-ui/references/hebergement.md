@@ -24,13 +24,13 @@ Sans outil Artifact (autre agent que Claude, CI), le site statique est la seule 
 | Usage | Commandes (depuis la racine du dépôt, `<projet>` = `specs` dans l'application) |
 |---|---|
 | Site principal (branche par défaut) | `build.mjs <projet>/ui --status`, `build.mjs <projet>/requirements`, `build.mjs <projet>/prototype` s'il existe, puis `stage.mjs` |
-| Preview d'une PR de specs | `build.mjs <projet>/ui --changes origin/<base> --status`, `build.mjs <projet>/requirements --changes origin/<base>`, puis `stage.mjs … --url <adresse de la preview>` |
+| Preview d'une PR de specs | `build.mjs <projet>/ui --changes origin/<base> --status`, `build.mjs <projet>/requirements --changes origin/<base>`, puis `stage.mjs … --url <adresse de la preview> --changes origin/<base>` |
 | Ce qui reste à développer | `build.mjs <projet>/ui --status` (défaut `gap,change,doing,todo` ; `--status gap` pour les seuls écarts) |
 
 - **Vues de revue** (skill `specs-ui`, `build.mjs`) : `site/_changes/` montre seulement les états d'écran ajoutés, modifiés (maquette, composant partagé, statut), déplacés ou retirés, chacun avec sa version d'avant et la liste des textes retirés et ajoutés, puis les sections modifiées des index de groupe (règles, points ouverts, journal) ; `site/_status/` montre les états non livrés, par statut. Elles renvoient au site complet, à côté d'elles, et ne vont jamais dans l'artifact.
 - **Changements du cahier des charges** (skill `requirements-doc`, `build.mjs --changes`) : `changes.html` et `changes.md`, identifiant par identifiant (RF, CA, NF, DT, RQ : ajouté, modifié avec avant et après, retiré), et le texte modifié hors identifiants.
 - La référence se compare depuis le point de départ de la branche (merge-base), comme le diff d'une PR, et les modifications non commitées comptent : la vue se construit aussi en local, avant d'ouvrir la PR. La CI récupère tout l'historique (`fetch-depth: 0`).
-- **`stage.mjs <projet> <out> [--url <adresse>]`** (skill `specs-ui`) assemble ce qui est construit : `index.html` (livrables et vues de revue), `ui/`, `prototype/`, `requirements/index.html` et `requirements/changes.html`, et `changes.md`, résumé pour le commentaire de PR (liens absolus avec `--url`). Les fichiers de suivi (`.published.json`) n'y vont pas.
+- **`stage.mjs <projet> <out> [--url <adresse>] [--changes [<ref>]]`** (skill `specs-ui`) assemble ce qui est construit : `index.html` (livrables, dossiers, calculateurs et vues de revue), `ui/`, `prototype/`, `requirements/index.html` et `requirements/changes.html`, `dossiers/` et `calculateurs/` (pages copiées avec un bandeau commun), et `changes.md`, résumé pour le commentaire de PR (liens absolus avec `--url` ; avec `--changes`, les dossiers et calculateurs ajoutés, modifiés ou retirés depuis le point de départ de la branche). Les fichiers de suivi (`.published.json`) n'y vont pas.
 - Les pages chargent Tailwind, les polices et les icônes depuis un CDN (jsdelivr, Google Fonts) : le navigateur du lecteur doit y accéder. Pour une lecture hors ligne, la version autonome (`bundle.mjs`) reste disponible.
 
 ## 3. Google Cloud : bucket privé, Cloud Run et IAP
@@ -113,7 +113,7 @@ jobs:
           fi
           node $SKILLS/specs-ui/scripts/build.mjs specs/ui $CHANGES --status
           node $SKILLS/requirements-doc/scripts/build.mjs specs/requirements $CHANGES
-          node $SKILLS/specs-ui/scripts/stage.mjs specs "$RUNNER_TEMP/site" --url "$SITE/$DEST/"
+          node $SKILLS/specs-ui/scripts/stage.mjs specs "$RUNNER_TEMP/site" --url "$SITE/$DEST/" $CHANGES
           echo "dest=$DEST" >> "$GITHUB_OUTPUT"
       - if: steps.build.outcome == 'success'
         uses: google-github-actions/auth@v2
