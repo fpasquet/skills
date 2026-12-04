@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.14.1 · 4 déc. 2026
+
+- **`stage.mjs`, métadonnées des dossiers et calculateurs** : une valeur entre guillemets doubles qui contient une apostrophe (`content="Le trajet d'un jeton"`) n'est plus coupée à l'apostrophe, sur l'accueil comme dans le bandeau. Une balise `<meta>` dont l'attribut `content` précède `name`, ou qui contient `>` dans une valeur, est aussi reconnue.
+
 ## 3.14.0 · 4 déc. 2026
 
 - **Dossiers et calculateurs** : deux dossiers facultatifs du projet, `<projet>/dossiers/` (un sujet précis, détaillé et lu dans le code : sécurité d'un secret, trajet d'une donnée) et `<projet>/calculateurs/` (pages interactives : coûts, dimensionnement), une page HTML autonome par sujet, avec son style, ses schémas et ses scripts. Métadonnées dans `<head>` : titre, `description`, `specs:updated`, `specs:sources` (commits lus). Méthode à l'étape 5 : un dossier est lu dans le code à des commits nommés, cite les identifiants qu'il éclaire, est cité par le cahier des charges, et se relit quand le code qu'il décrit change.

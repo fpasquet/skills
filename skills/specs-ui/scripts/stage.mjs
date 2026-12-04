@@ -160,8 +160,9 @@ const COLLECTIONS = [
   { dir: 'calculateurs', label: 'Calculateurs', kind: 'Calculateur' },
 ];
 const metaOf = (html, name) => {
-  const tag = html.match(new RegExp(`<meta\\s+[^>]*name=["']${name}["'][^>]*>`, 'i'))?.[0];
-  return tag ? decode(tag.match(/content=["']([^"']*)["']/i)?.[1] ?? '') : null;
+  const tag = html.match(new RegExp(`<meta\\s+(?:[^>"']|"[^"]*"|'[^']*')*name=["']${name}["'](?:[^>"']|"[^"]*"|'[^']*')*>`, 'i'))?.[0];
+  // La valeur s'arrête au guillemet qui l'ouvre : une apostrophe dans content="…" en fait partie
+  return tag ? decode(tag.match(/content=(["'])(.*?)\1/is)?.[2] ?? '') : null;
 };
 const decode = (s) => s.replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
 const titleOf = (html) => decode(html.match(/<title[^>]*>([^<]*)<\/title>/i)?.[1]?.trim() ?? '');
