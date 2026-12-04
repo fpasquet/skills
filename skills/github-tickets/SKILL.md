@@ -12,7 +12,7 @@ description: >
 compatibility: >
   gh (GitHub CLI) connecté, avec la portée project pour les projets ; Node 18+ pour le script ; git.
 metadata:
-  version: "1.0.0"
+  version: "1.0.1"
 ---
 
 # Tickets GitHub
@@ -30,7 +30,8 @@ et règles de PR se lisent dans le dépôt à chaque fois. Le skill n'impose rie
    des titres, puis `sed -n`), jamais tout `CONTRIBUTING.md` ni tous les modèles.
 2. **Un ticket se lit par `ticket.mjs show`** (type, labels, assignés, champs, statut dans le projet, en quelques
    lignes), puis `gh issue view <n> --comments` pour le texte. Jamais `--json` sans liste de champs.
-3. **Chercher plutôt que lister** : `gh issue list --search "<mots> in:title,body" --state all --limit 10`.
+3. **Chercher plutôt que lister**, issues et PR ensemble, ouvertes ou fermées :
+   `gh search issues --include-prs --repo <propriétaire>/<dépôt> "<mots>" --limit 10`.
 4. **Labels avec leur description** (`gh label list --json name,description --limit 200`) : la description dit à quoi
    sert un label (domaine, partie du code, dossier de documentation) ; c'est souvent tout ce qu'il faut pour classer.
 
@@ -71,8 +72,12 @@ s'arrêter aux commits et au compte rendu.
 
 1. **Comprendre la demande** : le constat ou le besoin, où il se voit, ce qui dira que c'est fait. Ce qui manque se
    demande en une seule fois ; ce qui se déduit (dépôt, version, partie du code) se cherche plutôt que se demander.
-2. **Chercher un doublon** (ouvert ou fermé, deux ou trois recherches de mots-clés). Un ticket proche se propose à la
-   place, ou en lien (`Refs #n`).
+2. **Chercher un doublon**, dans les issues **et les PR** (un besoin peut avoir été livré sans ticket), ouvertes ou
+   fermées. La recherche de GitHub ne ramène ni le pluriel au singulier ni une langue à l'autre : varier les
+   formulations (singulier et pluriel, synonymes), dans chaque langue du dépôt (titres et textes peuvent différer), et
+   ajouter les mots du code concerné (composant, route, fichier). **Dire à la personne ce qui a été cherché** et les
+   tickets ou PR proches trouvés, même s'il n'y en a aucun. Un ticket proche se propose à la place, ou en lien
+   (`Refs #n`).
 3. **Choisir le modèle** dans `.github/ISSUE_TEMPLATE/` : son `name` et sa `description` disent quand le prendre. Lire
    ce seul fichier : `title` (préfixe du titre), `type`, `labels`, et ses champs `body`, dans l'ordre.
 4. **Rédiger au format du formulaire**, comme GitHub le rend : pour chaque champ, `### <label>`, une ligne vide, puis
