@@ -103,20 +103,15 @@ const PROJECT_FIELDS = `fields(first: 50) { nodes {
 } }`;
 
 function readProject({ owner, number }) {
+  // repositoryOwner répond pour une organisation comme pour une personne : interroger organization() sur une personne
+  // est une erreur, qui arrêterait le script avant d'essayer user().
   const data = graphql(
     `query($owner: String!, $number: Int!) {
-      organization(login: $owner) { projectV2(number: $number) { id number title ${PROJECT_FIELDS} } }
+      repositoryOwner(login: $owner) { ... on ProjectV2Owner { projectV2(number: $number) { id number title ${PROJECT_FIELDS} } } }
     }`,
     { owner, number },
   );
-  const project =
-    data?.organization?.projectV2 ??
-    graphql(
-      `query($owner: String!, $number: Int!) {
-        user(login: $owner) { projectV2(number: $number) { id number title ${PROJECT_FIELDS} } }
-      }`,
-      { owner, number },
-    )?.user?.projectV2;
+  const project = data?.repositoryOwner?.projectV2;
   if (!project) fail(`Projet introuvable : ${owner}/${number}`);
   return project;
 }
@@ -247,16 +242,17 @@ function setProjectField(project, issue, field, value) {
 
 function orgIssueFields(owner) {
   const data = graphql(
-    `query($owner: String!) { organization(login: $owner) { issueFields(first: 50) { nodes {
+    `query($owner: String!) { repositoryOwner(login: $owner) { ... on Organization { issueFields(first: 50) { nodes {
       __typename
       ... on IssueFieldSingleSelect { id name options { id name } }
       ... on IssueFieldText { id name }
       ... on IssueFieldDate { id name }
       ... on IssueFieldNumber { id name }
-    } } } }`,
+    } } } } }`,
     { owner },
   );
-  return data?.organization?.issueFields?.nodes ?? [];
+  // Une personne n'a pas de champs de ticket : seuls ceux du projet s'appliquent.
+  return data?.repositoryOwner?.issueFields?.nodes ?? [];
 }
 
 function setIssueField(issue, field, value) {
