@@ -329,6 +329,14 @@ function rewriteBuiltLinks(text) {
 // pas se réduire à « règles 7 » pour échapper au refus d'un renvoi qualifié.
 const RULE_REF = /\b(r[èe]gles?)(\s+)(?=(\d+(?:\s*(?:,|et|à|–|—|-)\s*\d+)*))\3(?!\s*(?:,\s*lot\b|du lot\b|des lots\b|de la fonctionnalité\b|de\s+(?:«|[A-ZÀ-Ý])))/g;
 const QUALIFIED_REF = /\br[èe]gles?\s+\d+(?:\s*(?:,|et|à|–|-)\s*\d+)*(?:,\s*lot\b|\s+du lot\b|\s+des lots\b)[^.;)<]{0,40}/gi;
+// Renvoi qui nomme son lot, réécrit quand le lot se retrouve : « règle 16 du lot 1 » (lot numéroté, retrouvé par son
+// libellé « Lot 1 · … ») ou « règle 4 du lot » (le lot du fichier). « du lot Accès » ou « du lot « Accès » » restent
+// signalés.
+const LOT_REF = /\b(r[èe]gles?)(\s+)(\d+(?:\s*(?:,|et|à|–|—|-)\s*\d+)*)\s+du lot(?:\s+(\d+)\b|(?![ \t]+(?:«|[A-ZÀ-Ý])))/g;
+const lotByNumber = new Map(oldLots.flatMap((l) => {
+  const number = l.label.match(/^Lot\s+(\d+)\b/i)?.[1];
+  return number ? [[number, l]] : [];
+}));
 const refsRewritten = new Map(); // groupe → nombre
 function ranksOf(expression) {
   const parts = expression.split(/\s*(,|et|à|–|—|-)\s*/);
@@ -349,27 +357,49 @@ function listOf(numbers, range) {
   if (range && consecutive) return `${numbers[0]}${range === '-' ? '–' : range}${numbers.at(-1)}`;
   return numbers.length === 1 ? `${numbers[0]}` : `${numbers.slice(0, -1).join(', ')} et ${numbers.at(-1)}`;
 }
-function rewriteRuleRefs(html, lot, g, where) {
-  if (!rulesOf.has(lot)) return html;
-  for (const m of html.matchAll(QUALIFIED_REF)) warnings.push(`${where}: « ${textOf(m[0])} » cites a rule of a lot, rewrite it by hand`);
-  return html.replace(RULE_REF, (ref, word, space, expression) => {
-    const { ranks, range } = ranksOf(expression);
-    const targets = ranks.map((r) => newRule.get(`${lot.name}/${r}`));
-    if (targets.some((t) => !t)) return ref; // rang inconnu : ce n'est sans doute pas un renvoi
-    const targetGroups = [...new Set(targets.map((t) => t.group))];
-    if (targetGroups.length > 1) {
-      warnings.push(`${where}: « ${ref} » cites rules now in ${targetGroups.map((t) => `"${t.name}"`).join(' and ')}, rewrite it by hand`);
-      return ref;
-    }
-    const numbers = targets.map((t) => t.rank);
-    const elsewhere = targetGroups[0] !== g;
-    const capital = word[0] === 'R' ? 'R' : 'r';
-    const owner = grouping === 'features' ? 'de la fonctionnalité' : 'du lot';
-    const rewritten = `${capital}${numbers.length > 1 ? 'ègles' : 'ègle'}${space}${listOf(numbers, range)}${elsewhere ? ` ${owner} « ${targetGroups[0].label} »` : ''}`;
-    if (!elsewhere && numbers.join() === ranks.join()) return ref;
+// Renvoi aux règles de rangs `expression` du lot `lot`, lu depuis le groupe g (null : sources partagées) : le texte
+// réécrit, null si un rang est inconnu, ou les groupes visés s'ils sont plusieurs
+function translateRuleRef(word, space, expression, lot, g) {
+  const { ranks, range } = ranksOf(expression);
+  const targets = ranks.map((r) => newRule.get(`${lot.name}/${r}`));
+  if (targets.some((t) => !t)) return null;
+  const targetGroups = [...new Set(targets.map((t) => t.group))];
+  if (targetGroups.length > 1) return { groups: targetGroups };
+  const numbers = targets.map((t) => t.rank);
+  const elsewhere = targetGroups[0] !== g;
+  const capital = word[0] === 'R' ? 'R' : 'r';
+  const owner = grouping === 'features' ? 'de la fonctionnalité' : 'du lot';
+  const text = `${capital}${numbers.length > 1 ? 'ègles' : 'ègle'}${space}${listOf(numbers, range)}${elsewhere ? ` ${owner} « ${targetGroups[0].label} »` : ''}`;
+  return { text, same: !elsewhere && numbers.join() === ranks.join() };
+}
+const manyGroups = (where, ref, groups) => `${where}: « ${textOf(ref)} » cites rules now in ${groups.map((t) => `"${t.name}"`).join(' and ')}, rewrite it by hand`;
+// Renvois qui nomment leur lot (LOT_REF), après ceux qui ne le nomment pas : un renvoi réécrit n'est pas relu
+function rewriteLotRefs(html, lot, g, where) {
+  html = html.replace(LOT_REF, (ref, word, space, expression, number) => {
+    const target = number ? lotByNumber.get(number) : lot;
+    const t = target && rulesOf.has(target) && heirOf.has(target.name) ? translateRuleRef(word, space, expression, target, g) : null;
+    if (!t || t.groups) return ref; // signalé ci-dessous
     refsRewritten.set(g, (refsRewritten.get(g) ?? 0) + 1);
-    return rewritten;
+    return t.text;
   });
+  for (const m of html.matchAll(QUALIFIED_REF)) warnings.push(`${where}: « ${textOf(m[0])} » cites a rule of a lot, rewrite it by hand`);
+  return html;
+}
+function rewriteRuleRefs(html, lot, g, where) {
+  if (rulesOf.has(lot)) {
+    html = html.replace(RULE_REF, (ref, word, space, expression) => {
+      const t = translateRuleRef(word, space, expression, lot, g);
+      if (!t) return ref; // rang inconnu : ce n'est sans doute pas un renvoi
+      if (t.groups) {
+        warnings.push(manyGroups(where, ref, t.groups));
+        return ref;
+      }
+      if (t.same) return ref;
+      refsRewritten.set(g, (refsRewritten.get(g) ?? 0) + 1);
+      return t.text;
+    });
+  }
+  return rewriteLotRefs(html, lot, g, where);
 }
 // Contenu venu d'un ancien lot, placé dans le groupe g
 const fromLot = (lot, html, g, where) => rewriteRuleRefs(rewriteLinks(html), lot, g, where);
@@ -380,10 +410,13 @@ const entryDate = (li) => {
   const m = li.match(/(\d{1,2})\s+(janv|févr|mars|avr|mai|juin|juil|août|sept|oct|nov|déc)[a-zé]*\.?\s+(\d{4})/i);
   return m ? Number(m[3]) * 10000 + (MONTHS.indexOf(m[2].toLowerCase()) + 1) * 100 + Number(m[1]) : null;
 };
-const extractTemplates = (html) => [...html.matchAll(/(?:<!--(?:(?!-->)[\s\S])*-->\s*)?<template id="([^"]+)">[\s\S]*?<\/template>/g)].map((m) => ({ id: m[1], html: m[0] }));
+// Un <template> emporte tous les commentaires qui le précèdent sans rien entre eux (un en-tête de fichier peut en
+// aligner plusieurs : n'en garder qu'un perdait les autres)
+const extractTemplates = (html) => [...html.matchAll(/(?:<!--(?:(?!-->)[\s\S])*-->\s*)*<template id="([^"]+)">[\s\S]*?<\/template>/g)].map((m) => ({ id: m[1], html: m[0] }));
 const link = (id) => `<a href="#${id}" class="text-doc-accent hover:underline">${id.toUpperCase()}</a>`;
 // Dans un découpage par fonctionnalités, un texte qui parle encore de « ce lot » est à reprendre
-const LOT_WORDING = /\b(?:ce|du|des|un|aux|plusieurs|chaque|autres?) lots?\b/i;
+// (« ce lot », « au lot 1 », « Le lot a onze règles », « (lot 5) »)
+const LOT_WORDING = /\b(?:ce|du|des|un|au|aux|le|les|plusieurs|chaque|autres?) lots?\b|\blots?\s+\d+\b/i;
 
 // Points ouverts d'un lot : le titre, le texte libre (<p>), les entrées (blocs) et les tableaux ou listes d'entrées
 function openPointsOf(lot) {
@@ -515,7 +548,9 @@ for (const g of groups) {
   const step = Math.max(1, Math.min(10, Math.floor(850 / Math.max(1, screenFiles.length))));
   screenFiles.forEach((sf, i) => {
     const name = `${String(20 + i * step).padStart(3, '0')}-${sf.file.replace(/^\d+-/, '')}`;
-    files.set(name, fromLot(sf.lot, read(join(sf.lot.dir, sf.file)), g, `${g.name}/${name}`));
+    const html = fromLot(sf.lot, read(join(sf.lot.dir, sf.file)), g, `${g.name}/${name}`);
+    if (grouping === 'features' && LOT_WORDING.test(textOf(html))) warnings.push(`${g.name}/${name}: its text still speaks of a lot (« lot 5 »…), reword it`);
+    files.set(name, html);
   });
   others.filter((o) => !o.before).forEach((o, i) => {
     const name = `${String(880 + i).padStart(3, '0')}-${o.file.replace(/^\d+-/, '')}`;
@@ -652,10 +687,10 @@ for (const key of ['intro', 'heading']) {
   if (typeof newSite[key] === 'string') newSite[key] = rewriteBuiltLinks(newSite[key]);
   else if (Array.isArray(newSite[key])) newSite[key] = newSite[key].map(rewriteBuiltLinks);
 }
-// Sources partagées : liens réécrits ; un renvoi à une règle qui nomme un lot est signalé
+// Sources partagées : liens réécrits, renvois qui nomment un lot numéroté réécrits (les autres signalés)
 const sharedDir = join(sourcesDir, 'shared');
 const sharedFiles = existsSync(sharedDir) ? readdirSync(sharedDir).filter((f) => f.endsWith('.html')) : [];
-for (const f of sharedFiles) for (const m of read(join(sharedDir, f)).matchAll(QUALIFIED_REF)) warnings.push(`shared/${f}: « ${textOf(m[0])} » cites a rule of a lot, rewrite it by hand`);
+const sharedOutput = new Map(sharedFiles.map((f) => [f, rewriteLotRefs(rewriteLinks(read(join(sharedDir, f))), null, null, `shared/${f}`)]));
 
 console.log(`Regroup ${oldLots.length} lots into ${groups.length} groups (${grouping}): ${rulesAfter} rules, ${openAfter} open points, none lost.\n  ${report.join('\n  ')}`);
 if (kept.length) console.log(`Kept as is (no screen, not in the plan): ${kept.map((l) => l.name).join(', ')}`);
@@ -675,11 +710,7 @@ for (const [g, files] of output) {
 for (const lot of oldLots) if (!kept.includes(lot)) rmSync(lot.dir, { recursive: true, force: true });
 for (const g of groups) renameSync(join(staging, g.name), join(sourcesDir, g.name));
 rmSync(staging, { recursive: true, force: true });
-for (const f of sharedFiles) {
-  const html = read(join(sharedDir, f));
-  const rewritten = rewriteLinks(html);
-  if (rewritten !== html) writeFileSync(join(sharedDir, f), rewritten);
-}
+for (const [f, rewritten] of sharedOutput) if (rewritten !== read(join(sharedDir, f))) writeFileSync(join(sharedDir, f), rewritten);
 writeFileSync(join(sourcesDir, 'site.json'), JSON.stringify(newSite, null, 2) + '\n');
 console.log(`Done. Next: node build.mjs ${args[0]} (it reports links left to fix), check with capture.mjs, update CONTEXTE.md (groups table, screen inventory, grouping), then delete regroup.json.`);
 console.log('With a requirements document: node <requirements-doc>/scripts/regroup.mjs <projet>/requirements. With a prototype: drift.mjs, then --mark once checked.');

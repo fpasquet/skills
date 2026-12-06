@@ -11,7 +11,7 @@ Skill pour agents IA (Claude Code…) qui produit des **spécifications UI maque
 3. **Inventorie** les écrans et les parcours, et les fait valider avant de dessiner.
 4. **Rédige les specs** en sources par écran (`<projet>/ui/sources/`), construites par `build.mjs` en un site multi-pages (une page par écran). Chaque écran a une maquette desktop (1280 × 820) et mobile (390 × 844), une note, le flux (Depuis / Ensuite) et des annotations numérotées. S'y ajoutent les règles fonctionnelles, les parcours, les points ouverts, le journal des itérations et une annexe sur l'identité.
 5. **Itère** sur les retours, sans toucher aux écrans déjà validés. Les relecteurs annotent directement les pages publiées : bouton « Retours », clic sur un point d'une maquette ou d'un texte, correction ou question, puis export Markdown à coller dans la conversation. Chaque retour y cite l'écran, l'état, le cadre et le fichier source, pour une correction ciblée.
-6. **Publie** le site comme un seul artifact claude.ai multi-pages (une mise à jour ne republie que les pages modifiées), ou sur un **site statique** que la CI déploie, par exemple dans un bucket Google Cloud servi derrière IAP, avec une preview par PR. Dans le chat claude.ai, le site devient un seul fichier HTML autonome, et le projet se garde d'une conversation à l'autre dans une archive `specs.zip`.
+6. **Publie** le site comme un seul artifact claude.ai multi-pages (une mise à jour ne republie que les pages modifiées), ou sur un **site statique** que la CI déploie, par exemple dans un bucket Google Cloud servi derrière IAP ou sur Cloudflare Pages, avec une preview par PR. Dans le chat claude.ai, le site devient un seul fichier HTML autonome, et le projet se garde d'une conversation à l'autre dans une archive `specs.zip`.
 7. **Prépare la suite**, en option : Design System pour Claude Design, prototype cliquable (skill `prototype-ui`), cahier des charges (skill `requirements-doc`).
 8. **Suit l'implémentation** : chaque écran porte son statut (À développer, En cours, À faire évoluer, Livré, Écart), et un écart constaté pendant le développement se reporte dans les specs, puis dans le prototype et le cahier des charges. Une vue ne montre que ce qui reste à développer et les écarts.
 9. **Se relit par ses changements** : la vue des changements d'une branche ne montre que les états d'écran ajoutés, modifiés ou retirés, chacun avec sa version d'avant et ses textes modifiés, et un résumé pour la PR.
@@ -52,7 +52,7 @@ specs-ui/
 │   ├── redaction-specs.md           inventaire, anatomie d'un écran, états, itérations
 │   ├── claude-ai.md                 chat claude.ai : archive du projet, version autonome, réseau (trois skills)
 │   ├── depot-specs.md               où vivent les specs (application ou dépôt de specs), PR de specs et de code, migration
-│   └── hebergement.md               artifact ou site statique : vues de revue, Google Cloud + IAP, CI et previews
+│   └── hebergement.md               artifact ou site statique : vues de revue, Google Cloud + IAP, Cloudflare Pages, CI et previews
 ├── templates/
 │   ├── propositions.html            3 dispositions × 3 thèmes, combinables en direct
 │   ├── specs.html                   document de specs (2 écrans d'exemple)
