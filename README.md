@@ -114,7 +114,7 @@ orbe-app/docs/requirements/   # l'application reçoit alors l'export du cahier d
 
 `prototype-ui` et `requirements-doc` lisent `<projet>/ui/` ; le cahier des charges reprend aussi le prototype s'il existe. Chaque dossier garde une mémoire courte (`CONTEXTE.md`, `PROTOTYPE.md`, `REQUIREMENTS.md`) avec les adresses de lecture : une nouvelle session reprend là où la précédente s'est arrêtée.
 
-Le détail est dans [`depot-specs.md`](skills/specs-ui/references/depot-specs.md) (emplacements, PR de specs et PR de code, `.gitignore`, migration dans les deux sens avec l'historique) et [`hebergement.md`](skills/specs-ui/references/hebergement.md) (artifact ou site statique, Google Cloud avec IAP, CI et previews). Un projet à l'ancienne disposition (`specs-ui/`, `prototype-ui/`, `cdc/` côte à côte) se range avec `migrate-layout.mjs` du skill `specs-ui`.
+Le détail est dans [`depot-specs.md`](skills/specs-ui/references/depot-specs.md) (emplacements, PR de specs et PR de code, `.gitignore`, migration dans les deux sens avec l'historique) et [`hebergement.md`](skills/specs-ui/references/hebergement.md) (artifact ou site statique, Google Cloud avec IAP ou Cloudflare Pages, CI et previews). Un projet à l'ancienne disposition (`specs-ui/`, `prototype-ui/`, `cdc/` côte à côte) se range avec `migrate-layout.mjs` du skill `specs-ui`.
 
 ### Le design system de l'application
 

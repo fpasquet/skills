@@ -92,7 +92,15 @@ const KINDS = {
 };
 const kindBadge = (kind) => `<span data-change="${kind}" class="rounded bg-${KINDS[kind].color}/15 px-1.5 py-0.5 font-doc text-xs font-semibold text-${KINDS[kind].color}">${KINDS[kind].label}</span>`;
 const link = (href, label) => `<a href="${href}" class="text-doc-accent hover:underline">${label}</a>`;
-const normalize = (html) => html.replace(/\s+data-source="[^"]*"/g, '').replace(/\s+/g, ' ').trim();
+// Ne compte pas comme un changement : un commentaire, que la page n'affiche pas, ni un lien vers l'ancre d'un écran
+// qui nomme ou non la page de son groupe (« contexte.html#e20a » et « #e20a » se résolvent pareil : les ancres d'écran
+// sont uniques dans le site, et regroup.mjs retire ce nom quand l'écran rejoint le groupe du lien)
+const normalize = (html) => html
+  .replace(/<!--[\s\S]*?-->/g, '')
+  .replace(/\s+data-source="[^"]*"/g, '')
+  .replace(/href="[\w-]+\.html(#e\d+[a-z0-9-]*)"/gi, 'href="$1"')
+  .replace(/\s+/g, ' ')
+  .trim();
 const h2Text = (html) => stripTags((html.match(/<h2\b[^>]*>([\s\S]*?)<\/h2>/)?.[1] ?? '').replace(/<span\b[^>]*>[\s\S]*?<\/span>/g, ''));
 // Textes visibles d'une source (un par nœud de texte), pour dire ce qui a changé sans comparer les maquettes à l'œil
 const decode = (s) => s.replace(/&nbsp;|&#160;/g, ' ').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;|&rsquo;/g, "'").replace(/&amp;/g, '&');

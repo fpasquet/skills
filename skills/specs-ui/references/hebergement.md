@@ -7,7 +7,7 @@ Consignes communes aux skills de la chaîne. Les livrables construits (specs, pr
 | | Artifact claude.ai | Site statique |
 |---|---|---|
 | Qui publie | l'agent, avec l'outil Artifact (`prepare-publish.mjs`) | la CI, à chaque fusion et pour chaque PR |
-| Qui lit | les comptes claude.ai de l'organisation, ou un lien public | qui l'hébergement laisse passer : IAP, SSO, réseau interne |
+| Qui lit | les comptes claude.ai de l'organisation, ou un lien public | qui l'hébergement laisse passer : IAP, SSO, réseau interne, ou tout le monde (site public) |
 | Revue d'une PR | non : une seule version en ligne | preview par PR, vue des changements, résumé en commentaire |
 | Retours | bouton « Retours » (copier l'export), commentaires de l'artifact | bouton « Retours » (copier ou télécharger l'export) |
 | Sans Claude | non | oui : n'importe quel agent, ou personne |
@@ -181,3 +181,50 @@ Quand les déploiements de l'application passent déjà par Cloud Build, le site
 - **Fermeture d'une PR** : Cloud Build n'a pas d'événement pour elle ; la règle de cycle de vie (§3) efface seule la preview.
 - **Compte de service du build** : `roles/storage.objectAdmin` sur le bucket, `roles/logging.logWriter`, l'accès au secret de l'application GitHub. Qui déclare les déclencheurs (Terraform, chaîne de déploiement) doit pouvoir agir en tant que ce compte (`roles/iam.serviceAccountUser`).
 - Un premier dépôt du site principal se lance à la main après la création du déclencheur (`gcloud builds triggers run <déclencheur> --branch=main`).
+
+## 6. Cloudflare Pages
+
+Une autre façon de servir le site statique, sans serveur ni bucket : un projet Cloudflare Pages reçoit le dossier de `stage.mjs` tel quel. Le site est **public** par défaut ; pour le réserver, Cloudflare Access (Zero Trust) se pose sur le domaine personnalisé **et** sur `*.<projet>.pages.dev`, sans quoi les previews restent ouvertes.
+
+- **Un projet par site**, distinct de celui d'un éventuel site de documentation : branche de production `main`. Le déploiement de `--branch=main` est le site principal, celui d'une autre branche une preview servie sur `<branche>.<sous-domaine>`, où `<sous-domaine>` vaut `<projet>.pages.dev`, ou un nom suffixé (`orbe-specs-a1b.pages.dev`) si le nom était pris : le lire sur Cloudflare plutôt que le supposer.
+- **Deux secrets** dans le dépôt : un jeton d'API avec la permission « Account › Cloudflare Pages › Edit », et l'identifiant du compte. Le projet se crée au premier déploiement (`wrangler pages project create <projet> --production-branch=main`, qui répond « already exists » ensuite).
+- **Domaine personnalisé** : une seule fois, dans **Workers & Pages › <projet> › Custom domains**. Si la zone DNS est sur le même compte, Cloudflare propose de créer l'enregistrement.
+- **Previews** : la branche `pr-<n>` donne l'adresse stable `pr-<n>.<sous-domaine>`, que le commentaire de la PR donne une fois pour toutes. Les déploiements restent dans l'historique du projet : rien à effacer à la fermeture de la PR.
+- `wrangler` s'appelle par `npx -y wrangler@<version exacte>` : pas besoin d'installer les dépendances du dépôt pour déployer.
+
+Le workflow reprend le §4 ; seules changent l'adresse de la preview et le dépôt :
+
+```yaml
+# .github/workflows/specs.yml (extrait : installation des skills, pr-scope.mjs et commentaire comme au §4)
+env:
+  CLOUDFLARE_PAGES_PROJECT: orbe-specs
+  SITE_URL: https://specs.orbe.dev
+steps:
+  # … checkout (fetch-depth: 0), setup-node, install-skills.mjs, pr-scope.mjs (id: scope)
+  - name: Destination
+    id: dest
+    if: github.event_name != 'pull_request' || steps.scope.outputs.scope == 'specs'
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    run: |
+      if [ "${{ github.event_name }}" != pull_request ]; then
+        echo "branch=main" >> "$GITHUB_OUTPUT"; echo "url=$SITE_URL" >> "$GITHUB_OUTPUT"; exit 0
+      fi
+      branch="pr-${{ github.event.number }}"
+      subdomain=$(curl -fsS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
+        "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/pages/projects/$CLOUDFLARE_PAGES_PROJECT" \
+        | node -e 'let s = ""; process.stdin.on("data", (d) => (s += d)).on("end", () => console.log(JSON.parse(s).result.subdomain))')
+      echo "branch=$branch" >> "$GITHUB_OUTPUT"; echo "url=https://$branch.$subdomain" >> "$GITHUB_OUTPUT"
+  # … build.mjs et stage.mjs avec --url "${{ steps.dest.outputs.url }}" (§2)
+  - if: steps.dest.outcome == 'success'
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    run: >-
+      npx -y wrangler@4.164.0 pages deploy "$RUNNER_TEMP/site" --project-name="$CLOUDFLARE_PAGES_PROJECT"
+      --branch="${{ steps.dest.outputs.branch }}" --commit-hash="${{ github.event.pull_request.head.sha || github.sha }}" --commit-dirty=true
+```
+
+- Sans les secrets (PR depuis un fork), le site se construit sans se déployer : un avertissement suffit, la CI passe.
+- Le projet Pages se crée avant de lire son sous-domaine : au tout premier passage d'une PR, la création précède l'étape « Destination ».

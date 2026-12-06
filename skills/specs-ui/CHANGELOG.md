@@ -1,5 +1,13 @@
 # Changelog
 
+## 3.15.0 · 6 déc. 2026
+
+- **`hebergement.md` §6, Cloudflare Pages** : le site statique servi par un projet Pages, public par défaut (Cloudflare Access sur le domaine et sur `*.pages.dev` pour le réserver) ; deux secrets, projet créé au premier déploiement, domaine personnalisé rattaché une fois ; preview d'une PR sur la branche `pr-<n>`, à l'adresse `pr-<n>.<sous-domaine>`, le sous-domaine lu sur Cloudflare (il peut porter un suffixe) ; extrait de workflow GitHub Actions. Écrit pour la migration d'un projet réel, avant son premier passage en CI.
+- **`regroup.mjs`, renvois qui nomment un lot** : « règle 16 du lot 1 » est réécrit quand le lot se retrouve par son libellé (« Lot 1 · Sessions ») : « règle 16 de la fonctionnalité « Sessions » », ou « règle 16 » dans le même groupe ; « règle 4 du lot » vise le lot du fichier. Aussi dans `sources/shared/`. Seuls restent signalés un lot introuvable (retiré), nommé autrement (« lot Accès ») ou des règles réparties entre plusieurs groupes. Sur un projet réel de quatre lots, 36 renvois à reprendre à la main tombent à zéro.
+- **`regroup.mjs`, textes qui parlent encore de lots** : « au lot 1 », « Le lot a onze règles », « (lot 5) » sont repérés, et les fichiers d'écran aussi, plus seulement les en-têtes et les points ouverts.
+- **`regroup.mjs`, commentaires des `<template>`** : un gabarit emporte tous les commentaires qui le précèdent ; quand un fichier en alignait deux, le premier se perdait.
+- **Vue des changements** (`build.mjs --changes`) : un commentaire HTML modifié (dans une coquille, il marquait tous les écrans « composant partagé ») et un lien vers l'ancre d'un écran qui nomme ou non la page de son groupe (« contexte.html#e20a » devenu « #e20a » par `regroup.mjs`) ne comptent plus comme des changements. Sur le regroupement d'un projet réel, la vue passe de 63 états modifiés à 15, ceux dont un renvoi de règle a été réécrit.
+
 ## 3.14.2 · 4 déc. 2026
 
 - **`stage.mjs`, bandeau des dossiers et calculateurs** : le bandeau colle au haut de la fenêtre, sur toute sa largeur, même quand la page donne des marges ou un padding à son `body`. Il était posé dans ce padding, décollé du haut et des bords. Un court script compense ces marges au chargement et au redimensionnement, et rend sous le bandeau l'espace que la page avait en haut ; sans script, le bandeau reste où il était.

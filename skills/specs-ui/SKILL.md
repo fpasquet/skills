@@ -14,7 +14,7 @@ description: >
   statique (preview par PR) plutôt que dans un artifact.
 metadata:
   author: fpasquet
-  version: "3.14.2"
+  version: "3.15.0"
 ---
 
 # Specs UI maquettées en Tailwind
@@ -117,7 +117,7 @@ Les captures de vérification vont dans un dossier temporaire (le scratchpad de 
 | `references/redaction-specs.md` | Inventaire, anatomie d'un écran, états, itérations, évolutions transverses |
 | `references/claude-ai.md` | Chat claude.ai : archive du projet, version autonome, contrôles sans navigateur, réseau (commun aux trois skills) |
 | `references/depot-specs.md` | Où vivent les specs : dans l'application (`specs/`) ou dans un dépôt de specs ; PR de specs puis PR de code empilée ; ce que reçoit le code ; écarts ; partage ; migration dans les deux sens (commun aux skills de la chaîne) |
-| `references/hebergement.md` | Publier dans un artifact ou sur un site statique : vues de revue, `stage.mjs`, Google Cloud (bucket, Cloud Run, IAP), CI avec preview par PR (commun aux skills de la chaîne) |
+| `references/hebergement.md` | Publier dans un artifact ou sur un site statique : vues de revue, `stage.mjs`, Google Cloud (bucket, Cloud Run, IAP) ou Cloudflare Pages, CI avec preview par PR (commun aux skills de la chaîne) |
 | `templates/specs.html` | Squelette d'un document de specs : habillage, script, deux écrans d'exemple |
 | `templates/propositions.html` | Page de comparaison : trois dispositions, trois thèmes, combinables en direct |
 | `templates/tokens.css`, `templates/contexte.md` | Fichier d'identité, mémoire du projet |
