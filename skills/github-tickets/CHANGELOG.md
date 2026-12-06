@@ -1,5 +1,11 @@
 # Journal des versions
 
+## 1.1.1 · 06/12/2026
+
+- `ticket.mjs` lit le projet d'une personne comme celui d'une organisation (`repositoryOwner`) : il interrogeait
+  d'abord une organisation, et l'erreur de GitHub l'arrêtait avant d'essayer la personne. Les champs de ticket de
+  l'organisation ne sont plus demandés pour une personne.
+
 ## 1.1.0 · 04/12/2026
 
 - `ticket.mjs show` donne les liens du ticket : parent, sous-tickets (terminés sur le total), tickets qui le bloquent

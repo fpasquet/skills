@@ -12,7 +12,7 @@ description: >
 compatibility: >
   gh (GitHub CLI) connecté, avec la portée project pour les projets ; Node 18+ pour le script ; git.
 metadata:
-  version: "1.1.0"
+  version: "1.1.1"
 ---
 
 # Tickets GitHub
