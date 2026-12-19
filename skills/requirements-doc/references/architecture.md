@@ -22,7 +22,7 @@ Partir des règles fonctionnelles (**RF-…**) et des écrans. Chaque besoin tec
 | Fichiers, pièces jointes, journaux volumineux | Stockage objet, rétention |
 | Mobile « complet pour le suivi » | Front responsive (ou PWA), notifications push si demandées |
 
-Noter aussi les **volumes** (nombre d'utilisateurs, de projets, de tâches par jour), les **contraintes** (souveraineté, RGPD, SSO) et les **compétences de l'équipe**. Ce qu'on ignore se demande (étape 3), sans s'inventer.
+Noter aussi les **volumes** (nombre d'utilisateurs, de projets, de tâches par jour), les **contraintes** (souveraineté, RGPD, SSO) et les **compétences de l'équipe**. Ce qu'on ignore se demande (étape 3) au lieu d'être inventé.
 
 ## 2. Les décisions à prendre
 
@@ -78,4 +78,4 @@ Détailler, chaque fois avec le choix et la raison :
 
 ## 7. Diagrammes
 
-En blocs ` ```mermaid ` : `flowchart` (contexte, conteneurs, réseau), `sequenceDiagram` (flux), `erDiagram` (données), `gantt` (planning). Libellés en français, noms des objets identiques aux specs, 15 nœuds au plus par diagramme. Chaque diagramme est suivi d'une phrase qui dit ce qu'il montre.
+En blocs ` ```mermaid ` : `flowchart` (contexte, conteneurs, réseau), `sequenceDiagram` (flux), `erDiagram` (données), `gantt` (planning). Libellés en français, noms des objets identiques aux specs, 15 nœuds au plus par diagramme. Chaque diagramme est suivi d'une phrase qui explique ce qu'il montre.

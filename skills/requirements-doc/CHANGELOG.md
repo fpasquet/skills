@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 3.1.1 · 19/12/2026
+
+- **Relecture du français**, sens inchangé : `SKILL.md`, README, références (plan, rédacteur, architecture, estimations, dossiers) et commentaires des scripts. Formulations télégraphiques ou calquées de l'anglais réécrites (« commiter » → « versionner », « dire » → « indiquer » ou « signaler »…). Deux textes produits suivent : `changes.md` écrit « y compris les modifications pas encore dans un commit », et l'avertissement d'identifiant disparu « le marquer comme retiré ».
+
 ## 3.1.0 · 19/12/2026
 
 - **Sources MDX des specs** (`ui-specs` 1.1.0, essai) : `extract.mjs` lit aussi un état d'écran écrit `NNN-<id>.mdx`, avec ses maquettes dans `<id>/desktop.html` et `<id>/mobile.html`. Il le rend comme le build des specs, avec `scripts/mdx.mjs` copié de `fpasquet/screenspec` qui définit le format, puis le lit comme une source HTML : l'extraction ne dépend pas du format. Vérifié sur l'exemple Orbe, E2 en HTML puis en MDX : fichiers générés identiques. Un écart au format arrête l'extraction avec le fichier et la ligne.

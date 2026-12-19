@@ -294,14 +294,14 @@ function toMarkdown({ product, base, exists, changes, texts, order, output }) {
   const counts = Object.keys(KINDS)
     .map((kind) => [kind, changes.filter((c) => c.kind === kind).length])
     .filter(([, n]) => n);
-  const md = [`# Changements du cahier des charges ${product}`, '', `Depuis ${base.name} (${base.short}), jusqu'à l'arbre de travail, modifications non commitées comprises.${exists ? '' : ' Le cahier des charges n\'existait pas à cette référence : tout est ajouté.'}`, ''];
+  const md = [`# Changements du cahier des charges ${product}`, '', `Depuis ${base.name} (${base.short}), jusqu'à l'arbre de travail, y compris les modifications pas encore dans un commit.${exists ? '' : ' Le cahier des charges n\'existait pas à cette référence : tout est ajouté.'}`, ''];
   if (!changes.length && !texts.length) return `${md.join('\n')}\nAucun changement.\n`;
   md.push(
     `**${changes.length} identifiant${changes.length > 1 ? 's' : ''} ${changes.length > 1 ? 'changés' : 'changé'}**${counts.length ? ` : ${counts.map(([kind, n]) => plural(n, kind)).join(', ')}` : ''}. ${texts.length ? `Texte modifié hors identifiants dans ${texts.length} section${texts.length > 1 ? 's' : ''}.` : 'Aucun texte modifié hors identifiants.'}`,
     '',
   );
   const removed = changes.filter((c) => c.kind === 'removed');
-  if (removed.length) md.push(`> **Attention** : ${removed.map((c) => c.id).join(', ')} ${removed.length > 1 ? 'ont disparu' : 'a disparu'} des sources. Un identifiant ne disparaît jamais : le barrer et le dire retiré (« Retiré (date, raison) »).`, '');
+  if (removed.length) md.push(`> **Attention** : ${removed.map((c) => c.id).join(', ')} ${removed.length > 1 ? 'ont disparu' : 'a disparu'} des sources. Un identifiant ne disparaît jamais : le barrer et le marquer comme retiré (« Retiré (date, raison) »).`, '');
   // Par partie, puis par groupe, dans l'ordre du document
   const parts = new Map();
   for (const section of order) {
