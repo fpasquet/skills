@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 1.1.2 · 19/12/2026
+
+- **Relecture du français**, sens inchangé : `SKILL.md`, README et commentaires du script (« prenable » → « qui peut être pris », « passer en revue prête » → « marquer comme prête pour la revue », accord de « que le dépôt indique »…).
+
 ## 1.1.1 · 06/12/2026
 
 - `ticket.mjs` lit le projet d'une personne comme celui d'une organisation (`repositoryOwner`) : il interrogeait

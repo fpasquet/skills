@@ -14,7 +14,7 @@ description: >
   dans le code ou calculateur, même sans prononcer le mot « cahier des charges ».
 metadata:
   author: fpasquet
-  version: "3.1.0"
+  version: "3.1.1"
 ---
 
 # Cahier des charges à partir des specs
@@ -32,9 +32,9 @@ Document et échanges en français. Code des scripts en anglais ; commentaires e
 
 Les specs d'un produit pèsent souvent plus d'1 Mo de HTML ; le cahier des charges, 150 à 300 Ko de Markdown. Règles :
 
-1. **`<projet>/requirements/REQUIREMENTS.md` est la mémoire** : à lire en premier en reprise, et à s'en contenter tant que possible. Elle contient l'avancement par source, les contraintes, les **décisions techniques DT**, les hypothèses d'estimation et ce qui reste à valider. La tenir à jour à la fin de chaque étape, sous 150 lignes.
+1. **`<projet>/requirements/REQUIREMENTS.md` est la mémoire** : à lire en premier en reprise, en s'en contentant autant que possible. Elle contient l'avancement par source, les contraintes, les **décisions techniques DT**, les hypothèses d'estimation et ce qui reste à valider. La tenir à jour à la fin de chaque étape, sous 150 lignes.
 2. **Ne jamais lire les sources des specs** (HTML ou MDX) : `extract.mjs` en tire la matière en Markdown dans `<projet>/requirements/sources/generated/` (environ 7 fois plus court). Le modèle principal lit `generated/inventaire.md` et `<projet>/ui/CONTEXTE.md`, puis seulement les extraits utiles des groupes (par morceaux).
-3. **Ne jamais lire les documents assemblés** (`<projet>/requirements/requirements.md` et `.html`, nommés par `requirements.json` → `output`), ni `<projet>/requirements/publish/`, ni l'export de l'application (`export.mjs --check` dit s'il est à jour). Pour savoir ce qui a changé sur une branche, lire l'en-tête de `changes.md` (`build.mjs --changes`, étape 5) et la sortie du script, pas le détail. On travaille dans `<projet>/requirements/sources/` (une source par partie), puis `build.mjs` et `check.mjs`.
+3. **Ne jamais lire les documents assemblés** (`<projet>/requirements/requirements.md` et `.html`, nommés par `requirements.json` → `output`), ni `<projet>/requirements/publish/`, ni l'export de l'application (`export.mjs --check` indique s'il est à jour). Pour savoir ce qui a changé sur une branche, lire l'en-tête de `changes.md` (`build.mjs --changes`, étape 5) et la sortie du script, pas le détail. Travailler dans `<projet>/requirements/sources/` (une source par partie), puis lancer `build.mjs` et `check.mjs`.
 4. **Un fichier par partie** : modifier une partie, c'est modifier sa source, pas relire le document.
 5. **Déléguer au bon modèle** :
 
@@ -42,7 +42,7 @@ Les specs d'un produit pèsent souvent plus d'1 Mo de HTML ; le cahier des charg
 |---|---|---|
 | Conception | modèle principal | Cadrage, questions, architecture, stack, infrastructure, lots ou évolutions et estimations, exigences non fonctionnelles, présentation, relecture, publication |
 | Rédaction | `sonnet` | Critères d'acceptation d'un groupe (lot ou fonctionnalité) depuis `generated/lot-<groupe>.md` (consigne : `references/redacteur.md`) ; un rédacteur par groupe, en parallèle |
-| Exécution mécanique | `haiku` | Lancer `extract`, `build`, `check`, `export`, `trace` et rapporter |
+| Exécution mécanique | `haiku` | Lancer `extract`, `build`, `check`, `export`, `trace` et rendre compte des résultats |
 
 | Tâche | À lire |
 |---|---|
@@ -58,9 +58,9 @@ Les specs d'un produit pèsent souvent plus d'1 Mo de HTML ; le cahier des charg
 
 ## Étape 0 · Prérequis et préparation
 
-Les livrables de la chaîne vivent dans le dossier du projet, dans l'application (`specs/`) ou dans un dépôt de specs : `<projet>/ui` (specs), `<projet>/prototype` (prototype), `<projet>/requirements` (ce cahier des charges). Un projet à l'ancienne disposition (`specs-ui/`, `cdc/` à la racine, `cdc.json`, `CDC.md`) se range d'abord avec `migrate-layout.mjs` de `specs-ui` 3.15.0, la dernière version de ce dépôt qui l'a (README du dépôt) ; d'ici là, les scripts lisent encore `cdc.json`.
+Les livrables de la chaîne vivent dans le dossier du projet, dans l'application (`specs/`) ou dans un dépôt de specs : `<projet>/ui` (specs), `<projet>/prototype` (prototype), `<projet>/requirements` (ce cahier des charges). Un projet qui suit l'ancienne disposition (`specs-ui/`, `cdc/` à la racine, `cdc.json`, `CDC.md`) se réorganise d'abord avec `migrate-layout.mjs` de `specs-ui` 3.15.0, la dernière version publiée dans ce dépôt (voir son README) ; d'ici là, les scripts lisent encore `cdc.json`.
 
-Il faut un projet de specs `ui-specs` (avec `sources/site.json`). Sinon, proposer d'abord les specs (skill `ui-specs`, à installer depuis `fpasquet/screenspec`). D'autres documents fonctionnels donnés par la personne (brief, notes) se lisent au cadrage et se citent en documents de référence.
+Il faut un projet de specs `ui-specs` (avec `sources/site.json`). Sinon, proposer d'abord les specs (skill `ui-specs`, à installer depuis `fpasquet/screenspec`). D'autres documents fonctionnels fournis par la personne (brief, notes) se lisent au cadrage et se citent en documents de référence.
 
 ```sh
 node <skill>/scripts/init.mjs --specs <projet>/ui --out <projet>/requirements [--prototype <projet>/prototype]
@@ -70,7 +70,7 @@ Le script crée `<projet>/requirements/` (`requirements.json`, `REQUIREMENTS.md`
 
 ## Étape 1 · Cadrage
 
-Lire `<projet>/ui/CONTEXTE.md` et `<projet>/requirements/sources/generated/inventaire.md`. Puis demander avec **AskUserQuestion** les **contraintes** qui pèsent sur la technique : hébergement imposé ou souhaité, compétences de l'équipe (langages, frameworks), sécurité et conformité (SSO, données en UE, audit), volumes attendus, budget d'infrastructure, échéance. Toujours une option « pas de contrainte ». Noter les réponses dans `REQUIREMENTS.md`.
+Lire `<projet>/ui/CONTEXTE.md` et `<projet>/requirements/sources/generated/inventaire.md`. Puis demander avec **AskUserQuestion** les **contraintes** qui pèsent sur la technique : hébergement imposé ou souhaité, compétences de l'équipe (langages, frameworks), sécurité et conformité (SSO, données en UE, audit), volumes attendus, budget d'infrastructure, échéance. Toujours proposer une option « pas de contrainte ». Noter les réponses dans `REQUIREMENTS.md`.
 
 ## Étape 2 · Architecture, stack et infrastructure
 
@@ -117,7 +117,7 @@ node <skill>/scripts/check.mjs <projet>/requirements
 - les diagrammes non refermés ;
 - les identifiants en double.
 
-Corriger jusqu'à zéro problème.
+Corriger jusqu'à ce qu'il ne reste aucun problème.
 
 Le build écrit trois fichiers :
 
@@ -133,17 +133,17 @@ On versionne les sources, `requirements.md`, `sources/generated/` et `.published
 node <skill>/scripts/build.mjs <projet>/requirements --changes [<ref>]   # défaut : la branche par défaut (origin/HEAD)
 ```
 
-Le build écrit aussi `changes.md` et `changes.html` : identifiant par identifiant (RF, CA, NF, DT, RQ), ce qui est ajouté, modifié (avant et après, mots changés surlignés dans la page), retiré ou supprimé depuis le point de départ de la branche, modifications non commitées comprises, puis le texte modifié hors identifiants, par section. Un identifiant supprimé est signalé : il ne doit jamais disparaître. `stage.mjs` du skill `ui-specs` reprend la page dans le site statique et l'en-tête dans le résumé de la PR.
+Le build écrit aussi `changes.md` et `changes.html` : identifiant par identifiant (RF, CA, NF, DT, RQ), ce qui est ajouté, modifié (avant et après, mots changés surlignés dans la page), retiré ou supprimé depuis le point de départ de la branche, y compris les modifications qui ne sont pas encore dans un commit, puis le texte modifié hors identifiants, par section. Un identifiant supprimé est signalé : il ne doit jamais disparaître. `stage.mjs` du skill `ui-specs` reprend la page dans le site statique et l'en-tête dans le résumé de la PR.
 
 **Publier.** Selon la publication choisie (`publication.md` du skill `ui-specs`) : sur un **site statique**, la CI construit et déploie (`requirements.json` → `url` note l'adresse) ; dans un **artifact**, ci-dessous.
 
 Dans le chat claude.ai, publier la version autonome de `requirements.html` et livrer `requirements.md` (`claude-ai.md` §3 du skill `ui-specs`) au lieu de ce qui suit.
 
-**Publier `<projet>/requirements/publish/requirements.html` avec l'outil Artifact** (`prepare-publish.mjs <projet>/requirements` dit s'il y a quelque chose à publier et vers quelle URL). Le titre vient de la balise `<title>`, et l'outil rend les diagrammes `mermaid` lui-même. Republier ce même fichier garde l'URL ; la noter dans `requirements.json` → `artifacts.requirements` et dans `REQUIREMENTS.md`, puis lancer `prepare-publish.mjs <projet>/requirements --confirm` (empreinte dans `.published.json`, à commiter). `--check` dit si l'artifact est en retard sur la page locale. La page ne peut pas faire télécharger de fichier (le lecteur l'interdit) : le Markdown se récupère par les boutons « Copier », ou dans le fichier `.md` local. Passer la version et le statut dans `00-titre.md` à chaque publication notable.
+**Publier `<projet>/requirements/publish/requirements.html` avec l'outil Artifact** (`prepare-publish.mjs <projet>/requirements` indique s'il y a quelque chose à publier et vers quelle URL). Le titre vient de la balise `<title>`, et l'outil rend les diagrammes `mermaid` lui-même. Republier ce même fichier garde l'URL ; la noter dans `requirements.json` → `artifacts.requirements` et dans `REQUIREMENTS.md`, puis lancer `prepare-publish.mjs <projet>/requirements --confirm` (empreinte dans `.published.json`, à versionner). `--check` indique si l'artifact est en retard sur la page locale. La page ne peut pas faire télécharger de fichier (le lecteur l'interdit) : le Markdown se récupère par les boutons « Copier », ou dans le fichier `.md` local. Mettre à jour la version et le statut dans `00-titre.md` à chaque publication notable.
 
 ## Étape 6 · Exporter vers le dépôt de l'application
 
-Depuis un **dépôt de specs**, l'export est la seule partie du cahier des charges que voit le code : ses lots ou évolutions chiffrés, son planning et ses risques n'ont rien à y faire. **Specs dans l'application**, il est facultatif : le code, les agents et `trace.mjs specs/requirements` lisent le cahier des charges sur place (`sources/lots/<groupe>-criteres.md`, `sources/generated/lot-<groupe>.md`). Un export y sert encore à donner un dossier court et sans chiffrage (`--to docs/requirements`, accepté dans le même dépôt hors de `specs/`), et se commite dans la PR de code. L'application reçoit ce dont le code et ses tests ont besoin, en Markdown généré, un fichier par partie et par groupe :
+Depuis un **dépôt de specs**, l'export est la seule partie du cahier des charges que voit le code : ses lots ou évolutions chiffrés, son planning et ses risques n'ont rien à y faire. Quand les specs sont dans l'application, il est facultatif : le code, les agents et `trace.mjs specs/requirements` lisent le cahier des charges sur place (`sources/lots/<groupe>-criteres.md`, `sources/generated/lot-<groupe>.md`). Un export y sert encore à donner un dossier court et sans chiffrage (`--to docs/requirements`, accepté dans le même dépôt hors de `specs/`), et se versionne dans la PR de code. L'application reçoit ce dont le code et ses tests ont besoin, en Markdown généré, un fichier par partie et par groupe :
 
 ```sh
 node <skill>/scripts/export.mjs <projet>/requirements --to ../<app>/docs/requirements   # la première fois
@@ -154,12 +154,12 @@ node <skill>/scripts/export.mjs <projet>/requirements --check                   
 - **Parties exportées** : `requirements.json` → `export.parts`, par défaut 10 à 80 (présentation, rôles, specs par groupe, interface, exigences non fonctionnelles, architecture, stack, infrastructure). Le titre, la partie 9, les risques et les annexes restent internes.
 - **Rester interne dans une partie exportée** : encadrer le passage de `<!-- export:skip -->` et `<!-- /export:skip -->` (les coûts de 8.10, déjà encadrés dans le gabarit). Le script signale ce qui ressemble encore à un coût ou à une charge : lire ses notes avant le premier export (`--check` les affiche sans rien écrire), et quand une partie exportée change.
 - **Produit** : `README.md` (version, liens des artifacts, contenu, écrans, règles des identifiants), un fichier par partie, `lots/<groupe>.md` par groupe (règles RF, écrans, statut, critères CA), et `export.json` (source, version, statut des écrans, empreinte de chaque fichier). Les liens internes sont réécrits vers le bon fichier ; ceux qui visent une partie non exportée restent en texte. Rien n'est réécrit quand rien n'a changé.
-- **Dans l'application**, ces fichiers se commitent dans le même changement que le code qu'ils concernent, et ne s'y modifient jamais : `trace.mjs --strict` signale un fichier modifié à la main.
+- **Dans l'application**, ces fichiers se versionnent dans le même changement que le code qu'ils concernent, et ne s'y modifient jamais : `trace.mjs --strict` signale un fichier modifié à la main.
 - **Chemins** : `--to` se lit depuis le dossier courant, et `export.to` depuis le dossier du cahier des charges ; le script fait la conversion. Ce chemin relatif suppose le clone de l'application à côté du dépôt de specs : sinon, passer `--to`. Sont refusés, sauf `--force` : une destination hors d'un dépôt git de l'application (clone absent), ou un dossier existant qui ne vient pas d'un export.
 
 ## Specs modifiées
 
-Relancer `extract.mjs <projet>/requirements` (la partie fonctionnelle suit seule), puis `check.mjs` : il signale les nouveaux écrans absents et les liens cassés. Mettre à jour les critères des groupes touchés (rédacteur), la partie 9, les risques ; noter la nouvelle version. Puis `export.mjs`, si l'application a un export.
+Relancer `extract.mjs <projet>/requirements` (la partie fonctionnelle se met à jour seule), puis `check.mjs` : il signale les nouveaux écrans absents et les liens cassés. Mettre à jour les critères des groupes touchés (rédacteur), la partie 9, les risques ; noter la nouvelle version. Puis `export.mjs`, si l'application a un export.
 
 ## Changer de découpage (lots → fonctionnalités)
 
@@ -172,7 +172,7 @@ node <skill>/scripts/regroup.mjs <projet>/requirements
 
 - Les critères suivent leur écran vers le fichier du nouveau groupe (`lots/<groupe>-criteres.md`), sans renumérotation, et les règles gardent leur identifiant (`data-rf` des specs). Le script vérifie qu'aucun critère ne se perd : le code et les tests n'ont rien à changer.
 - `30-specs.md` et le titre suivent les groupes. Specs par fonctionnalités : `90-lots.md` part dans `archive/`, et `90-evolutions.md` le remplace s'il reste des écrans à livrer (étape 4).
-- Lire les avertissements (bloc sans écran connu, texte avant le premier écran), mettre à jour `REQUIREMENTS.md`, puis `build.mjs`, `check.mjs` et une nouvelle version. `export.mjs` remplace dans l'application les fichiers des anciens lots.
+- Lire les avertissements (bloc sans écran connu, texte avant le premier écran), mettre à jour `REQUIREMENTS.md`, puis lancer `build.mjs` et `check.mjs`, et monter la version. `export.mjs` remplace dans l'application les fichiers des anciens lots.
 
 ## Réflexions, dossiers et calculateurs
 
@@ -199,8 +199,8 @@ node <skill>/scripts/trace.mjs docs/requirements [--strict]                     
 
 `trace.mjs` donne, par groupe, les critères **testés**, seulement **référencés** dans le code, ou **non couverts**. Il signale les identifiants cités dans le code mais définis nulle part (critère retiré, faute de frappe) et les écrans « Livré » dans les specs dont des critères ne sont pas testés.
 
-- **Code analysé** : `--code`, sinon `requirements.json` → `code`, sinon, specs dans l'application (`specs/requirements`), tout le dépôt qui les contient, avec ou sans export ; sinon tout le dépôt git de l'export (`export.to`, même avant le premier export). Les dossiers des specs, du prototype et du cahier des charges sont exclus. Depuis un dépôt de specs sans `export.to`, rien n'est analysé, et le script le dit.
+- **Code analysé** : `--code`, sinon `requirements.json` → `code`, sinon, pour des specs dans l'application (`specs/requirements`), tout le dépôt qui les contient, avec ou sans export ; sinon tout le dépôt git de l'export (`export.to`, même avant le premier export). Les dossiers des specs, du prototype et du cahier des charges sont exclus. Depuis un dépôt de specs sans `export.to`, rien n'est analysé, et le script le signale.
 - **Sur l'export**, il lit les définitions et les statuts des écrans dans l'export lui-même : la CI de l'application n'a pas besoin du dépôt de specs, seulement de ce skill installé. Il signale aussi un fichier de l'export modifié à la main ; `--strict` sert à la CI.
 - `--write` (sur les sources seulement, pas sur l'export) produit `sources/generated/couverture.md`, à inclure dans une annexe (`<!-- include: generated/couverture.md -->`) quand on veut publier l'avancement.
 
-**À chaque évolution** : réextraire, mettre à jour les critères touchés, `build` (`--changes` pour la relire), `check`, `trace`, monter la version dans `00-titre.md`, publier, commiter avec les specs (sources, Markdown construit, `.published.json`), puis, s'il y a un export, `export.mjs` et le commiter avec le code concerné (dans la PR de code, quand les specs sont dans l'application).
+**À chaque évolution** : réextraire, mettre à jour les critères touchés, `build` (`--changes` pour la relire), `check`, `trace`, monter la version dans `00-titre.md`, publier, versionner avec les specs (sources, Markdown construit, `.published.json`), puis, s'il y a un export, lancer `export.mjs` et versionner le résultat avec le code concerné (dans la PR de code, quand les specs sont dans l'application).

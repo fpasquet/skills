@@ -19,9 +19,9 @@ Ce que contient chaque partie, d'où vient sa matière et comment l'écrire. Lec
 | `95-risques.md` | 10. Risques et points ouverts | risques (rédigés) + points ouverts (**généré**) | modèle principal | non |
 | `99-annexes.md` | 11. Annexes | inventaire (**généré**), décisions datées de CONTEXTE.md | modèle principal | non |
 
-La colonne « Exportée » dit ce que `export.mjs` envoie par défaut au dépôt de l'application (`SKILL.md`, étape 6).
+La colonne « Exportée » indique ce que `export.mjs` envoie par défaut au dépôt de l'application (`SKILL.md`, étape 6).
 
-Les fichiers de `sources/generated/` se régénèrent par `extract.mjs` : ne jamais les modifier. Pour corriger une règle d'écran, corriger les specs (skill `ui-specs`), puis réextraire.
+Les fichiers de `sources/generated/` sont régénérés par `extract.mjs` : ne jamais les modifier. Pour corriger une règle d'écran, corriger les specs (skill `ui-specs`), puis réextraire.
 
 ## Identifiants
 
@@ -31,13 +31,13 @@ Les fichiers de `sources/generated/` se régénèrent par `extract.mjs` : ne jam
 - **DT-nn** : décisions techniques (architecture, stack, infrastructure).
 - **RQ-nn** : risques.
 
-En gras à leur définition (`**NF-03**`), en texte simple quand on y renvoie. `check.mjs` signale les doublons.
+Les écrire en gras là où ils sont définis (`**NF-03**`), en texte simple dans les renvois. `check.mjs` signale les doublons.
 
 ## Écrire
 
-- **Concret et vérifiable** : chaque exigence dit ce qui doit être vrai et comment on le vérifie. Pas d'adjectifs vagues (« rapide », « intuitif ») sans chiffre ou critère.
+- **Concret et vérifiable** : chaque exigence énonce ce qui doit être vrai et comment on le vérifie. Pas d'adjectifs vagues (« rapide », « intuitif ») sans chiffre ou critère.
 - **Fidèle aux specs** : mêmes mots que l'interface, mêmes valeurs que le fil rouge, renvoi à l'écran (`[E13a](#e13a)`) plutôt que paraphrase. Les parties 1 à 5 restent fonctionnelles, et la technique commence à la partie 6.
-- **Décidé ou supposé, toujours dit** : une décision porte sa date ou son identifiant DT ; une hypothèse est écrite « hypothèse » et se retrouve dans « À valider » de `REQUIREMENTS.md`.
+- **Décidé ou supposé, toujours précisé** : une décision porte sa date ou son identifiant DT ; une hypothèse est écrite « hypothèse » et se retrouve dans « À valider » de `REQUIREMENTS.md`.
 - **Exigences non fonctionnelles** : les chiffrer. Par exemple :
   - p95 d'affichage d'un écran < 1 s ;
   - événement externe traité en < 30 s ;
@@ -56,4 +56,4 @@ Rédigés par groupe, depuis `generated/lot-<groupe>.md` seulement, par un réda
 
 ## Version et suivi
 
-`00-titre.md` porte la version (0.1, 0.2… puis 1.0 à la validation) et le statut (Brouillon, En relecture, Validé). Une nouvelle version après une évolution des specs : réextraire, relancer `check.mjs`, mettre à jour les parties touchées (partie 9, risques), puis noter le changement dans `REQUIREMENTS.md`.
+`00-titre.md` porte la version (0.1, 0.2… puis 1.0 à la validation) et le statut (Brouillon, En relecture, Validé). Pour une nouvelle version après une évolution des specs, réextraire, relancer `check.mjs`, mettre à jour les parties touchées (partie 9, risques), puis noter le changement dans `REQUIREMENTS.md`.

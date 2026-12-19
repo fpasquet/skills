@@ -331,7 +331,7 @@ function detectDaisyui(root, sheets, deps) {
   };
 }
 
-// Variables qu'un thème daisyUI doit donner quand les thèmes intégrés sont coupés : sans elles, les composants perdent
+// Variables qu'un thème daisyUI doit donner quand les thèmes intégrés sont désactivés : sans elles, les composants perdent
 // leurs couleurs ou leurs bordures (var() sans valeur de repli)
 export const DAISYUI_THEME_VARIABLES = [
   ...['base-100', 'base-200', 'base-300', 'base-content'],
@@ -456,10 +456,10 @@ export function shadcnTokenizer(project) {
   const tokensCss = read(project.tokens);
   const rootBlock = themeCss.match(/:root\s*\{([^}]*)\}/)?.[1] ?? '';
   const hasToken = (name) => new RegExp(`--${name}\\s*:`).test(tokensCss);
-  // Thème daisyUI pointé sur les tokens (--color-base-100: var(--color-surface)) : bg-base-100 → bg-surface
+  // Thème daisyUI relié aux tokens (--color-base-100: var(--color-surface)) : bg-base-100 → bg-surface
   const daisyuiVariables = (project.daisyui?.themes ?? []).filter((t) => t.isDefault || project.daisyui.themes.length === 1).flatMap((t) => t.variables);
   const daisyuiColors = daisyuiVariables.map((v) => [v.name.match(/^--color-([\w-]+)$/)?.[1], v.value.match(/^var\(--color-([\w-]+)\)$/)?.[1]]).filter(([from, to]) => from && to);
-  // Couleur de shadcn pointée sur un token dans @theme inline (mode daisyUI : --color-border: var(--color-line), --border
+  // Couleur de shadcn reliée à un token dans @theme inline (mode daisyUI : --color-border: var(--color-line), --border
   // étant l'épaisseur des bordures de daisyUI)
   const inlineBlock = themeCss.match(/@theme\s+inline\s*\{([^}]*)\}/)?.[1] ?? '';
   const themeColors = [
@@ -475,7 +475,7 @@ export function shadcnTokenizer(project) {
     [/^shadow-(2xs|xs|sm)$/, 'shadow-card', 'shadow-card'],
     [/^shadow(-md|-lg|-xl|-2xl)?$/, 'shadow-overlay', 'shadow-overlay'],
     [/^rounded-md$/, 'rounded-control', 'radius-control'],
-    // Rayons de daisyUI pointés sur les tokens (--radius-box: var(--radius-card)) : rounded-box → rounded-card
+    // Rayons de daisyUI reliés aux tokens (--radius-box: var(--radius-card)) : rounded-box → rounded-card
     ...daisyuiVariables
       .map((v) => [v.name.match(/^--radius-(box|field|selector)$/)?.[1], v.value.match(/^var\(--radius-([\w-]+)\)$/)?.[1]])
       .filter(([from, to]) => from && to)

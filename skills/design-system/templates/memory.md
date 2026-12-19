@@ -1,7 +1,7 @@
 # Design system : mémoire
 
-Mémoire courte du skill `design-system` pour cette application : à lire en premier en reprise, à tenir à jour à la fin
-de chaque étape, sous 120 lignes. Les conventions sont dans `{{rule}}`, pas ici.
+Mémoire courte du skill `design-system` pour cette application : à lire en premier lors d'une reprise, à tenir à jour à
+la fin de chaque étape, en moins de 120 lignes. Les conventions sont dans `{{rule}}`, pas ici.
 
 ## Emplacements
 

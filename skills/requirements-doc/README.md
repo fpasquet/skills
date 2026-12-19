@@ -11,11 +11,11 @@ Skill qui produit le **cahier des charges** d'une équipe de développement. Il 
 - découpage en lots avec estimations en fourchettes, ou évolutions chiffrées d'un produit existant découpé par fonctionnalités ;
 - planning, risques et points ouverts.
 
-À côté, il tient les réflexions qui préparent une décision, les dossiers qui expliquent un sujet technique lu dans le code et les calculateurs de coûts ou de dimensionnement.
+Il produit aussi les réflexions qui préparent une décision, les dossiers qui expliquent un sujet technique lu dans le code et les calculateurs de coûts ou de dimensionnement.
 
 Le cahier des charges vit avec les specs et le prototype : dans l'application (dossier `specs/`, où le code et ses tests le lisent sur place), ou dans un dépôt de specs, dont l'application reçoit un **export** (règles et critères d'acceptation par groupe, exigences non fonctionnelles, architecture et stack, en Markdown généré, sans les lots chiffrés, le planning ni les risques). Les tests citent les critères (`CA-CONN-27`), et la CI de l'application mesure leur couverture, sur les sources ou sur l'export.
 
-Sur une branche, `build.mjs --changes` dit ce qui a changé, identifiant par identifiant (critères ajoutés, modifiés avec avant et après, retirés) : la PR de specs se relit sans parcourir tout le document, et l'équipe voit ce qu'il reste à développer.
+Sur une branche, `build.mjs --changes` indique ce qui a changé, identifiant par identifiant (critères ajoutés, modifiés avec avant et après, retirés) : la PR de specs se relit sans parcourir tout le document, et l'équipe voit ce qu'il reste à développer.
 
 ## Installation
 
@@ -62,8 +62,8 @@ Dans le dépôt de l'application, avec des specs dans un dépôt à part, il ne 
 | `templates/sources/` | Une source Markdown par partie, avec gabarits `{{…}}` |
 | `templates/memory.md` | Mémoire du cahier des charges (`REQUIREMENTS.md`) |
 | `scripts/init.mjs` | Crée `<projet>/requirements/` depuis un projet de specs et lance l'extraction |
-| `scripts/extract.mjs` | Specs HTML → Markdown : inventaire, groupes (règles, écrans, parcours, règles d'écran, mobile), états à livrer, points ouverts, tokens |
-| `scripts/regroup.mjs` | Range le cahier des charges sur les nouveaux groupes des specs (lots → fonctionnalités) : critères par écran, partie 3, partie 9, identifiants inchangés |
+| `scripts/extract.mjs` | Specs (HTML ou MDX) → Markdown : inventaire, groupes (règles, écrans, parcours, règles d'écran, mobile), états à livrer, points ouverts, tokens |
+| `scripts/regroup.mjs` | Réorganise le cahier des charges selon les nouveaux groupes des specs (lots → fonctionnalités) : critères par écran, partie 3, partie 9, identifiants inchangés |
 | `scripts/build.mjs` | Assemble le document en Markdown et en page HTML (inclusions, ancres, sommaire, version à publier) ; `--changes [<ref>]` : changements depuis la branche de base |
 | `scripts/changes.mjs` | Changements du cahier des charges entre une référence git et l'arbre de travail, par identifiant : `changes.md` et `changes.html` |
 | `scripts/page.mjs` | Page HTML du document, commune au cahier des charges et à ses changements |

@@ -24,8 +24,8 @@ Les conventions viennent d'un projet réel :
 
 Un projet qui utilise daisyUI 5 garde ses classes : elles deviennent les classes sémantiques du design system.
 
-- Un thème daisyUI pointe ses variables sur les mêmes tokens (`--color-base-100` sur `surface`, `--radius-field` sur `radius-control`), et les thèmes intégrés sont coupés : ils écraseraient les tokens.
-- Les composants React posent les classes de daisyUI (`btn btn-primary btn-sm`). Le comportement vient du HTML natif (`<dialog>`) ou de Radix (onglets, menus) ; seul ce que daisyUI n'a pas vient de shadcn.
+- Un thème daisyUI fait pointer ses variables vers les mêmes tokens (`--color-base-100` vers `surface`, `--radius-field` vers `radius-control`), et les thèmes intégrés sont désactivés : ils écraseraient les tokens.
+- Les composants React posent les classes de daisyUI (`btn btn-primary btn-sm`). Le comportement vient du HTML natif (`<dialog>`) ou de Radix (onglets, menus) ; seul ce que daisyUI ne fournit pas vient de shadcn.
 - Le réglage d'une classe de daisyUI s'écrit dans sa sous-couche de base. Ses modificateurs (`btn-sm`) et les utilitaires du JSX gardent ainsi le dernier mot, ce que ni `@layer components` ni `@utility` ne permettent.
 - L'audit vérifie le thème et la cascade. `scaffold.mjs` reprend dans les tokens les couleurs du thème en place, et `retoken.mjs` réécrit `bg-base-100` en `bg-surface`.
 
@@ -41,7 +41,7 @@ npx skills add <source> --skill design-system -g
 
 `<source>` vaut `<compte>/skills` depuis GitHub, ou le chemin d'une copie locale du dépôt (`~/www/skills`).
 
-Il fonctionne seul. Avec `ui-specs` (dépôt [`fpasquet/screenspec`](https://github.com/fpasquet/screenspec)), dont les specs vivent dans un dépôt de specs à part, l'application garde une copie de leurs tokens, avec leur provenance : les maquettes et le code partagent les mêmes valeurs, et l'audit signale une copie modifiée à la main.
+Il fonctionne seul. Avec `ui-specs` (dépôt [`fpasquet/screenspec`](https://github.com/fpasquet/screenspec)), que les specs vivent dans l'application ou dans un dépôt à part, l'application garde une copie de leurs tokens, avec leur provenance : les maquettes et le code partagent les mêmes valeurs, et l'audit signale une copie modifiée à la main.
 
 ## Exemples de demandes
 
@@ -80,7 +80,7 @@ Aucun fichier existant n'est écrasé. Les dépendances à installer sont affich
 | `scripts/scaffold.mjs` | Socle du design system, sans rien écraser ; `--classes daisyui` pour les classes de daisyUI |
 | `scripts/rehome.mjs` | Composant ajouté par la CLI de shadcn : rangé dans son dossier, réécrit en classes sémantiques, premier jet de son CSS ; découpe aussi un fichier qui contient plusieurs composants |
 | `scripts/retoken.mjs` | Classes de shadcn et couleurs de daisyUI d'une application réécrites avec les tokens du design system |
-| `scripts/tokens.mjs` | Copie des tokens des specs avec leur provenance (et bascule l'ancien import de `specs/ui/tokens.css`), contrôle de cette copie (en retard, modifiée à la main) |
+| `scripts/tokens.mjs` | Copie des tokens des specs avec leur provenance (et remplace l'ancien import de `specs/ui/tokens.css`), contrôle de cette copie (en retard, modifiée à la main) |
 | `references/` | Mise en place, tokens, composants, Storybook, migration, daisyUI |
 | `templates/` | Gabarits : tokens, thème, classes, Storybook, pages de documentation, ESLint, conventions, mémoire, composant modèle (`button`, et `button-daisyui`) |
 

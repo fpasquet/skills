@@ -1,6 +1,6 @@
 /* if:own */
 /*
- * Thème shadcn/ui. Ses variables pointent sur les tokens ({{tokens}}, source unique) : les composants de shadcn et
+ * Thème shadcn/ui. Ses variables pointent vers les tokens ({{tokens}}, source unique) : les composants de shadcn et
  * les classes sémantiques suivent la même identité, en clair comme en sombre.
  *
  * Seuls les noms propres à shadcn sont ajoutés au thème. `primary` a le même sens dans les tokens et dans shadcn ;
@@ -10,14 +10,14 @@
 /* end:own */
 /* if:daisyui */
 /*
- * Thème du design system : les variables de daisyUI et celles de shadcn/ui pointent sur les tokens ({{tokens}}, source
- * unique). Les classes de daisyUI, les composants de shadcn (ceux que daisyUI n'a pas) et les classes du projet suivent
+ * Thème du design system : les variables de daisyUI et celles de shadcn/ui pointent vers les tokens ({{tokens}}, source
+ * unique). Les classes de daisyUI, les composants de shadcn (ceux que daisyUI ne fournit pas) et les classes du projet suivent
  * la même identité, en clair comme en sombre.
  *
  * `primary` a le même sens dans les tokens, daisyUI et shadcn. `muted` est, dans les tokens, la couleur du texte
  * secondaire (`text-muted`), que shadcn appelle `muted-foreground` : `--color-muted` n'est jamais redéfini ici.
  * `--border` est l'épaisseur des bordures de daisyUI (1px) : la couleur de bordure de shadcn ne prend pas ce nom, elle
- * pointe directement sur le token (`--color-border` du bloc @theme inline).
+ * pointe directement vers le token (`--color-border` du bloc @theme inline).
  */
 /* end:daisyui */
 @custom-variant dark (&:is(.dark *));
@@ -77,9 +77,9 @@
 
 /* if:daisyui */
 /*
- * Thème daisyUI. Les thèmes intégrés sont coupés dans la feuille d'entrée (`@plugin "daisyui" { themes: false; }`) :
- * ils sont dans la couche base, qui l'emporte sur la couche theme des tokens. Chaque variable pointe sur un token ;
- * `primary`, `success`, `warning` et `info` sont déjà des tokens et ne se redéclarent pas (une variable qui pointe sur
+ * Thème daisyUI. Les thèmes intégrés sont désactivés dans la feuille d'entrée (`@plugin "daisyui" { themes: false; }`) :
+ * ils sont dans la couche base, qui l'emporte sur la couche theme des tokens. Chaque variable pointe vers un token ;
+ * `primary`, `success`, `warning` et `info` sont déjà des tokens et ne sont pas redéclarés (une variable qui pointe vers
  * elle-même n'a plus de valeur). Les couleurs de contenu des états reprennent la surface : leur contraste est celui du
  * texte d'état sur la surface, en clair comme en sombre.
  */

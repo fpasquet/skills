@@ -7,7 +7,7 @@ Tu rédiges les critères d'acceptation d'un groupe d'écrans du cahier des char
 - `<projet>/requirements/sources/generated/lot-<groupe>.md` : règles du groupe (RF) et écrans avec leurs états, parcours et règles. C'est ta seule source fonctionnelle.
 - Le fichier à écrire : `<projet>/requirements/sources/lots/<groupe>-criteres.md`, qui contient un gabarit `{{…}}`.
 
-Ne lis ni les specs HTML, ni `requirements.md`, ni les autres groupes. Lis le fichier du groupe une fois, par morceaux de 300 lignes au plus si besoin, sans y revenir.
+Ne lis ni les specs (HTML ou MDX), ni `requirements.md`, ni les autres groupes. Lis le fichier du groupe une fois, par morceaux de 300 lignes au plus si besoin, sans y revenir.
 
 ## Ce que tu écris
 

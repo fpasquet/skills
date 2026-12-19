@@ -12,8 +12,8 @@
  * Ne pas lire le fichier produit : travailler dans les sources, puis lancer check.mjs.
  *
  * --changes [<ref>] : fait le build, puis écrit changes.md et changes.html dans <projet>/requirements/ : ce qui a
- * changé dans le cahier des charges entre une référence git et l'arbre de travail (modifications non commitées
- * comprises), identifiant par identifiant (RF, CA, NF, DT, RQ : ajouté, modifié, retiré, restauré, supprimé), plus
+ * changé dans le cahier des charges entre une référence git et l'arbre de travail (y compris les modifications
+ * pas encore dans un commit), identifiant par identifiant (RF, CA, NF, DT, RQ : ajouté, modifié, retiré, restauré, supprimé), plus
  * les sections dont le texte a changé hors identifiants. Pour la revue d'une pull request de specs, ou pour savoir
  * ce qu'il reste à développer. Comparaison avec la base commune de <ref> et de HEAD, comme une pull request
  * GitHub ; sans <ref>, la branche par défaut du dépôt (origin/HEAD, sinon origin/main, sinon main). Ces deux

@@ -2,13 +2,13 @@
 /**
  * Suit la publication de la page HTML du cahier des charges avec l'outil Artifact.
  *
- *   node prepare-publish.mjs <projet>/requirements            dit quel fichier publier et vers quel artifact
+ *   node prepare-publish.mjs <projet>/requirements            indique quel fichier publier et vers quel artifact
  *   node prepare-publish.mjs <projet>/requirements --confirm  à lancer après une publication réussie
- *   node prepare-publish.mjs <projet>/requirements --check    dit si l'artifact est en retard sur la page locale
+ *   node prepare-publish.mjs <projet>/requirements --check    indique si l'artifact est en retard sur la page locale
  *                                                          (--strict : code de sortie 1 s'il l'est, pour la CI)
  *
  * La page publiée est publish/<output>.html, écrite par build.mjs (sans enveloppe). L'empreinte de la page
- * publiée est notée dans .published.json, à commiter avec les sources : toute l'équipe sait si l'artifact
+ * publiée est notée dans .published.json, à versionner avec les sources : toute l'équipe sait si l'artifact
  * est à jour.
  */
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';

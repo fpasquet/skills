@@ -159,7 +159,7 @@ if (project.tokensInTheme) {
   );
 }
 // daisyUI déjà en place : les couleurs, rayons et hauteurs de son thème deviennent les tokens (base-100 → surface,
-// d'après le thème daisyUI du gabarit), pour que l'interface garde son rendu une fois le thème pointé sur les tokens
+// d'après le thème daisyUI du gabarit), pour que l'interface garde son rendu une fois le thème relié aux tokens
 const daisyuiSource = withDaisyui && project.daisyui ? effectiveDaisyuiTheme(project.daisyui) : null;
 const prefilled = [];
 let tokensTemplate = template('styles/tokens.css');
@@ -270,7 +270,7 @@ const wanted = [
   [theme, `@import '${importPath(entry, theme)}';`],
   [componentsCss, `@import '${importPath(entry, componentsCss)}';`],
 ];
-// daisyUI : le greffon, thèmes intégrés coupés (ils écraseraient les tokens depuis la couche base)
+// daisyUI : le greffon, thèmes intégrés désactivés (ils écraseraient les tokens depuis la couche base)
 const daisyuiPlugin = withDaisyui && !project.daisyui?.plugin ? '@plugin "daisyui" { themes: false; }' : null;
 if (!existsSync(entry)) {
   write(entry, `${[...wanted.map(([, line]) => line), ...(daisyuiPlugin ? [daisyuiPlugin] : [])].join('\n')}\n`);

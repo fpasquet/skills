@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 1.3.1 · 19/12/2026
+
+- **Relecture du français**, sens inchangé : `SKILL.md`, README, références, gabarits (conventions, mémoire, pages MDX, commentaires des feuilles) et commentaires des scripts. « Pointé sur » devient « qui pointe vers » ou « relié à », « thèmes intégrés coupés » devient « désactivés », « ce que daisyUI n'a pas » devient « ne fournit pas », et les phrases télégraphiques sont complétées. Le README précise que les specs de `ui-specs` vivent dans l'application ou dans un dépôt à part.
+
 ## 1.3.0 · 19/12/2026
 
 - **Specs de `screenspec`** : `specs-ui` quitte ce dépôt pour [`fpasquet/screenspec`](https://github.com/fpasquet/screenspec), sous le nom `ui-specs`. Les renvois suivent (tokens, contrastes avec `check-contrast.mjs`, daisyUI) ; le format des specs et le vocabulaire des tokens ne changent pas. L'en-tête d'une nouvelle copie des tokens nomme `ui-specs` : une copie existante reste à jour, `tokens.mjs` ne compare que la source et l'empreinte.

@@ -7,7 +7,7 @@ La partie dépend du découpage des specs (`site.json` → `grouping`) : **par l
 ## Découpage en lots
 
 - **Lot 0 · Socle** avant les lots fonctionnels : infrastructure et environnements, CI/CD, authentification et organisations, design system (tokens et composants des specs), observabilité de base, squelette de l'application.
-- **Puis les lots des specs, dans leur ordre** (`site.json`). Si une dépendance technique impose un autre ordre, le dire et l'expliquer.
+- **Puis les lots des specs, dans leur ordre** (`site.json`). Si une dépendance technique impose un autre ordre, le signaler et l'expliquer.
 - Par lot :
   - **objectif** : une phrase ;
   - **périmètre** : écrans et états (liens vers la partie 3), règles RF clés ;
@@ -15,7 +15,7 @@ La partie dépend du découpage des specs (`site.json` → `grouping`) : **par l
   - **livrables** ;
   - **critères de fin** : critères d'acceptation passés, recette, déploiement en préproduction ;
   - **estimation**.
-- Ce qui peut avancer en parallèle (front et back d'un même lot, deux lots indépendants) se dit dans le planning.
+- Ce qui peut avancer en parallèle (front et back d'un même lot, deux lots indépendants) figure dans le planning.
 
 ## Évolutions d'un produit existant
 
@@ -62,8 +62,8 @@ Le produit existe : on ne chiffre que ce qui reste à livrer, listé dans `gener
    - ce qui est inclus et exclu (design déjà fait, contenu, migration de données) ;
    - les points ouverts qui feraient bouger la fourchette, avec leur sens (« si la reprise de sandbox passe par instantané disque : + 5 à 8 j sur le lot 5 »).
 
-Détail du calcul : dans `REQUIREMENTS.md` (« Hypothèses d'estimation ») ou en note sous le tableau, pas dans le corps du document. Le document montre les fourchettes et les hypothèses, pas l'arithmétique.
+Le détail du calcul va dans `REQUIREMENTS.md` (« Hypothèses d'estimation ») ou en note sous le tableau, pas dans le corps du document. Le document montre les fourchettes et les hypothèses, pas l'arithmétique.
 
 ## Planning indicatif
 
-Un `gantt` mermaid en semaines : lot 0, puis les lots dans l'ordre, avec les recouvrements possibles et un jalon par mise en préproduction. Tant que la date de démarrage n'est pas connue, partir d'une date hypothétique (un lundi), écrite comme telle sous le diagramme, et donner les durées en semaines (`5w`).
+Un `gantt` mermaid en semaines : lot 0, puis les lots dans l'ordre, avec les recouvrements possibles et un jalon par mise en préproduction. Tant que la date de démarrage n'est pas connue, partir d'une date hypothétique (un lundi), signalée comme telle sous le diagramme, et donner les durées en semaines (`5w`).
