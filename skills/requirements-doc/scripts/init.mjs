@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Prépare le dossier du cahier des charges à partir d'un projet de specs (skill specs-ui).
+ * Prépare le dossier du cahier des charges à partir d'un projet de specs (skill ui-specs).
  *
  * Usage : node init.mjs --specs <projet>/ui --out <projet>/requirements [--prototype <projet>/prototype]
  *

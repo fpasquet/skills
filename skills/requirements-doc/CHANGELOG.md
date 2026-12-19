@@ -1,5 +1,11 @@
 # Journal des versions
 
+## 3.0.0 · 19/12/2026
+
+- **Specs de `screenspec`** : `specs-ui` et `prototype-ui` quittent ce dépôt pour [`fpasquet/screenspec`](https://github.com/fpasquet/screenspec), sous les noms `ui-specs` et `ui-prototype`. Le format des projets ne change pas, ni les scripts : seuls les renvois changent. `depot-specs.md` devient `emplacement.md` (et `developpements.md` §3 pour les PR de specs et de code), `hebergement.md` devient `publication.md`, et `claude-ai.md`, `regroup.mjs` et `stage.mjs` se lisent dans `ui-specs`. À installer avec `npx skills add fpasquet/screenspec --skill ui-specs`.
+- **Réflexions, dossiers et calculateurs** : repris de l'étape 5 de `specs-ui`, avec `references/dossiers.md`. Une réflexion prépare une décision (DT, annexe ou évolution des specs), un dossier explique un sujet lu dans le code et cite les identifiants qu'il éclaire, un calculateur chiffre les coûts ou les volumes. `stage.mjs` de `ui-specs` les publie toujours sur le site statique.
+- **Ancienne disposition** : `migrate-layout.mjs` n'existe plus que dans `specs-ui` 3.15.0, à installer à une version épinglée de ce dépôt (README).
+
 ## 2.7.0 · 03/12/2026
 
 - **Évolutions sans estimation** : `requirements.json` → `"estimates": false`, pour un produit livré dont le cahier des charges ne sert plus à chiffrer. La partie 9 s'appelle « Évolutions » : objectif, périmètre, dépendances, où en est chaque évolution (issue, PR de code), critères de fin, sans estimation, synthèse des charges, hypothèses ni planning. `check.mjs` ne réclame plus de fourchette mais vérifie toujours que chaque écran à livrer est cité ; `regroup.mjs` pose le gabarit `90-evolutions-sans-estimation.md`. Méthode : `references/estimations.md`.

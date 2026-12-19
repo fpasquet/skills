@@ -1,5 +1,5 @@
 /**
- * Lecture du projet de specs (skill specs-ui), partagée par les scripts du skill : groupes d'écrans, découpage,
+ * Lecture du projet de specs (skill ui-specs), partagée par les scripts du skill : groupes d'écrans, découpage,
  * statuts d'implémentation, états à livrer, identifiants des règles.
  *
  * Découpage (specs : site.json → grouping) : « lots » par défaut (produit à construire, la partie 9 découpe en lots
@@ -57,7 +57,7 @@ export function deliverableScreens({ groups, tracking }) {
 
 /**
  * Identifiants des règles d'un groupe, dans l'ordre : une règle marquée data-rf="CONN-03" (posé par regroup.mjs du
- * skill specs-ui quand elle change de groupe) garde le sien ; les autres sont numérotées avec le préfixe du groupe (4
+ * skill ui-specs quand elle change de groupe) garde le sien ; les autres sont numérotées avec le préfixe du groupe (4
  * premières lettres du dossier), en sautant les numéros déjà pris. Sans marque, c'est la numérotation d'origine.
  */
 export function ruleIds(marks, groupName) {
