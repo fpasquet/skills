@@ -14,9 +14,10 @@
  *   identite.md          tokens de l'identité visuelle (couleurs, polices, formes) depuis tokens.css
  * Affiche la taille de chaque fichier : c'est ce que liront le modèle et les rédacteurs, à la place du HTML.
  *
- * Une règle marquée data-rf="CONN-03" dans les specs (regroupement d'écrans) garde cet identifiant (RF-CONN-03).
- * Un état écrit en MDX (NNN-<id>.mdx, maquettes dans <id>/) est rendu comme par le build des specs (mdx.mjs), puis lu
- * comme une source HTML : l'extraction ne dépend pas du format.
+ * Une règle marquée data-rf="CONN-03" dans les specs (regroupement d'écrans ; en MDX, « - `CONN-03` … ») garde cet
+ * identifiant (RF-CONN-03).
+ * Une source MDX (état d'écran NNN-<id>.mdx et ses maquettes dans <id>/, en-tête, règles, points ouverts, journal) est
+ * rendue comme par le build des specs (mdx.mjs), puis lue comme une source HTML : l'extraction ne dépend pas du format.
  */
 import { readFileSync, writeFileSync, existsSync, readdirSync, mkdirSync } from 'node:fs';
 import { join, resolve } from 'node:path';
@@ -70,7 +71,7 @@ const items = (html) => [...html.matchAll(/<li\b[^>]*>([\s\S]*?)<\/li>/gi)].map(
 // Règles : texte et identifiant posé dans les specs (data-rf), s'il y en a un
 const ruleItems = (html) => [...html.matchAll(/<li\b([^>]*)>([\s\S]*?)<\/li>/gi)].map((m) => ({ mark: m[1].match(/\bdata-rf="([^"]+)"/)?.[1] ?? null, text: md(m[2].replace(/^\s*<b\b[^>]*>\d+<\/b>/, '')) }));
 
-// État d'écran en MDX : la section HTML qu'en tire le build des specs (skill ui-specs)
+// Source MDX (état d'écran, en-tête, section d'index) : le HTML qu'en tire le build des specs (skill ui-specs)
 function fromMdx(lotDir, lotName, file) {
   const where = `${lotName}/${file}`;
   try {

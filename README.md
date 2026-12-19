@@ -84,7 +84,7 @@ Une nouvelle version d'un skill se réimporte de la même façon. Claude Code su
 
 | Skill                                                   | Version | Description |
 | ------------------------------------------------------- | ------- | ----------- |
-| [`requirements-doc`](skills/requirements-doc/README.md) | 3.1.1   | Cahier des charges en Markdown et en page HTML : fonctionnel, architecture, stack, lots chiffrés ; changements d'une branche, export vers l'application ; réflexions, dossiers techniques et calculateurs |
+| [`requirements-doc`](skills/requirements-doc/README.md) | 3.2.0   | Cahier des charges en Markdown et en page HTML : fonctionnel, architecture, stack, lots chiffrés ; changements d'une branche, export vers l'application ; réflexions, dossiers techniques et calculateurs |
 | [`design-system`](skills/design-system/README.md)       | 1.3.1   | Design system React : tokens, classes sémantiques (du projet ou de daisyUI), shadcn/ui sur Radix, Storybook ; création, maintenance, migration |
 | [`github-tickets`](skills/github-tickets/README.md)     | 1.1.2   | Tickets GitHub selon les conventions du dépôt : créer au format des modèles, prendre, finir (PR en brouillon), trier ; type, statut et priorité dans le projet |
 
