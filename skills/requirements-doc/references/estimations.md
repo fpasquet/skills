@@ -19,7 +19,7 @@ La partie dépend du découpage des specs (`site.json` → `grouping`) : **par l
 
 ## Évolutions d'un produit existant
 
-Le produit existe : on ne chiffre que ce qui reste à livrer, listé dans `generated/a-livrer.md` (états « À développer », « En cours », « À faire évoluer » ou « Écart » dans les specs). Sans suivi de l'implémentation dans les specs, tout compte comme à livrer : proposer d'abord de le suivre (skill `specs-ui`, statuts).
+Le produit existe : on ne chiffre que ce qui reste à livrer, listé dans `generated/a-livrer.md` (états « À développer », « En cours », « À faire évoluer » ou « Écart » dans les specs). Sans suivi de l'implémentation dans les specs, tout compte comme à livrer : proposer d'abord de le suivre (skill `ui-specs`, statuts).
 
 - **Rien à livrer, pas de partie 9** : `init.mjs` ne la crée pas, et `check.mjs` ne l'attend pas. Quand tout devient livré, supprimer `90-evolutions.md`.
 - **Évolutions** : regrouper les états à livrer en ensembles livrables d'un bloc, en général dans une même fonctionnalité (« Pièces jointes de la conversation »). Les écarts mineurs d'une fonctionnalité forment une seule évolution.

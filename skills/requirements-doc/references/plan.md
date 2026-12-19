@@ -21,7 +21,7 @@ Ce que contient chaque partie, d'où vient sa matière et comment l'écrire. Lec
 
 La colonne « Exportée » dit ce que `export.mjs` envoie par défaut au dépôt de l'application (`SKILL.md`, étape 6).
 
-Les fichiers de `sources/generated/` se régénèrent par `extract.mjs` : ne jamais les modifier. Pour corriger une règle d'écran, corriger les specs (skill `specs-ui`), puis réextraire.
+Les fichiers de `sources/generated/` se régénèrent par `extract.mjs` : ne jamais les modifier. Pour corriger une règle d'écran, corriger les specs (skill `ui-specs`), puis réextraire.
 
 ## Identifiants
 

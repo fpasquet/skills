@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 1.3.0 · 19/12/2026
+
+- **Specs de `screenspec`** : `specs-ui` quitte ce dépôt pour [`fpasquet/screenspec`](https://github.com/fpasquet/screenspec), sous le nom `ui-specs`. Les renvois suivent (tokens, contrastes avec `check-contrast.mjs`, daisyUI) ; le format des specs et le vocabulaire des tokens ne changent pas. L'en-tête d'une nouvelle copie des tokens nomme `ui-specs` : une copie existante reste à jour, `tokens.mjs` ne compare que la source et l'empreinte.
+
 ## 1.2.2 · 03/12/2026
 
 - **`tokens.mjs`, specs déplacées** : quand les specs changent de place (dépôt de specs vers `specs/` de l'application, ou l'inverse), les tokens sont les mêmes mais la provenance change. La copie est maintenant réécrite avec sa nouvelle provenance, au lieu de « déjà à jour, rien d'écrit », même avec `--force`.

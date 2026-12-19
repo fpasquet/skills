@@ -531,7 +531,7 @@ export function scaleChecker(project) {
 }
 
 // ---------- Tokens copiés depuis les specs ----------
-// Les specs (skill specs-ui) vivent dans un dépôt à part : l'application en garde une copie, précédée d'un en-tête
+// Les specs (skill ui-specs) vivent dans un dépôt à part : l'application en garde une copie, précédée d'un en-tête
 // de provenance, qu'on ne modifie jamais à la main.
 
 /** Fichier de tokens d'un projet de specs : son dossier (`<projet>/ui`) ou le fichier lui-même. */
@@ -570,7 +570,7 @@ export function sourceLabel(file) {
 /** Contenu de la copie : en-tête de provenance, puis le fichier des specs tel quel. */
 export function tokensCopy(sourceFile) {
   const text = read(sourceFile);
-  return `/*\n * Copie des tokens des specs (skill specs-ui) : ne pas modifier ici.\n * Une couleur, une police ou un rayon se change dans les specs, puis tokens.mjs (skill design-system) recopie ce fichier.\n * Source : ${sourceLabel(sourceFile)} · sha256:${tokensHash(text)}\n */\n${text}`;
+  return `/*\n * Copie des tokens des specs (skill ui-specs) : ne pas modifier ici.\n * Une couleur, une police ou un rayon se change dans les specs, puis tokens.mjs (skill design-system) recopie ce fichier.\n * Source : ${sourceLabel(sourceFile)} · sha256:${tokensHash(text)}\n */\n${text}`;
 }
 
 /** En-tête d'une copie : { source, hash, body, edited }, ou null si le fichier n'est pas une copie des specs. */

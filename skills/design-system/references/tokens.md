@@ -4,7 +4,7 @@ Les tokens sont la seule source des valeurs visuelles. Ils forment un bloc `@the
 
 ## Vocabulaire
 
-Les noms sont sémantiques, communs avec les maquettes du skill `specs-ui` (`templates/styles/tokens.css`) :
+Les noms sont sémantiques (`templates/styles/tokens.css`), communs avec les maquettes du skill `ui-specs` (dépôt `fpasquet/screenspec`) :
 
 | Groupe | Tokens | Usage |
 |---|---|---|
@@ -70,7 +70,7 @@ la classe sémantique d'un composant (`.heading-xl { @apply text-4xl md:text-6xl
 2. Regrouper par usage en lisant le contexte des lignes signalées : propriété (`background`, `color`, `border-color`), classe (`bg-`, `text-`, `border-`), composant. Une même couleur peut servir à deux usages (fond de carte et texte inversé) : ce sont deux tokens.
 3. Fusionner les valeurs proches : trois gris de bordure presque identiques deviennent `line`. Proposer chaque fusion à la personne (AskUserQuestion, avec les valeurs et le nombre d'occurrences).
 4. Écrire les tokens, en hexadécimal, une ligne chacun, avec un commentaire d'usage en fin de ligne. Ajouter la provenance dans l'en-tête du fichier (« valeurs relevées dans le code le JJ/MM/AAAA »).
-5. Vérifier les contrastes AA : texte sur fond 4,5:1, grands textes et bordures de contrôles 3:1. Le skill `specs-ui` a `scripts/check-contrast.mjs` s'il est installé. Sinon, calculer et noter le résultat dans l'en-tête.
+5. Vérifier les contrastes AA : texte sur fond 4,5:1, grands textes et bordures de contrôles 3:1. Le skill `ui-specs` a `scripts/check-contrast.mjs` s'il est installé. Sinon, calculer et noter le résultat dans l'en-tête.
 6. Remplacer les valeurs dans le code, lot par lot (`migration.md`).
 
 Pour les tailles de texte, les rayons et les hauteurs, on part aussi des valeurs arbitraires relevées par `--rule arbitrary-class` :
@@ -79,11 +79,11 @@ Pour les tailles de texte, les rayons et les hauteurs, on part aussi des valeurs
 - une valeur récurrente hors échelle devient un pas de plus, ou un token nommé d'après son usage (`text-[13px]` → `--text-compact`, `w-[720px]` → `max-w-dialog`) ;
 - une valeur isolée se rapproche de l'échelle, avec l'accord de la personne.
 
-## Specs du skill `specs-ui`
+## Specs du skill `ui-specs`
 
-Les specs vivent dans `specs/` de l'application ou dans un dépôt de specs séparé. Dans les deux cas, l'application garde une copie de leurs tokens (`<styles>/tokens.css`), précédée d'un commentaire de provenance : dépôt, chemin et empreinte du fichier des specs. `tokens.mjs` la pose et la recopie, `tokens.mjs --check` et l'audit (`tokens-copy-edited`) signalent une copie en retard ou modifiée à la main. L'empreinte ignore les espaces et les guillemets : un formateur peut repasser sur le fichier. Les maquettes et l'application partagent ainsi les mêmes valeurs. Une couleur, un rayon ou une police se change dans les specs, avec le skill `specs-ui`, jamais dans l'application.
+Les specs vivent dans `specs/` de l'application ou dans un dépôt de specs séparé. Dans les deux cas, l'application garde une copie de leurs tokens (`<styles>/tokens.css`), précédée d'un commentaire de provenance : dépôt, chemin et empreinte du fichier des specs. `tokens.mjs` la pose et la recopie, `tokens.mjs --check` et l'audit (`tokens-copy-edited`) signalent une copie en retard ou modifiée à la main. L'empreinte ignore les espaces et les guillemets : un formateur peut repasser sur le fichier. Les maquettes et l'application partagent ainsi les mêmes valeurs. Une couleur, un rayon ou une police se change dans les specs, avec le skill `ui-specs`, jamais dans l'application.
 
-Disposition 3.0 à 3.6 de `specs-ui` : l'entrée importe directement `specs/ui/tokens.css` (`@import '../../../../specs/ui/tokens.css'`). Cela marche, mais un changement d'identité modifie alors l'application dès la PR de specs, qui ne doit pas toucher le code : `tokens.mjs` pose la copie, et l'entrée importe `<styles>/tokens.css` à la place.
+Disposition 3.0 à 3.6 de `specs-ui` (l'ancien nom de `ui-specs`) : l'entrée importe directement `specs/ui/tokens.css` (`@import '../../../../specs/ui/tokens.css'`). Cela marche, mais un changement d'identité modifie alors l'application dès la PR de specs, qui ne doit pas toucher le code : `tokens.mjs` pose la copie, et l'entrée importe `<styles>/tokens.css` à la place.
 
 ## Thème shadcn/ui
 

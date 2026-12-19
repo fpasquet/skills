@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Range le cahier des charges sur les nouveaux groupes des specs, après regroup.mjs du skill specs-ui (en général des
+ * Range le cahier des charges sur les nouveaux groupes des specs, après regroup.mjs du skill ui-specs (en général des
  * lots vers des fonctionnalités). Aucun identifiant ne change : les critères suivent leur écran, et les règles gardent
  * le leur (data-rf posé dans les specs, lu par extract.mjs).
  *

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Extrait des specs (skill specs-ui) la matière fonctionnelle et UI du cahier des charges, en Markdown,
+ * Extrait des specs (skill ui-specs) la matière fonctionnelle et UI du cahier des charges, en Markdown,
  * sans que le modèle ait à lire le HTML des specs.
  *
  * Usage : node extract.mjs <projet>/requirements            (lit <projet>/requirements/requirements.json → specs, artifacts.specs)

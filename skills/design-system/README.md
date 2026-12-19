@@ -41,7 +41,7 @@ npx skills add <source> --skill design-system -g
 
 `<source>` vaut `<compte>/skills` depuis GitHub, ou le chemin d'une copie locale du dépôt (`~/www/skills`).
 
-Il fonctionne seul. Avec `specs-ui`, dont les specs vivent dans un dépôt de specs à part, l'application garde une copie de leurs tokens, avec leur provenance : les maquettes et le code partagent les mêmes valeurs, et l'audit signale une copie modifiée à la main.
+Il fonctionne seul. Avec `ui-specs` (dépôt [`fpasquet/screenspec`](https://github.com/fpasquet/screenspec)), dont les specs vivent dans un dépôt de specs à part, l'application garde une copie de leurs tokens, avec leur provenance : les maquettes et le code partagent les mêmes valeurs, et l'audit signale une copie modifiée à la main.
 
 ## Exemples de demandes
 

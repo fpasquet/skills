@@ -1,6 +1,6 @@
 # requirements-doc
 
-Skill qui produit le **cahier des charges** d'une équipe de développement. Il est livré en Markdown, et publié comme artifact ou sur un site statique sous forme de page HTML lisible : sommaire, recherche par identifiant, diagrammes, copie du Markdown. Il part de specs UI et fonctionnelles (skill `specs-ui`, et du prototype `prototype-ui` s'il existe) et couvre :
+Skill qui produit le **cahier des charges** d'une équipe de développement. Il est livré en Markdown, et publié comme artifact ou sur un site statique sous forme de page HTML lisible : sommaire, recherche par identifiant, diagrammes, copie du Markdown. Il part de specs UI et fonctionnelles (skill `ui-specs` du dépôt [`fpasquet/screenspec`](https://github.com/fpasquet/screenspec), et du prototype `ui-prototype` s'il existe) et couvre :
 
 - spécifications fonctionnelles et UI par lot ou par fonctionnalité, avec critères d'acceptation ;
 - identité visuelle ;
@@ -10,6 +10,8 @@ Skill qui produit le **cahier des charges** d'une équipe de développement. Il 
 - infrastructure et exploitation ;
 - découpage en lots avec estimations en fourchettes, ou évolutions chiffrées d'un produit existant découpé par fonctionnalités ;
 - planning, risques et points ouverts.
+
+À côté, il tient les réflexions qui préparent une décision, les dossiers qui expliquent un sujet technique lu dans le code et les calculateurs de coûts ou de dimensionnement.
 
 Le cahier des charges vit avec les specs et le prototype : dans l'application (dossier `specs/`, où le code et ses tests le lisent sur place), ou dans un dépôt de specs, dont l'application reçoit un **export** (règles et critères d'acceptation par groupe, exigences non fonctionnelles, architecture et stack, en Markdown généré, sans les lots chiffrés, le planning ni les risques). Les tests citent les critères (`CA-CONN-27`), et la CI de l'application mesure leur couverture, sur les sources ou sur l'export.
 
@@ -27,7 +29,14 @@ npx skills add <source> --skill requirements-doc -g
 
 `<source>` vaut `<compte>/skills` depuis GitHub, ou le chemin d'une copie locale du dépôt (`~/www/skills`).
 
-À installer avec `specs-ui`, dont il lit le projet : `npx skills add <source> --skill specs-ui requirements-doc`. Dans le dépôt de l'application, avec des specs dans un dépôt à part, il ne sert qu'à la traçabilité en CI (`trace.mjs` sur l'export).
+À installer avec `ui-specs`, dont il lit le projet :
+
+```bash
+npx skills add fpasquet/screenspec --skill ui-specs ui-prototype
+npx skills add <source> --skill requirements-doc
+```
+
+Dans le dépôt de l'application, avec des specs dans un dépôt à part, il ne sert qu'à la traçabilité en CI (`trace.mjs` sur l'export).
 
 ## Exemples de demandes
 
@@ -38,6 +47,7 @@ npx skills add <source> --skill requirements-doc -g
 - « Exporte le cahier des charges dans le dépôt de l'application. »
 - « Qu'est-ce qui change dans le cahier des charges sur cette branche ? »
 - « Quels critères d'acceptation du lot Connexion ne sont pas encore testés ? »
+- « Avant de choisir l'hébergement, compare les coûts des deux options dans une réflexion. »
 
 ## Contenu
 
@@ -47,6 +57,7 @@ npx skills add <source> --skill requirements-doc -g
 | `references/plan.md` | Les parties, leur source, les identifiants (RF, CA, NF, DT, RQ), le style |
 | `references/architecture.md` | Lire les besoins techniques dans les specs, décisions à prendre, options, rédaction de l'architecture, de la stack et de l'infrastructure |
 | `references/estimations.md` | Découpage en lots (lot 0 « Socle ») ou évolutions d'un produit existant, méthode d'estimation en fourchettes, hypothèses, planning |
+| `references/dossiers.md` | Réflexions, dossiers techniques et calculateurs : quand, contenu, en-tête, publication par `stage.mjs` de `ui-specs` |
 | `references/redacteur.md` | Consigne des sous-agents qui rédigent les critères d'acceptation d'un groupe |
 | `templates/sources/` | Une source Markdown par partie, avec gabarits `{{…}}` |
 | `templates/memory.md` | Mémoire du cahier des charges (`REQUIREMENTS.md`) |
