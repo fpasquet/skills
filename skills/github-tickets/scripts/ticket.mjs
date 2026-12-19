@@ -204,7 +204,7 @@ const PROJECT_VALUE = {
 };
 
 function setProjectField(project, issue, field, value) {
-  // Un champ de ticket de l'organisation montré dans le projet y paraît sans options : il se règle sur le ticket.
+  // Un champ de ticket de l'organisation montré dans le projet y apparaît sans options : il se règle sur le ticket.
   if (field.dataType === 'SINGLE_SELECT' && field.options.length === 0) return null;
   const item = itemIn(project, issue);
   const ids = { project: project.id, item, field: field.id };
