@@ -12,7 +12,7 @@
  *                            [--styles …] [--docs …]
  *   --classes classes sémantiques du projet (own, à la daisyUI) ou de daisyUI (daisyui) ; par défaut daisyui si
  *             l'application utilise déjà daisyUI
- *   --specs   specs du skill specs-ui, dans le dépôt de specs (dossier <projet>/ui ou son tokens.css, depuis le dossier
+ *   --specs   specs du skill ui-specs, dans le dépôt de specs (dossier <projet>/ui ou son tokens.css, depuis le dossier
  *             courant) : leurs tokens sont copiés dans <styles>/tokens.css avec leur provenance (tokens.mjs les recopie)
  *   --tokens  fichier de tokens existant de l'application (par défaut : celui que la feuille d'entrée importe, sinon
  *             specs/ui/tokens.css à la racine du dépôt, ancienne disposition, sinon un nouveau <styles>/tokens.css)
@@ -252,7 +252,7 @@ if (tokensCopied) {
   const missingTokens = [...needed].filter((name) => !new RegExp(`${name}\\s*:`).test(copied));
   if (missingTokens.length) {
     notes.push(
-      `The specs tokens lack ${missingTokens.join(', ')}, read by the stylesheets of the design system (theme.css, classes/overlay.css): add them to ${relative(process.cwd(), specsSource)} (vocabulary of specs-ui), then tokens.mjs ${positional[0]} --from ${options.specs}. Until then the build fails on the missing class.`,
+      `The specs tokens lack ${missingTokens.join(', ')}, read by the stylesheets of the design system (theme.css, classes/overlay.css): add them to ${relative(process.cwd(), specsSource)} (vocabulary of ui-specs), then tokens.mjs ${positional[0]} --from ${options.specs}. Until then the build fails on the missing class.`,
     );
   }
 }
@@ -376,9 +376,9 @@ const ruleValues = {
   memory: fromRepo(memory),
   cn: project.cnImport === 'cn' ? 'paquet officiel `cn` de shadcn' : `\`${project.cnImport}\``,
   tokensSource: tokensCopied
-    ? ' Le fichier est une copie des tokens des specs (skill `specs-ui`, dépôt de specs) : une couleur, un rayon ou une police se change dans les specs, puis `tokens.mjs` recopie le fichier ; jamais dans l\'application.'
+    ? ' Le fichier est une copie des tokens des specs (skill `ui-specs`, dépôt de specs) : une couleur, un rayon ou une police se change dans les specs, puis `tokens.mjs` recopie le fichier ; jamais dans l\'application.'
     : tokensFromSpecs
-      ? ' Le fichier est partagé avec les maquettes des specs (skill `specs-ui`) : une couleur, un rayon ou une police se change dans les specs, jamais dans l\'application.'
+      ? ' Le fichier est partagé avec les maquettes des specs (skill `ui-specs`) : une couleur, un rayon ou une police se change dans les specs, jamais dans l\'application.'
       : '',
 };
 let ruleText = fill(template('rule.md'), { ...ruleValues, uiAlias: project.componentsJson?.aliases?.ui ?? '@/…' });

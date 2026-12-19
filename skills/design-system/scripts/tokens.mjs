@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Copie dans l'application les tokens des specs (skill specs-ui), avec leur provenance, et dit si la copie est à jour.
+ * Copie dans l'application les tokens des specs (skill ui-specs), avec leur provenance, et dit si la copie est à jour.
  * Que les specs vivent dans specs/ de l'application ou dans un dépôt de specs à part, l'application en garde une copie
  * qu'on ne modifie jamais à la main : un changement d'identité passe par la PR de specs, puis la copie par la PR de code. Une couleur, une police ou un rayon se change dans les specs, puis ce script
  * recopie le fichier.

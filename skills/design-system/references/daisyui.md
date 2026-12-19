@@ -8,7 +8,7 @@ greffon, daisyUI ne génère aucune classe, et l'audit n'applique pas ses règle
 
 | Couche | Classes du projet (par défaut) | daisyUI |
 |---|---|---|
-| Tokens | `tokens.css`, vocabulaire commun avec `specs-ui` | Les mêmes |
+| Tokens | `tokens.css`, vocabulaire commun avec `ui-specs` | Les mêmes |
 | Thème | Variables de shadcn pointées sur les tokens | Les mêmes, plus un thème daisyUI pointé sur les tokens, thèmes intégrés coupés |
 | Classes | Écrites par le projet dans `@layer components` | Celles de daisyUI ; le projet n'ajoute que ce qui manque |
 | Composants | shadcn/ui, rangés par `rehome.mjs` | Écrits sur les classes de daisyUI ; shadcn pour ce que daisyUI n'a pas |
