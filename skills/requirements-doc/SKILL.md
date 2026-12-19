@@ -14,7 +14,7 @@ description: >
   dans le code ou calculateur, même sans prononcer le mot « cahier des charges ».
 metadata:
   author: fpasquet
-  version: "3.0.0"
+  version: "3.1.0"
 ---
 
 # Cahier des charges à partir des specs
@@ -33,7 +33,7 @@ Document et échanges en français. Code des scripts en anglais ; commentaires e
 Les specs d'un produit pèsent souvent plus d'1 Mo de HTML ; le cahier des charges, 150 à 300 Ko de Markdown. Règles :
 
 1. **`<projet>/requirements/REQUIREMENTS.md` est la mémoire** : à lire en premier en reprise, et à s'en contenter tant que possible. Elle contient l'avancement par source, les contraintes, les **décisions techniques DT**, les hypothèses d'estimation et ce qui reste à valider. La tenir à jour à la fin de chaque étape, sous 150 lignes.
-2. **Ne jamais lire le HTML des specs** : `extract.mjs` en tire la matière en Markdown dans `<projet>/requirements/sources/generated/` (environ 7 fois plus court). Le modèle principal lit `generated/inventaire.md` et `<projet>/ui/CONTEXTE.md`, puis seulement les extraits utiles des groupes (par morceaux).
+2. **Ne jamais lire les sources des specs** (HTML ou MDX) : `extract.mjs` en tire la matière en Markdown dans `<projet>/requirements/sources/generated/` (environ 7 fois plus court). Le modèle principal lit `generated/inventaire.md` et `<projet>/ui/CONTEXTE.md`, puis seulement les extraits utiles des groupes (par morceaux).
 3. **Ne jamais lire les documents assemblés** (`<projet>/requirements/requirements.md` et `.html`, nommés par `requirements.json` → `output`), ni `<projet>/requirements/publish/`, ni l'export de l'application (`export.mjs --check` dit s'il est à jour). Pour savoir ce qui a changé sur une branche, lire l'en-tête de `changes.md` (`build.mjs --changes`, étape 5) et la sortie du script, pas le détail. On travaille dans `<projet>/requirements/sources/` (une source par partie), puis `build.mjs` et `check.mjs`.
 4. **Un fichier par partie** : modifier une partie, c'est modifier sa source, pas relire le document.
 5. **Déléguer au bon modèle** :

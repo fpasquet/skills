@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 3.1.0 · 19/12/2026
+
+- **Sources MDX des specs** (`ui-specs` 1.1.0, essai) : `extract.mjs` lit aussi un état d'écran écrit `NNN-<id>.mdx`, avec ses maquettes dans `<id>/desktop.html` et `<id>/mobile.html`. Il le rend comme le build des specs, avec `scripts/mdx.mjs` copié de `fpasquet/screenspec` qui définit le format, puis le lit comme une source HTML : l'extraction ne dépend pas du format. Vérifié sur l'exemple Orbe, E2 en HTML puis en MDX : fichiers générés identiques. Un écart au format arrête l'extraction avec le fichier et la ligne.
+
 ## 3.0.0 · 19/12/2026
 
 - **Specs de `screenspec`** : `specs-ui` et `prototype-ui` quittent ce dépôt pour [`fpasquet/screenspec`](https://github.com/fpasquet/screenspec), sous les noms `ui-specs` et `ui-prototype`. Le format des projets ne change pas, ni les scripts : seuls les renvois changent. `depot-specs.md` devient `emplacement.md` (et `developpements.md` §3 pour les PR de specs et de code), `hebergement.md` devient `publication.md`, et `claude-ai.md`, `regroup.mjs` et `stage.mjs` se lisent dans `ui-specs`. À installer avec `npx skills add fpasquet/screenspec --skill ui-specs`.
