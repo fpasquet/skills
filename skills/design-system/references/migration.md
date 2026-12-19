@@ -1,6 +1,6 @@
 # Migrer un design system existant
 
-Une migration se fait **par lots**. Chaque lot compile, passe le lint et garde les histoires vertes. Il fait un commit, que la personne peut relire. Pendant la migration, le fragment ESLint est en `level: 'warn'` : le code non migré reste lisible dans le rapport sans bloquer la CI. Il repasse en `error` quand l'audit n'a plus d'erreur.
+Une migration se fait **par lots**. Chaque lot compile, passe le lint et garde les histoires vertes. Il fait l'objet d'un commit, que la personne peut relire. Pendant la migration, le fragment ESLint est en `level: 'warn'` : le code non migré reste visible dans le rapport sans bloquer la CI. Il repasse en `error` quand l'audit n'a plus d'erreur.
 
 ## Inventaire et plan
 
@@ -17,7 +17,7 @@ Une migration se fait **par lots**. Chaque lot compile, passe le lint et garde l
 L'accessibilité reste bloquante (`a11y: { test: 'error' }` dans `preview.tsx`). Les histoires des composants pas encore
 migrés reçoivent `parameters: { a11y: { test: 'todo' } }` dans leur meta, et chaque lot le retire des siennes en
 corrigeant leurs violations. Ne pas passer tout `preview.tsx` en `todo` : vitest n'affiche alors aucune violation, et
-le lot croit ses composants accessibles sans l'avoir vérifié.
+on croit les composants du lot accessibles sans l'avoir vérifié.
 
 Pour chaque lot : réécrire, puis lancer `eslint <dossiers du lot>`, `audit.mjs <app> --rule <règles visées>`, les histoires touchées et la vérification de types. Mettre ensuite à jour la mémoire (lot terminé, compteurs) et faire un commit, par exemple `refactor(ui): buttons and badges on semantic classes`.
 
@@ -32,20 +32,20 @@ C'est le cas le plus fréquent : les composants viennent de la CLI, à plat, ave
 - **Sélecteurs sur `data-slot`** ailleurs dans le code (`[data-slot=card-header]`, `*:data-[slot=…]`) : ils deviennent des sélecteurs de classe (`.card-header`). L'audit les liste (`data-attribute`, `data-selector`).
 - **Code qui cible les `data-slot` retirés** (`[[data-slot=card-content]_&]:`, `*:data-[slot=…]`) dans un autre composant ou une application : `rehome.mjs` le liste à la fin de son compte rendu. Il passe à la classe (`[.card-content_&]:`), en attendant la migration de ce composant.
 - **Tests qui ciblent `data-slot`** ou une classe d'implémentation (`toHaveClass('animate-spin')`) : ils passent aux rôles et libellés accessibles (`getByRole('dialog', { name })`), sinon à la classe sémantique (`toHaveClass('spinner')`).
-- **Variables CSS de shadcn** (`--background`, `--primary`…) définies en dur dans la feuille d'entrée (`:root`, `.dark`, `@theme inline`) : leurs valeurs deviennent les tokens, avec les noms du vocabulaire (`--background` → `canvas`, `--card` → `surface`, `--muted` → `surface-alt`, `--muted-foreground` → `muted`, `--border` → `line`, `--input` → `line-strong`). Les variables de shadcn vont dans `theme.css` et pointent sur ces tokens, sans que le rendu change. `scaffold.mjs` pose alors un `tokens.css` séparé : la feuille d'entrée ne garde que ses `@import` et sa couche `base`.
+- **Variables CSS de shadcn** (`--background`, `--primary`…) définies en dur dans la feuille d'entrée (`:root`, `.dark`, `@theme inline`) : leurs valeurs deviennent les tokens, avec les noms du vocabulaire (`--background` → `canvas`, `--card` → `surface`, `--muted` → `surface-alt`, `--muted-foreground` → `muted`, `--border` → `line`, `--input` → `line-strong`). Les variables de shadcn vont dans `theme.css` et pointent vers ces tokens, sans que le rendu change. `scaffold.mjs` pose alors un `tokens.css` séparé : la feuille d'entrée ne garde que ses `@import` et sa couche `base`.
 - **`bg-muted` de shadcn** : c'est un fond, alors que `muted` est la couleur du texte dans les tokens. Dans le même commit que les tokens, renommer les fonds dans tout le code qui importe le thème, applications comprises, puis vérifier avec l'audit (`muted-background`) :
 
   ```sh
   perl -pi -e 's/\b(bg|fill|border|from|via|to|ring|outline|divide|stroke)-muted(?![-\w])/$1-surface-alt/g' $(grep -rlP '\b(bg|fill|border)-muted(?![-\w])' src)
   ```
 
-- **`accent` de shadcn** : il sert au survol des menus. Le pointer sur le token qui a ce rôle dans la maquette (`primary-soft` ou `surface-alt`).
+- **`accent` de shadcn** : il sert au survol des menus. Le faire pointer vers le token qui a ce rôle dans la maquette (`primary-soft` ou `surface-alt`).
 - **Rayons et ombres** : garder l'échelle de shadcn (`--radius-md: calc(var(--radius) - 2px)`) et ramener les ombres de Tailwind aux deux reliefs des tokens (`--shadow-sm: var(--shadow-card)`, `--shadow-lg: var(--shadow-overlay)`), pour que les composants pas encore migrés gardent leur rendu.
 - **Composants inutilisés** : avant le premier lot, lister les exports que rien n'importe, même indirectement, et proposer de les retirer avec leurs dépendances. Moins de composants, c'est moins de lots.
 
 ## Depuis un design system maison en Tailwind v4
 
-Composants rangés par niveaux (Atomic design : `Atoms`, `Molecules`, `Organisms`), tokens nommés d'après la palette
+Cas typique : composants rangés par niveaux (Atomic design : `Atoms`, `Molecules`, `Organisms`), tokens nommés d'après la palette
 (`primary-dark`, `light-grey`), échelles nommées (`p-m`, `gap-xs`), tailles de texte qui changent selon l'écran.
 
 - **Tokens** : `audit.mjs` les trouve dans `theme.css` (ligne `tokens … in theme.css`). Ils passent dans `tokens.css` avec
@@ -61,7 +61,7 @@ Composants rangés par niveaux (Atomic design : `Atoms`, `Molecules`, `Organisms
   dans les feuilles du contenu rédigé.
 - **Niveaux** : les composants d'interface vont dans `<ui>/<composant>/` (kebab-case, comme la CLI de shadcn), les blocs
   dans `<components>/<bloc>/`. Les équivalents de shadcn (`Divider` → `Separator`, `Kbd`, `Skeleton`, `Breadcrumb`,
-  `Pagination`) s'ajoutent par la CLI, puis le composant du projet s'y fond en gardant l'API de shadcn. Un fichier
+  `Pagination`) s'ajoutent par la CLI, puis le composant du projet y est fusionné, en gardant l'API de shadcn. Un fichier
   d'export commun (`export * from './Atoms'`) disparaît : chaque import passe par l'alias du composant.
 - **Storybook 7** : les pages `.stories.mdx` ne sont plus lues à partir de la version 8 (« No matching indexer »).
   Les pages de documentation de l'ancien système (tokens, typographie) sont remplacées par Introduction, Tokens et
@@ -71,13 +71,13 @@ Composants rangés par niveaux (Atomic design : `Atoms`, `Molecules`, `Organisms
   dans `preview.tsx`) et un décorateur qui pose le fond (`bg-brand`).
 - **vitest 1** : `@storybook/addon-vitest` demande vitest 4 ou plus, donc Vite 6.4 ou plus. Deux corrections reviennent
   dans les tests : `vi.mock` au premier niveau du fichier (plus dans un `describe`), et `vi.spyOn(window, 'matchMedia')`,
-  qui demande une fonction existante (à poser dans le fichier de mise en place des tests, jsdom n'en a pas).
+  qui demande une fonction existante (à définir dans le fichier de mise en place des tests, car jsdom ne la fournit pas).
 
 ## Depuis un projet daisyUI
 
-Thèmes intégrés (`@plugin "daisyui";`) ou thème du projet à valeurs propres (`@plugin "daisyui/theme" { --color-base-100: oklch(…) }`), classes de daisyUI et couleurs de daisyUI dans le JSX (`bg-base-200`, `text-base-content`). On garde daisyUI : ses valeurs passent dans les tokens et son thème pointe dessus.
+Cas typique : thèmes intégrés (`@plugin "daisyui";`) ou thème du projet à valeurs propres (`@plugin "daisyui/theme" { --color-base-100: oklch(…) }`), classes de daisyUI et couleurs de daisyUI dans le JSX (`bg-base-200`, `text-base-content`). On garde daisyUI : ses valeurs passent dans les tokens et son thème pointe vers eux.
 
-1. **Socle et tokens** : `scaffold.mjs <app> --mode migrate` (mode daisyUI repéré seul) pré-remplit les tokens avec le thème en place ; compléter et vérifier les contrastes, passer le greffon en `themes: false`, supprimer l'ancien thème, retirer le `--border` de shadcn s'il est en place (`daisyui-border`), puis `retoken.mjs <app>` (couleurs de daisyUI → tokens) dans le même lot. L'audit ne doit plus avoir de `daisyui-*`.
+1. **Socle et tokens** : `scaffold.mjs <app> --mode migrate` (mode daisyUI détecté automatiquement) pré-remplit les tokens avec le thème en place ; compléter et vérifier les contrastes, passer le greffon en `themes: false`, supprimer l'ancien thème, retirer le `--border` de shadcn s'il est en place (`daisyui-border`), puis `retoken.mjs <app>` (couleurs de daisyUI → tokens) dans le même lot. L'audit ne doit plus avoir de `daisyui-*`.
 2. **Règles sur les classes de daisyUI** (`@layer components { .btn … }`, `@utility btn`) : elles passent dans la sous-couche de base de daisyUI (`daisyui-layer`).
 3. **Composants** : les listes de classes répétées (`btn btn-primary btn-sm`) deviennent des composants de `<ui>` sur le modèle `templates/ui/button-daisyui/`, un lot par famille, avec leurs histoires.
 
@@ -115,7 +115,7 @@ C'est le mode « créer à partir de l'existant » : tokens tirés du code (`tok
 
 ## Fin de migration
 
-- `audit.mjs <app>` : plus aucune erreur. Les avertissements restants sont décidés un par un, et une exception acceptée se note dans la mémoire avec sa raison.
+- `audit.mjs <app>` : plus aucune erreur. Les avertissements restants se traitent un par un, et une exception acceptée se note dans la mémoire avec sa raison.
 - Le fragment ESLint passe en `level: 'error'`.
 - On peut ajouter `audit.mjs <app> --strict` en CI.
 - Retirer les dépendances devenues inutiles (ancienne bibliothèque, `tailwind.config.js`, Sass).

@@ -13,7 +13,7 @@
 /* if:daisyui */
 /*
  * Classes sémantiques du design system : celles de daisyUI (`btn`, `card`, `badge`…), réglées par son thème
- * (theme.css), et celles du projet pour ce que daisyUI n'a pas, dans `@layer components`. daisyUI est dans la couche
+ * (theme.css), et celles du projet pour ce que daisyUI ne fournit pas, dans `@layer components`. daisyUI est dans la couche
  * des utilitaires, sa règle de base dans la sous-couche `daisyui.l1.l2.l3` et ses modificateurs au-dessus : le réglage
  * global d'une classe de daisyUI, ou une classe du projet posée avec elle, s'écrit dans
  * `@layer utilities { @layer daisyui.l1.l2.l3 { … } }`, d'où ses modificateurs et le JSX l'emportent encore.

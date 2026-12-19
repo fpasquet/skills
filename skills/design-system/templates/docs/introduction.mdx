@@ -19,7 +19,7 @@ _À compléter : le parti pris visuel en deux phrases (couleurs, densité, forme
 {/* end:own */}
 {/* if:daisyui */}
 2. **Classes sémantiques** : celles de daisyUI (`btn`, `btn-primary`, `card`, `badge-success`…), réglées par son thème,
-   lui-même pointé sur les tokens (`{{styles}}/theme.css`), et celles du projet pour ce que daisyUI n'a pas, dans
+   lui-même relié aux tokens (`{{styles}}/theme.css`), et celles du projet pour ce que daisyUI ne fournit pas, dans
    `{{styles}}/classes` ou à côté de leur composant (page _Classes_). Les ajustements ponctuels restent en utilitaires
    Tailwind dans le JSX.
 3. **Composants** : `{{ui}}`. Leurs variantes typées (CVA) posent les classes de daisyUI :
@@ -35,7 +35,7 @@ _À compléter : le parti pris visuel en deux phrases (couleurs, densité, forme
 {/* if:daisyui */}
 - Les couleurs passent par les tokens (`bg-surface`, `text-muted`), plutôt que par les noms de daisyUI ou de shadcn.
 {/* end:daisyui */}
-- Aucune valeur arbitraire (`w-[720px]`, `text-[13px]`) : l'échelle de Tailwind, un token ou une entrée nommée du thème.
+- Aucune valeur arbitraire (`w-[720px]`, `text-[13px]`) : utiliser l'échelle de Tailwind, un token ou une entrée nommée du thème.
 - Le focus clavier est toujours visible (`focus-ring`) ; les rôles et attributs ARIA viennent des primitives {{primitives}}.
 
-L'onglet _Accessibility_ contrôle chaque histoire ; quand le mode sombre existe, la barre d'outils bascule de thème.
+L'onglet _Accessibility_ contrôle chaque histoire ; quand le mode sombre existe, la barre d'outils permet de changer de thème.

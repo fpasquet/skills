@@ -17,7 +17,7 @@ n'est pas forcément installé dans le dépôt.
 1. **Tokens** : `{{tokens}}`, source unique des couleurs, polices, tailles de texte, rayons, hauteurs et ombres (bloc
    `@theme` de Tailwind v4). Une valeur se change là, jamais dans un composant.{{tokensSource}}
 <!-- if:own -->
-2. **Thème et classes** : `{{styles}}/theme.css` (variables de shadcn/ui pointées sur les tokens, mode sombre `.dark`,
+2. **Thème et classes** : `{{styles}}/theme.css` (variables de shadcn/ui reliées aux tokens, mode sombre `.dark`,
    entrées nommées des mises en page, `@custom-variant`) et les classes sémantiques (`@layer components`) : le CSS
    d'un composant **à côté de lui** (`{{ui}}/button/button.css` près de `button.tsx`), les classes sans composant
    React dans `{{styles}}/classes/`, un fichier par famille (`overlay.css` pour les calques) ; `{{styles}}/components.css` les
@@ -26,9 +26,9 @@ n'est pas forcément installé dans le dépôt.
    `<Button variant="primary" size="sm">` rend `btn btn-primary btn-sm`.
 <!-- end:own -->
 <!-- if:daisyui -->
-2. **Thème et classes** : `{{styles}}/theme.css` (thème daisyUI et variables de shadcn/ui pointés sur les tokens, mode
+2. **Thème et classes** : `{{styles}}/theme.css` (thème daisyUI et variables de shadcn/ui reliés aux tokens, mode
    sombre `.dark`, entrées nommées des mises en page, `@custom-variant`) ; les classes de {{daisyuiVersion}},
-   et celles du projet pour ce que daisyUI n'a pas : la feuille d'un composant **à côté de lui**, les classes sans
+   et celles du projet pour ce que daisyUI ne fournit pas : la feuille d'un composant **à côté de lui**, les classes sans
    composant React dans `{{styles}}/classes/` (`overlay.css` pour les calques), toutes importées par
    `{{styles}}/components.css`.
 3. **Composants** : `{{ui}}`, dont les variantes CVA posent les classes de daisyUI : `<Button variant="primary"
@@ -39,13 +39,13 @@ n'est pas forcément installé dans le dépôt.
 ## daisyUI
 
 - Les classes sémantiques sont d'abord celles de daisyUI : `btn`, `btn-primary`, `btn-sm`, `card`, `card-body`,
-  `badge-success`, `input`, `tabs`, `tab`, `modal`, `menu`… Le projet n'écrit une classe que pour ce que daisyUI n'a
-  pas, et ne reprend jamais un nom de daisyUI pour autre chose.
-- Les thèmes intégrés de daisyUI sont coupés (`@plugin "daisyui" { themes: false; }` dans `{{entry}}`) : ils sont dans
-  la couche `base`, qui l'emporte sur les tokens. Le thème `app` de `{{styles}}/theme.css` pointe chaque variable de
-  daisyUI sur un token (`--color-base-100: var(--color-surface)`, `--radius-field: var(--radius-control)`,
-  `--size-field` tiré de `--spacing-control`) ; `primary`, `success`, `warning` et `info` sont des tokens et ne s'y
-  redéclarent pas. Une couleur se change dans les tokens, jamais dans le thème daisyUI.
+  `badge-success`, `input`, `tabs`, `tab`, `modal`, `menu`… Le projet n'écrit une classe que pour ce que daisyUI ne
+  fournit pas, et ne reprend jamais un nom de daisyUI pour autre chose.
+- Les thèmes intégrés de daisyUI sont désactivés (`@plugin "daisyui" { themes: false; }` dans `{{entry}}`) : ils sont dans
+  la couche `base`, qui l'emporte sur les tokens. Le thème `app` de `{{styles}}/theme.css` fait pointer chaque variable
+  de daisyUI vers un token (`--color-base-100: var(--color-surface)`, `--radius-field: var(--radius-control)`,
+  `--size-field` tiré de `--spacing-control`) ; `primary`, `success`, `warning` et `info` sont des tokens et n'y sont
+  pas redéclarés. Une couleur se change dans les tokens, jamais dans le thème daisyUI.
 - daisyUI range ses classes dans la couche des utilitaires : la règle de base de chaque classe dans la sous-couche
   `daisyui.l1.l2.l3`, ses modificateurs (`btn-sm`, `btn-primary`) dans des sous-couches au-dessus. Un utilitaire du JSX
   l'emporte toujours (`btn px-6`), mais une règle de `@layer components` sur une de ses classes ne s'applique jamais.
@@ -56,10 +56,10 @@ n'est pas forcément installé dans le dépôt.
   `btn-circle`) et, selon l'ordre de Tailwind, les utilitaires du JSX (`btn font-bold` resterait en medium).
 - Une classe du projet posée avec une classe de daisyUI sur le même élément va dans la même sous-couche : dans
   `@layer components`, elle perdrait contre daisyUI. Une classe du projet seule reste dans `@layer components`.
-- Dans le JSX, les classes des tokens (`bg-surface`, `text-ink`, `border-line`) plutôt que les couleurs de daisyUI
+- Dans le JSX, utiliser les classes des tokens (`bg-surface`, `text-ink`, `border-line`) plutôt que les couleurs de daisyUI
   (`bg-base-100`, `text-base-content`, `border-base-300`). Les classes de composant gardent les noms de daisyUI
   (`btn-error`, `badge-success`) : le token reste `danger`. `secondary`, `accent` et `neutral` n'ont pas de token
-  propre et pointent sur des tokens existants : un composant ne s'en sert pas sans décision notée dans la mémoire.
+  propre et pointent vers des tokens existants : un composant ne s'en sert pas sans décision notée dans la mémoire.
 - daisyUI lit les états ARIA : `aria-selected` (onglets), `aria-checked` (case, interrupteur, radio), `aria-pressed`,
   `aria-current` (menu, onglets, dock), `aria-disabled`, `aria-invalid` (`validator`). Pas de classe d'état
   (`tab-active`, `btn-active`, `menu-active`) quand l'attribut ARIA suffit.
@@ -130,10 +130,10 @@ n'est pas forcément installé dans le dépôt.
 - Un dossier par composant, dans `{{ui}}` comme dans `{{components}}` : `<composant>.tsx`, son `.css`, son histoire,
   et un `index.ts` qui ré-exporte ses noms, pour que l'import reste `{{uiAlias}}/<composant>`. Entre deux composants partagés,
   l'import passe par l'alias, jamais par un chemin relatif.
-- Ajout par la CLI de shadcn (version épinglée, dans `{{app}}`), qui crée le fichier à plat. Il se range ensuite
+- Un composant s'ajoute par la CLI de shadcn (version épinglée, dans `{{app}}`), qui crée le fichier à plat. Il se range ensuite
   dans son dossier (un fichier par sous-composant, `index.ts`, feuille importée par `components.css`, attributs
   `data-*` retirés), et ses utilitaires deviennent des classes sémantiques : `rehome.mjs` du skill `design-system` le
-  fait, sinon à la main sur le modèle d'un composant existant.
+  fait, sinon cela se fait à la main sur le modèle d'un composant existant.
 - Garder l'API de shadcn (noms des variantes, {{asChild}}, sous-composants) ; on peut ajouter des variantes (`success`,
   `warning`…), pas en retirer. Les textes visibles (« Close » des fenêtres) passent par les messages du projet.
 - `cn` vient d'un seul endroit ({{cn}}) ; CVA reste pour les variantes typées.
@@ -149,7 +149,7 @@ n'est pas forcément installé dans le dépôt.
 - Le comportement vient du HTML natif quand il suffit (`<dialog>` et `showModal()` pour `modal`, `<details>` pour
   `collapse`, `<input type="checkbox">` pour `toggle` et `checkbox`), sinon d'une primitive {{primitives}} (menu,
   liste déroulante, onglets au clavier, infobulle), qui reçoit les classes de daisyUI.
-- Un composant que daisyUI n'a pas (combobox, calendrier, palette de commandes) s'ajoute par la CLI de shadcn
+- Un composant que daisyUI ne fournit pas (combobox, calendrier, palette de commandes) s'ajoute par la CLI de shadcn
   (version épinglée), puis se range avec `rehome.mjs` du skill `design-system`, sous des classes du projet qui ne
   reprennent aucun nom de daisyUI.
 - Les textes visibles (« Fermer » des fenêtres) passent par les messages du projet.
@@ -161,7 +161,7 @@ n'est pas forcément installé dans le dépôt.
 - Chaque composant sans état (ui, bloc commun, mise en page, contenu) a son histoire `*.stories.tsx` à côté de lui,
   en CSF 3 typé (`satisfies Meta<typeof X>`), avec les textes et données du fil rouge du produit. Un composant
   connecté (qui lit des données ou un contexte) n'a pas d'histoire : sa version sans état en a une.
-- **Le titre dit où est le fichier** : une section selon le rôle, puis les dossiers en anglais et en PascalCase, puis
+- **Le titre indique où se trouve le fichier** : une section selon le rôle, puis les dossiers en anglais et en PascalCase, puis
   le composant. Six sections, dans cet ordre (`storySort`) :
   - `Design system/<Page>` : pages MDX de `{{docs}}` ;
   - `UI/<Catégorie>/<Composant>` : `{{ui}}`, par catégorie (`Actions`, `Forms`, `Overlays`, `Navigation`,
@@ -173,13 +173,13 @@ n'est pas forcément installé dans le dépôt.
 - **Pages** : `<nom>-screen.stories.tsx`, à côté de l'écran, assemble sa mise en page et son contenu avec les données
   du fil rouge, sans rendre l'écran connecté. Une histoire par état de l'écran.
 - Noms d'histoires en anglais, un état chacun : `Default`, `Empty`, `Loading`, `NotFound`, `Error`, `Mobile`, ou
-  l'état métier. Un squelette n'a pas d'entrée à lui : c'est l'histoire `Loading` de ce qu'il remplace.
+  l'état métier. Un squelette n'a pas d'entrée propre : c'est l'histoire `Loading` de ce qu'il remplace.
 - Les données du fil rouge communes à plusieurs histoires et la coquille qui entoure une page sont dans
   `src/stories/`, que seules les histoires importent.
 - L'onglet Docs est généré pour toutes les histoires (`autodocs`, une fois dans la configuration). Une histoire qui
   ouvre un calque d'emblée (fenêtre, panneau) s'y affiche dans son propre cadre (`docs.story.inline: false`).
-- Les pages de `{{docs}}` (introduction, tokens lus dans le fichier de tokens, classes) suivent toute nouvelle classe
-  ou tout nouveau token, dans le même changement. Les exemples HTML des pages MDX sont dans `<Unstyled>`.
+- Les pages de `{{docs}}` (introduction, tokens lus dans le fichier de tokens, classes) intègrent toute nouvelle
+  classe ou tout nouveau token, dans le même changement. Les exemples HTML des pages MDX sont dans `<Unstyled>`.
 - Chaque histoire est rendue dans Chromium avec son contrôle d'accessibilité (axe), en local comme en CI : une
-  histoire qui plante ou une violation fait échouer. Une violation se corrige dans le composant, jamais en
+  histoire qui plante ou une violation fait échouer le test. Une violation se corrige dans le composant, jamais en
   désactivant la règle.

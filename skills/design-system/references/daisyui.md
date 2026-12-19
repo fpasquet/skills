@@ -9,30 +9,30 @@ greffon, daisyUI ne génère aucune classe, et l'audit n'applique pas ses règle
 | Couche | Classes du projet (par défaut) | daisyUI |
 |---|---|---|
 | Tokens | `tokens.css`, vocabulaire commun avec `ui-specs` | Les mêmes |
-| Thème | Variables de shadcn pointées sur les tokens | Les mêmes, plus un thème daisyUI pointé sur les tokens, thèmes intégrés coupés |
+| Thème | Variables de shadcn reliées aux tokens | Les mêmes, plus un thème daisyUI relié aux tokens, thèmes intégrés désactivés |
 | Classes | Écrites par le projet dans `@layer components` | Celles de daisyUI ; le projet n'ajoute que ce qui manque |
-| Composants | shadcn/ui, rangés par `rehome.mjs` | Écrits sur les classes de daisyUI ; shadcn pour ce que daisyUI n'a pas |
+| Composants | shadcn/ui, rangés par `rehome.mjs` | Écrits avec les classes de daisyUI ; shadcn pour ce que daisyUI ne fournit pas |
 | Storybook, lint, audit | — | Les mêmes, avec les règles `daisyui-*` de l'audit |
 
 ## Mise en place
 
 - `daisyui` s'installe en dépendance de développement, à la version de `templates/versions.json`.
 - La feuille d'entrée déclare le greffon après ses `@import` : `@plugin "daisyui" { themes: false; }`.
-- `theme.css` reçoit le thème `app`, marqué `default` et pointé sur les tokens (section suivante). Les variables de
-  shadcn y restent, pour les composants de shadcn que daisyUI n'a pas, sauf `--border`.
+- `theme.css` reçoit le thème `app`, marqué `default` et relié aux tokens (section suivante). Les variables de
+  shadcn y restent, pour les composants de shadcn que daisyUI ne fournit pas, sauf `--border`.
 - **`--border`** est l'épaisseur des bordures chez daisyUI (`border: var(--border) solid …`), et la couleur des
   bordures chez shadcn. Le `--border: var(--color-line)` de shadcn, déclaré dans `:root` hors couche, l'emporte sur le
   thème daisyUI : `btn` passe à 3px (`medium`), `input`, `checkbox` et `card-border` perdent leur bordure. En mode
-  daisyUI, `theme.css` ne déclare donc pas `--border`, et `--color-border` pointe directement sur le token dans
+  daisyUI, `theme.css` ne déclare donc pas `--border`, et `--color-border` pointe directement vers le token dans
   `@theme inline` (`border-border` garde sa couleur). L'audit le signale (`daisyui-border`).
 - **Pourquoi `themes: false`** : les thèmes intégrés sont dans la couche `base`, qui l'emporte sur la couche `theme`
   des tokens. Avec `@plugin "daisyui";`, `light` remplace `--color-primary` par le sien dans toute l'application, et
   `dark` s'applique dès que le système est en sombre. L'audit le signale (`daisyui-builtin-theme`).
 - Les options `prefix`, `include` et `exclude` du greffon restent possibles : les scripts lisent le préfixe.
 
-## Thème daisyUI pointé sur les tokens
+## Thème daisyUI relié aux tokens
 
-Chaque variable de daisyUI pointe sur un token. Une couleur se change dans les tokens, jamais dans le thème daisyUI.
+Chaque variable de daisyUI pointe vers un token. Une couleur se change dans les tokens, jamais dans le thème daisyUI.
 
 | Variables de daisyUI | Token | Rôle chez daisyUI |
 |---|---|---|
@@ -49,12 +49,12 @@ Chaque variable de daisyUI pointe sur un token. Une couleur se change dans les t
 | `size-field` | `calc(var(--spacing-control) / 10)` | `btn` et `input` font 10 × `size-field` (`btn-sm` 8 ×, `btn-lg` 12 ×) |
 
 - `primary`, `success`, `warning` et `info` sont déjà des tokens. Le thème ne les redéclare pas : une variable qui
-  pointe sur elle-même n'a plus de valeur.
+  pointe vers elle-même n'a plus de valeur.
 - Le texte posé sur une couleur d'état reprend la surface. Un token d'état est une couleur de texte AA sur la surface ;
   le contraste est symétrique, il tient donc en clair comme en sombre.
 - `--depth: 0` et `--noise: 0` : pas d'ombre ni de grain hors des tokens d'ombre. `--depth: 1` est un choix de design,
   à noter dans la mémoire.
-- Avec les thèmes intégrés coupés, chaque variable lue par les composants doit venir du thème `app` ou des tokens.
+- Avec les thèmes intégrés désactivés, chaque variable lue par les composants doit venir du thème `app` ou des tokens.
   Sinon le composant perd sa couleur ou sa bordure : `border-width: var(--border)` n'a pas de valeur de repli.
 - L'audit vérifie le thème : thème intégré actif (`daisyui-builtin-theme`), valeur propre ou token redéclaré
   (`daisyui-theme-value`), variable sans valeur (`daisyui-theme-missing`), couleur sous le nom `--border`
@@ -62,17 +62,17 @@ Chaque variable de daisyUI pointe sur un token. Une couleur se change dans les t
 
 ## Partir d'un projet qui utilise déjà daisyUI
 
-1. `audit.mjs <app>` : la ligne `daisyui` dit les thèmes en place (intégrés, ou thème du projet avec ses propres
+1. `audit.mjs <app>` : la ligne `daisyui` indique les thèmes en place (intégrés, ou thème du projet avec ses propres
    couleurs).
 2. `scaffold.mjs <app> --mode migrate` pré-remplit `tokens.css` avec le thème qui s'applique : le thème intégré par
    défaut, recouvert par celui du projet, avec les couleurs converties en hexadécimal. Sont repris les fonds, le texte,
    `primary`, les rayons et la hauteur des contrôles. Les couleurs d'état d'un thème intégré ne sont pas reprises : ce
    sont des fonds clairs (`btn-success`, avec `success-content`), alors que le token est une couleur de texte. Vérifier
    les contrastes (`tokens.md`).
-3. Passer le greffon en `themes: false` et supprimer l'ancien thème. `theme.css` pointe désormais daisyUI sur les
-   tokens.
+3. Passer le greffon en `themes: false` et supprimer l'ancien thème. `theme.css` fait désormais pointer daisyUI vers
+   les tokens.
 4. `retoken.mjs <app>` réécrit les couleurs de daisyUI avec les tokens : `bg-base-100` → `bg-surface`,
-   `text-base-content` → `text-ink`, `rounded-box` → `rounded-card`. Puis `eslint --fix` remet l'ordre des classes.
+   `text-base-content` → `text-ink`, `rounded-box` → `rounded-card`. Puis `eslint --fix` remet les classes dans l'ordre.
 5. Mode sombre :
    - Un thème sombre de daisyUI (`prefersdark`, ou `dark` intégré) donne ses valeurs au bloc `.dark` de `theme.css`.
      La classe `dark` se pose sur `<html>`, et Storybook la bascule.
@@ -100,14 +100,14 @@ le greffon est déclaré, les deux styles se mêlent sur chaque classe homonyme.
 3. Les variantes changent de nom : `btn-danger` devient `btn-error`, `btn-icon` devient `btn-square`. Les chercher dans
    le JSX et dans les pages de documentation (`doc-unknown-name`).
 4. Un lot par famille, histoires comprises. Tant qu'une famille n'est pas réécrite, ses classes mêlent les deux styles :
-   le contrôle d'accessibilité attrape les contrastes, pas la forme. Comparer les histoires à l'œil, avant et après.
-5. `eslint --fix` remet l'ordre des classes : celles de daisyUI se rangent parmi les utilitaires.
+   le contrôle d'accessibilité détecte les défauts de contraste, pas ceux de forme. Comparer les histoires à l'œil, avant et après.
+5. `eslint --fix` remet les classes dans l'ordre : celles de daisyUI se rangent parmi les utilitaires.
 
 ## La cascade : où écrire une règle
 
 daisyUI range ses classes dans la couche `utilities` de Tailwind. La règle de base de chaque classe est dans la
 sous-couche `daisyui.l1.l2.l3`, et ses modificateurs (`btn-sm`, `btn-primary`, `btn-circle`) dans des sous-couches
-au-dessus. Les utilitaires du JSX, hors de toute sous-couche, l'emportent sur tout daisyUI : `btn px-6` marche.
+au-dessus. Les utilitaires du JSX, hors de toute sous-couche, l'emportent sur tout daisyUI : `btn px-6` fonctionne.
 
 | Règle du projet sur `.btn` | Effet (vérifié sur daisyUI 5.7) |
 |---|---|
@@ -129,7 +129,7 @@ au-dessus. Les utilitaires du JSX, hors de toute sous-couche, l'emportent sur to
 
 Le modèle est `templates/ui/button-daisyui/`. Ses variantes CVA posent les classes de daisyUI : `destructive` rend
 `btn-error`, `icon` rend `btn-square`. Il garde l'API de shadcn (`variant`, `size`, `asChild`). Sa feuille ne garde que
-les réglages de base. Un composant de daisyUI tient en trois choix :
+les réglages de base. Un composant de daisyUI se définit par trois choix :
 
 | Classes de daisyUI | Comportement | État lu par daisyUI |
 |---|---|---|
@@ -143,10 +143,10 @@ les réglages de base. Un composant de daisyUI tient en trois choix :
 | `drawer` | Mise en page d'une barre latérale (case à cocher). Un panneau modal est un `<dialog>` ou le Dialog de Radix | — |
 | `toast` | Placement seulement ; les messages sont des `alert`, et leur comportement vient du projet | — |
 
-- Un composant que daisyUI n'a pas (combobox, palette de commandes, sélecteur de date) s'ajoute par la CLI de shadcn,
+- Un composant que daisyUI ne fournit pas (combobox, palette de commandes, sélecteur de date) s'ajoute par la CLI de shadcn,
   puis se range avec `rehome.mjs`. daisyUI met en forme `react-day-picker`, la bibliothèque du Calendar de shadcn.
 - `rehome.mjs` refuse d'écrire une classe qui reprend un nom de daisyUI (`card`, `card-title`) : dans
-  `@layer components`, elle perdrait contre daisyUI, et les deux styles se mêleraient. Quand daisyUI a l'équivalent
+  `@layer components`, elle perdrait contre daisyUI, et les deux styles se mêleraient. Quand daisyUI fournit l'équivalent
   (`dialog` → `modal`, `tabs` → `tabs`), il le signale. `--class <préfixe>` garde le dessin de shadcn sous des classes
   du projet. Les classes de daisyUI d'un composant promu restent dans son JSX.
 - Une histoire par variante et par état, comme pour les autres composants (`storybook.md`). daisyUI anime les
@@ -155,10 +155,10 @@ les réglages de base. Un composant de daisyUI tient en trois choix :
 
 ## Lint
 
-Le fragment ESLint marche sans changement. Les classes de daisyUI sont des utilitaires de Tailwind :
+Le fragment ESLint fonctionne sans changement. Les classes de daisyUI sont des utilitaires de Tailwind :
 `better-tailwindcss` les connaît, signale une classe inventée (`btn-blue`) et ne voit pas de conflit dans
 `btn btn-primary btn-sm`. L'ordre canonique range parfois un modificateur après les utilitaires
-(`card bg-base-100 card-border`) : `eslint --fix` le remet.
+(`card bg-base-100 card-border`) : `eslint --fix` le remet à sa place.
 
 ## Mise à jour de daisyUI
 

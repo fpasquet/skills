@@ -12,7 +12,7 @@ description: >
   bibliothèque de composants) ou d'ajouter un composant d'interface partagé, même sans dire « design system ».
 metadata:
   author: fpasquet
-  version: "1.3.0"
+  version: "1.3.1"
 ---
 
 # Design system React : tokens, classes sémantiques, shadcn/ui, Storybook
@@ -20,10 +20,10 @@ metadata:
 Ce skill met en place et fait vivre le design system d'une application React (Next.js ou Vite) en trois couches :
 
 1. des **tokens** en source unique (bloc `@theme` de Tailwind v4) ;
-2. un **thème shadcn/ui** pointé sur ces tokens, et des **classes sémantiques** (`btn`, `btn-primary`, `card`) dans `@layer components`, le CSS de chaque composant à côté de lui ;
+2. un **thème shadcn/ui** qui pointe vers ces tokens, et des **classes sémantiques** (`btn`, `btn-primary`, `card`) dans `@layer components`, le CSS de chaque composant à côté de lui ;
 3. des **composants shadcn/ui sur Radix ou Base UI** (style `base-*` de `components.json`), dont les variantes CVA posent ces classes : `<Button variant="primary" size="sm">` rend `btn btn-primary btn-sm`.
 
-**Avec daisyUI**, les classes sémantiques sont les siennes, réglées par un thème daisyUI pointé sur les mêmes tokens, et les composants React posent ses classes (`btn`, `btn-primary`, `card`). Le reste ne change pas. Le mode est repéré seul (`@plugin "daisyui"`), ou choisi par `scaffold.mjs --classes daisyui` : lire `references/daisyui.md` avant le premier changement.
+**Avec daisyUI**, les classes sémantiques sont les siennes, réglées par un thème daisyUI qui pointe vers les mêmes tokens, et les composants React posent ses classes (`btn`, `btn-primary`, `card`). Le reste ne change pas. Le mode est détecté automatiquement (`@plugin "daisyui"`), ou choisi par `scaffold.mjs --classes daisyui` : lire `references/daisyui.md` avant le premier changement.
 
 Storybook documente le tout : pages Tokens et Classes, une histoire par état, et un contrôle d'accessibilité qui bloque. Le lint garde les classes propres.
 
@@ -35,14 +35,14 @@ Trois modes, choisis à l'étape 0 :
 
 Échanges, documentation et commentaires en français. Code, identifiants, noms de classes et d'histoires en anglais.
 
-`<skill>` désigne le dossier de ce skill, et `<app>` le dossier de l'application (celui de `components.json` ou de `package.json`). Les scripts se lancent avec `node <skill>/scripts/… <app>` depuis la racine du dépôt. Ils repèrent seuls les emplacements à partir de `components.json`, de l'alias `@/` de `tsconfig.json` et des `@import` de la feuille d'entrée de Tailwind. Des options les remplacent au besoin (`--ui`, `--tokens`…).
+`<skill>` désigne le dossier de ce skill, et `<app>` le dossier de l'application (celui de `components.json` ou de `package.json`). Les scripts se lancent avec `node <skill>/scripts/… <app>` depuis la racine du dépôt. Ils repèrent d'eux-mêmes les emplacements à partir de `components.json`, de l'alias `@/` de `tsconfig.json` et des `@import` de la feuille d'entrée de Tailwind. Des options permettent de les imposer au besoin (`--ui`, `--tokens`…).
 
 ## Économiser les tokens (à lire en premier)
 
 Une application compte des centaines de composants. Les lire « pour voir » est la première source de gaspillage. Règles :
 
-1. **`<docs>/DESIGN-SYSTEM.md` est la mémoire** (en général `src/design-system/DESIGN-SYSTEM.md`) : emplacements, mode, décisions, avancement de la migration, versions. À lire en premier en reprise, et à tenir à jour à la fin de chaque étape, sous 120 lignes.
-2. **Auditer avant de lire** : `audit.mjs <app>` donne l'état en une page (compteurs par règle et premiers exemples). On lit ensuite une seule règle en entier (`--rule palette-class --limit 0`), puis seulement les lignes signalées. Jamais un dossier de composants en entier.
+1. **`<docs>/DESIGN-SYSTEM.md` est la mémoire** (en général `src/design-system/DESIGN-SYSTEM.md`) : emplacements, mode, décisions, avancement de la migration, versions. À lire en premier lors d'une reprise, et à tenir à jour à la fin de chaque étape, en moins de 120 lignes.
+2. **Auditer avant de lire** : `audit.mjs <app>` donne l'état en une page (compteurs par règle et premiers exemples). On lit ensuite une seule règle en entier (`--rule palette-class --limit 0`), puis seulement les lignes signalées. Ne jamais lire un dossier de composants en entier.
 3. **Le document de conventions du projet est la référence** (`.claude/rules/design-system.md` ou `docs/design-system.md`, posé par `scaffold.mjs`). Les références de ce skill ne servent qu'à la mise en place et à la migration.
 4. **Scripts plutôt que travail à la main** : `scaffold.mjs` pose le socle, et `rehome.mjs` range et prépare un composant de shadcn. Les deux donnent un compte rendu court : le lire au lieu de relire les fichiers produits.
 5. **Travailler par lot** : un dossier ou un composant à la fois, contrôlé par `eslint <dossier>` et `audit.mjs --rule …`, avec un commit par lot.
@@ -51,7 +51,7 @@ Une application compte des centaines de composants. Les lire « pour voir » est
 |---|---|---|
 | Conception | modèle principal | Mode, tokens et leurs noms, thème, conventions, plan de migration, revue des réécritures, mémoire |
 | Rédaction | `sonnet` | Réécrire un composant ou un dossier selon le document de conventions : classes, histoires, textes |
-| Exécution mécanique | `haiku` | Lancer les scripts, le lint et les tests, et rapporter ; corrections signalées par le lint |
+| Exécution mécanique | `haiku` | Lancer les scripts, le lint et les tests, et rendre compte des résultats ; corriger ce que signale le lint |
 
 Deux rédacteurs ne touchent jamais les mêmes fichiers. **Seul le modèle principal modifie les tokens, `theme.css` et `components.css`.** Un rédacteur reçoit le document de conventions et la liste de ses fichiers, pas l'historique de la conversation.
 
@@ -67,7 +67,7 @@ Deux rédacteurs ne touchent jamais les mêmes fichiers. **Seul le modèle princ
 
 ## Étape 0 · Repérer et choisir le mode
 
-1. Trouver l'application. Dans un dépôt à plusieurs applications, demander laquelle si la conversation ne le dit pas. Quand les composants vivent dans un paquet partagé (`packages/ui`), `<app>` est ce paquet : l'audit d'une application qui le consomme l'indique (ligne `package`). Voir `references/setup.md`.
+1. Trouver l'application. Dans un dépôt à plusieurs applications, demander laquelle si la conversation ne le précise pas. Quand les composants vivent dans un paquet partagé (`packages/ui`), `<app>` est ce paquet : l'audit d'une application qui le consomme l'indique (ligne `package`). Voir `references/setup.md`.
 2. Si `DESIGN-SYSTEM.md` existe, c'est une reprise : lire la mémoire et passer à l'étape utile.
 3. Lancer l'audit :
 
@@ -75,7 +75,7 @@ Deux rédacteurs ne touchent jamais les mêmes fichiers. **Seul le modèle princ
    node <skill>/scripts/audit.mjs <app>
    ```
 
-   L'en-tête dit ce qui est en place : feuille d'entrée, tokens, thème, classes, composants, Storybook, lint, shadcn, daisyUI. Le reste liste les écarts aux conventions.
+   L'en-tête indique ce qui est en place : feuille d'entrée, tokens, thème, classes, composants, Storybook, lint, shadcn, daisyUI. Le reste liste les écarts aux conventions.
 4. Proposer le mode avec **AskUserQuestion**, en recommandant celui qui découle de l'audit :
    - **créer** : ni tokens ni classes sémantiques, des couleurs et des listes d'utilitaires répétées dans le JSX ;
    - **migrer** : un design system existe, mais suit d'autres conventions (Tailwind v3, shadcn d'origine avec ses utilitaires et ses `data-slot`, CSS Modules, styled-components, bibliothèque de composants) ;
@@ -92,7 +92,7 @@ node <skill>/scripts/scaffold.mjs <app> --mode create   # ou --mode migrate ; --
 Le script écrit ce qui manque et garde tout fichier existant :
 
 - tokens, si l'application n'en a pas (avec daisyUI, pré-remplis par son thème en place) ;
-- `theme.css` (avec daisyUI, son thème pointé sur les tokens), `components.css` et `utilities.css` ;
+- `theme.css` (avec daisyUI, son thème qui pointe vers les tokens), `components.css` et `utilities.css` ;
 - Storybook : configuration et pages Introduction, Tokens et Classes ;
 - le projet vitest des histoires ;
 - le fragment ESLint ;
@@ -112,18 +112,18 @@ Détails, Next.js ou Vite, CI : `references/setup.md`.
 ## Étape 2 · Tokens
 
 - **À partir de l'existant** : `audit.mjs <app> --rule hardcoded-color --limit 0 --json`, puis `--rule palette-class`. Regrouper les valeurs par usage (fond, surface, bordure, texte, texte secondaire, marque, états), et proposer les tokens du vocabulaire commun (`canvas`, `surface`, `line`, `ink`, `muted`, `primary`, `success`…) avec leur valeur actuelle. Faire valider avec **AskUserQuestion** les fusions de valeurs proches et les couleurs d'état.
-- **À partir des specs** : `scaffold.mjs <app> --specs <projet>/ui` copie les tokens des specs dans `<styles>/tokens.css`, en tête un commentaire de provenance (dépôt, chemin, empreinte). Des specs qui déclarent daisyUI (`sources/site.json` → `daisyui`) font passer aux classes de daisyUI, à leur version. Un token que lisent les feuilles du socle et qui manque à la copie (`--color-overlay`) est signalé : il s'ajoute aux specs, jamais à la copie. Ensuite :
+- **À partir des specs** : `scaffold.mjs <app> --specs <projet>/ui` copie les tokens des specs dans `<styles>/tokens.css`, avec en tête un commentaire de provenance (dépôt, chemin, empreinte). Des specs qui déclarent daisyUI (`sources/site.json` → `daisyui`) font passer le projet aux classes de daisyUI, dans la version déclarée. Un token que lisent les feuilles du socle et qui manque à la copie (`--color-overlay`) est signalé : il s'ajoute aux specs, jamais à la copie. Ensuite :
 
   ```sh
   node <skill>/scripts/tokens.mjs <app> --from <projet>/ui            # recopie après une évolution des specs
   node <skill>/scripts/tokens.mjs <app> --check [--from <projet>/ui]  # à jour ? modifiée à la main ? (--strict en CI)
   ```
 
-  Le script liste les tokens ajoutés et retirés. Il refuse de remplacer un fichier qui n'est pas une copie des specs, ou une copie modifiée à la main, sans `--force` : comparer d'abord. `<app>` et `<projet>/ui` se lisent depuis le dossier courant, quel qu'il soit. Le chemin des specs (`specs/ui` dans l'application, ou le clone du dépôt de specs) est noté dans la mémoire par `scaffold.mjs --specs` ; sans design system, l'en-tête de la copie donne le dépôt et le chemin source. Une feuille d'entrée qui importait encore `specs/ui/tokens.css` directement importe la copie après le premier passage.
-- **Avec daisyUI** : les couleurs de son thème en place deviennent les tokens (pré-remplies par `scaffold.mjs`), puis les thèmes intégrés se coupent et le thème du projet se supprime : `theme.css` pointe daisyUI sur les tokens (`references/daisyui.md`).
+  Le script liste les tokens ajoutés et retirés. Il refuse de remplacer un fichier qui n'est pas une copie des specs, ou une copie modifiée à la main, sans `--force` : comparer d'abord. `<app>` et `<projet>/ui` sont relatifs au dossier courant, quel qu'il soit. Le chemin des specs (`specs/ui` dans l'application, ou le clone du dépôt de specs) est noté dans la mémoire par `scaffold.mjs --specs` ; sans design system, l'en-tête de la copie donne le dépôt et le chemin source. Une feuille d'entrée qui importait encore `specs/ui/tokens.css` directement importe la copie après le premier passage.
+- **Avec daisyUI** : les couleurs de son thème en place deviennent les tokens (pré-remplies par `scaffold.mjs`), puis les thèmes intégrés sont désactivés et le thème du projet est supprimé : `theme.css` fait pointer daisyUI vers les tokens (`references/daisyui.md`).
 - **Toujours** :
   - une ligne par token, en hexadécimal, avec un commentaire d'usage (la page Tokens les affiche) ;
-  - des échelles restreintes : les noms de Tailwind (`p-4`, `text-sm`), famille remise à zéro puis seuls les pas retenus redéclarés, jamais une échelle nommée (`p-m`) ;
+  - des échelles restreintes : les noms de Tailwind (`p-4`, `text-sm`), chaque famille remise à zéro puis seuls les pas retenus redéclarés, jamais une échelle nommée (`p-m`) ;
   - des tailles fixes : pas de token qui change selon l'écran, la variation s'écrit en `md:` ou dans la classe d'un composant ;
   - `cn` configuré avec les tokens des échelles (`extendTailwindMerge`, `references/setup.md`) ;
   - des contrastes AA vérifiés ;
@@ -136,7 +136,7 @@ Puis remplacer les couleurs dans le code, lot par lot (étape 5). Détails, noms
 
 **Avant d'écrire un bloc**, chercher s'il existe dans `<ui>` et `<components>`, puis dans daisyUI s'il est en place, puis dans le catalogue de shadcn/ui : un contrôle de formulaire passe toujours par son composant, et un champ par `Field` (`references/components.md`, « Champs de formulaire »).
 
-**Avec daisyUI**, un composant que daisyUI a (bouton, carte, onglets, fenêtre…) s'écrit sur ses classes, avec le comportement du HTML natif ou d'une primitive Radix ou Base UI (modèle `templates/ui/button-daisyui/`, tableau des composants de `references/daisyui.md`). Un réglage de ses classes passe par le thème, sinon par la sous-couche de base de daisyUI, jamais par `@layer components` ni `@utility`. Seul ce que daisyUI n'a pas vient de shadcn, comme ci-dessous ; `rehome.mjs` refuse alors une classe qui reprend un nom de daisyUI.
+**Avec daisyUI**, un composant que daisyUI fournit (bouton, carte, onglets, fenêtre…) s'écrit avec ses classes, avec le comportement du HTML natif ou d'une primitive Radix ou Base UI (modèle `templates/ui/button-daisyui/`, tableau des composants de `references/daisyui.md`). Un réglage de ses classes passe par le thème, sinon par la sous-couche de base de daisyUI, jamais par `@layer components` ni `@utility`. Seul ce que daisyUI ne fournit pas vient de shadcn, comme ci-dessous ; `rehome.mjs` refuse alors une classe qui reprend un nom de daisyUI.
 
 Pour un composant de shadcn :
 
@@ -169,14 +169,14 @@ La relecture suit `references/components.md` :
 - les états par `aria-*` ;
 - les textes par les messages du projet.
 
-Puis on écrit l'histoire, on formate et on lance le lint.
+Écrire ensuite l'histoire, formater le code et lancer le lint.
 
 Pour un composant maison, ou des listes de classes répétées (`audit.mjs --rule repeated-classes`) : un motif d'interface devient un composant, un style répété une classe, et un ajustement ponctuel reste un utilitaire.
 
 ## Étape 4 · Storybook
 
 - Chaque composant sans état a son histoire à côté de lui. Le titre suit la section de son dossier (`UI/`, `Shared/`, `Layouts/`, `Features/`, `Pages/`), avec une histoire par état et les données du fil rouge du produit.
-- Les pages `Design system/` suivent chaque nouveau token et chaque nouvelle classe, dans le même changement.
+- Les pages `Design system/` sont mises à jour avec chaque nouveau token et chaque nouvelle classe, dans le même changement.
 - Une violation d'accessibilité se corrige dans le composant, jamais en désactivant la règle.
 
 Détails : `references/storybook.md`.
@@ -195,11 +195,11 @@ Détails : `references/storybook.md`.
 
 Chaque ajout se fait dans un seul changement, qui contient le code, sa feuille, la documentation et la mémoire :
 
-- **un token** : le fichier de tokens, ou les specs puis `tokens.mjs` quand les tokens en sont une copie, le bloc `.dark` s'il existe, une décision datée dans la mémoire ; la page Tokens suit seule ;
+- **un token** : le fichier de tokens, ou les specs puis `tokens.mjs` quand les tokens en sont une copie, le bloc `.dark` s'il existe, une décision datée dans la mémoire ; la page Tokens se met à jour seule ;
 - **une classe** : la feuille du composant, ou un fichier de `classes/` importé par `components.css`, plus une section de la page Classes ;
 - **un composant de shadcn** : étape 3 ;
-- **une variante** : on ajoute à l'API de shadcn, on n'en retire rien ;
-- **du code écrit avec les classes de shadcn ou les couleurs de daisyUI** (`bg-card`, `text-muted-foreground`, `bg-base-100`) : `retoken.mjs <app>` les réécrit avec les tokens, puis le lint remet l'ordre des classes ;
+- **une variante** : on complète l'API de shadcn sans rien en retirer ;
+- **du code écrit avec les classes de shadcn ou les couleurs de daisyUI** (`bg-card`, `text-muted-foreground`, `bg-base-100`) : `retoken.mjs <app>` les réécrit avec les tokens, puis le lint remet les classes dans l'ordre ;
 - **un composant de l'application devenu générique** (sans état, sans routeur ni traductions) : le copier à plat dans `<ui>`, puis `rehome.mjs`. Ce qui tient à l'application devient une prop (libellé, rendu des liens, `locale`) et l'application garde un adaptateur ; un déclencheur de champ transmet `id` et `aria-*` à l'élément que le libellé doit nommer. Ses tests suivent le composant ;
 - **un fichier qui contient plusieurs composants** : `rehome.mjs <app> <chemin> --ui src --keep-classes` le découpe (un fichier par composant, l'`index.ts` garde l'API d'origine), sur place si le fichier est déjà dans son dossier ;
 - **une mise à jour de shadcn** : relancer la CLI. Comme le dossier existe, `rehome.mjs` refuse et laisse le fichier à plat pour la comparaison : reporter les changements utiles à la main, puis le supprimer ;
@@ -215,7 +215,7 @@ Lancer aussi les commandes du projet : lint, vérification de types, `build-stor
 
 Les conventions et les pages MDX viennent de gabarits : leurs exemples (classes, tokens, fichiers) doivent exister dans le projet. L'audit signale ceux qui n'existent pas (`doc-unknown-name`) et le texte laissé à compléter (`doc-placeholder`) ; une relecture reste nécessaire pour le reste (sections Storybook sans histoires, commandes qui ne s'appliquent pas).
 
-Dire à la personne ce qui a été contrôlé et ce qui ne l'a pas été. Une suggestion de l'audit (classes répétées, classes non documentées) se propose à la personne et ne s'applique pas d'office.
+Indiquer à la personne ce qui a été contrôlé et ce qui ne l'a pas été. Une suggestion de l'audit (classes répétées, classes non documentées) se propose à la personne et ne s'applique pas d'office.
 
 ## Ressources
 
@@ -232,7 +232,7 @@ Dire à la personne ce qui a été contrôlé et ce qui ne l'a pas été. Une su
 | `references/components.md` | Relecture d'un composant rangé, composants maison, classes ou composant, animations, textes |
 | `references/storybook.md` | Titres et sections, histoires par état, pages d'écran, pages de documentation, accessibilité |
 | `references/migration.md` | Migrer depuis shadcn d'origine, Tailwind v3, CSS Modules, styled-components ou une bibliothèque de composants |
-| `references/daisyui.md` | daisyUI : mise en place, thème pointé sur les tokens, cascade (où écrire une règle), composants, lint, montée de version |
+| `references/daisyui.md` | daisyUI : mise en place, thème qui pointe vers les tokens, cascade (où écrire une règle), composants, lint, montée de version |
 | `templates/rule.md`, `templates/memory.md` | Document de conventions et mémoire posés dans le projet |
 | `templates/styles/`, `templates/storybook/`, `templates/docs/`, `templates/eslint/` | Gabarits du socle |
 | `templates/ui/button/` | Modèle de composant : `button.tsx` (CVA → classes), `button.css`, histoire, `index.ts` |

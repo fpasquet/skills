@@ -10,8 +10,8 @@ classes sans composant, et rassemblées par `{{styles}}/components.css` (`@layer
 simples, CSS standard pour les états).
 {/* end:own */}
 {/* if:daisyui */}
-Celles de daisyUI d'abord (`btn`, `card`, `badge`, `input`…), réglées par son thème, pointé sur les tokens
-(`{{styles}}/theme.css`). Le projet ajoute les siennes pour ce que daisyUI n'a pas, à côté de leur composant ou dans
+Celles de daisyUI d'abord (`btn`, `card`, `badge`, `input`…), réglées par son thème, relié aux tokens
+(`{{styles}}/theme.css`). Le projet ajoute les siennes pour ce que daisyUI ne fournit pas, à côté de leur composant ou dans
 `{{styles}}/classes`, rassemblées par `{{styles}}/components.css`. Le réglage global d'une classe de daisyUI, ou une
 classe posée avec elle, s'écrit dans la sous-couche de base de daisyUI (`@layer utilities { @layer daisyui.l1.l2.l3 { … } }`) :
 ses modificateurs et les utilitaires du JSX l'emportent encore.
