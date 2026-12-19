@@ -15,10 +15,13 @@
  * Affiche la taille de chaque fichier : c'est ce que liront le modèle et les rédacteurs, à la place du HTML.
  *
  * Une règle marquée data-rf="CONN-03" dans les specs (regroupement d'écrans) garde cet identifiant (RF-CONN-03).
+ * Un état écrit en MDX (NNN-<id>.mdx, maquettes dans <id>/) est rendu comme par le build des specs (mdx.mjs), puis lu
+ * comme une source HTML : l'extraction ne dépend pas du format.
  */
 import { readFileSync, writeFileSync, existsSync, readdirSync, mkdirSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { configPath, loadConfig, specsDirOf } from './config.mjs';
+import { loadFrames, MdxError, parseMdx, renderMdx } from './mdx.mjs';
 import { readSpecs, ruleIds, stateCode, STATUS_LABELS } from './specs.mjs';
 
 const root = process.argv[2] && resolve(process.argv[2]);
@@ -67,6 +70,19 @@ const items = (html) => [...html.matchAll(/<li\b[^>]*>([\s\S]*?)<\/li>/gi)].map(
 // Règles : texte et identifiant posé dans les specs (data-rf), s'il y en a un
 const ruleItems = (html) => [...html.matchAll(/<li\b([^>]*)>([\s\S]*?)<\/li>/gi)].map((m) => ({ mark: m[1].match(/\bdata-rf="([^"]+)"/)?.[1] ?? null, text: md(m[2].replace(/^\s*<b\b[^>]*>\d+<\/b>/, '')) }));
 
+// État d'écran en MDX : la section HTML qu'en tire le build des specs (skill ui-specs)
+function fromMdx(lotDir, lotName, file) {
+  const where = `${lotName}/${file}`;
+  try {
+    const doc = parseMdx(readFileSync(join(lotDir, file), 'utf8'), where);
+    return renderMdx(doc, loadFrames(doc, lotDir, where));
+  } catch (e) {
+    if (!(e instanceof MdxError)) throw e;
+    console.error(`${e.message} (fix the specs source, then extract again)`);
+    process.exit(1);
+  }
+}
+
 // ---------- Lots ----------
 const lots = [];
 const openPoints = [];
@@ -74,11 +90,11 @@ for (const name of site.lots ?? []) {
   const lotDir = join(sourcesDir, name);
   if (!existsSync(join(lotDir, 'lot.json'))) continue;
   const lot = JSON.parse(readFileSync(join(lotDir, 'lot.json'), 'utf8'));
-  const files = readdirSync(lotDir).filter((f) => /^\d+-.*\.html$/.test(f)).sort((a, b) => parseInt(a, 10) - parseInt(b, 10));
+  const files = readdirSync(lotDir).filter((f) => /^\d+-.*\.(?:html|mdx)$/.test(f)).sort((a, b) => parseInt(a, 10) - parseInt(b, 10));
   const rules = [];
   const states = [];
   for (const f of files) {
-    const html = readFileSync(join(lotDir, f), 'utf8');
+    const html = f.endsWith('.mdx') ? fromMdx(lotDir, name, f) : readFileSync(join(lotDir, f), 'utf8');
     if (/^\d+-regles/.test(f)) {
       rules.push(...ruleItems(html));
       continue;
