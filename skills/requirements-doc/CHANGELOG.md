@@ -1,5 +1,10 @@
 # Journal des versions
 
+## 3.2.0 · 19/12/2026
+
+- **En-tête et sections d'index des specs en MDX** (`ui-specs` 1.2.0, essai) : `extract.mjs` lit aussi `000-header.mdx`, `NNN-regles.mdx` (identifiant d'une règle en tête de sa puce : « - `CONN-03` … », repris en RF-CONN-03), `NNN-ouverts.mdx` et `NNN-journal.mdx`, grâce à la nouvelle copie de `scripts/mdx.mjs` (`fpasquet/screenspec`). Vérifié sur l'exemple Orbe, ces sections en HTML puis en MDX : fichiers générés identiques. La version précédente refusait ces sources (« unknown key "kicker" »).
+- **Frontmatter MDX** : une valeur qui commence par « # », ou qui contient un deux-points suivi d'une espace, doit être entre guillemets, comme l'exige YAML ; l'extraction s'arrête sinon, avec le fichier et la ligne.
+
 ## 3.1.1 · 19/12/2026
 
 - **Relecture du français**, sens inchangé : `SKILL.md`, README, références (plan, rédacteur, architecture, estimations, dossiers) et commentaires des scripts. Formulations télégraphiques ou calquées de l'anglais réécrites (« commiter » → « versionner », « dire » → « indiquer » ou « signaler »…). Deux textes produits suivent : `changes.md` écrit « y compris les modifications pas encore dans un commit », et l'avertissement d'identifiant disparu « le marquer comme retiré ».
