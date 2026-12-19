@@ -1,6 +1,8 @@
 # skills
 
-> Skills d'agents pour concevoir une application **avant les développements** : specs UI maquettées, prototype cliquable, puis cahier des charges pour l'équipe de développement. **Pendant les développements**, un design system React (tokens, classes sémantiques, shadcn/ui, Storybook) reprend l'identité des specs dans le code.
+> Skills d'agents pour passer des specs au code : **cahier des charges** pour l'équipe de développement, tiré des specs UI de [screenspec](https://github.com/fpasquet/screenspec), puis **design system** React (tokens, classes sémantiques, shadcn/ui, Storybook) qui reprend leur identité dans le code. Et des **tickets GitHub** selon les conventions du dépôt.
+
+La conception d'interface (directions, specs UI maquettées, prototype cliquable, audit) vit dans le dépôt [`fpasquet/screenspec`](https://github.com/fpasquet/screenspec), qui reprend `specs-ui` et `prototype-ui` sous les noms `ui-specs` et `ui-prototype`.
 
 Un _skill_ est un ensemble d'instructions réutilisables qui étend les capacités d'un agent : un dossier, un fichier `SKILL.md`, et au besoin des références, des gabarits et des scripts. Ce dépôt s'installe avec le CLI [`skills`](https://github.com/vercel-labs/skills), qui suit la [spécification Agent Skills](https://agentskills.io) et sait installer vers la plupart des agents de code (Claude Code, Cursor, Codex, opencode…).
 
@@ -10,15 +12,16 @@ Un _skill_ est un ensemble d'instructions réutilisables qui étend les capacit�
 # Lister les skills disponibles sans rien installer
 npx skills add <source> --list
 
-# Installer toute la chaîne là où vivent les specs : l'application (dossier specs/) ou un dépôt de specs
-npx skills add <source> --skill specs-ui prototype-ui requirements-doc
+# Là où vivent les specs (l'application, dossier specs/, ou un dépôt de specs) : specs et prototype, puis cahier des charges
+npx skills add fpasquet/screenspec --skill ui-specs ui-prototype
+npx skills add <source> --skill requirements-doc
 
 # Dans le dépôt de l'application : design system, et traçabilité des critères en CI
 npx skills add <source> --skill design-system requirements-doc
 
 # Installer pour un agent précis, ou globalement pour tous vos projets
-npx skills add <source> --skill specs-ui -a claude-code
-npx skills add <source> --skill specs-ui -g
+npx skills add <source> --skill requirements-doc -a claude-code
+npx skills add <source> --skill requirements-doc -g
 
 # Mettre à jour les skills installés
 npx skills update
@@ -34,7 +37,13 @@ npx skills update
 Une installation en portée projet écrit un `skills-lock.json` à la racine du projet. C'est lui qu'on commite, et non les copies : toute l'équipe et la CI réinstallent les mêmes versions. Pour figer une version, épingler un commit ou un tag dans la source ; le lock garde alors une `ref` par skill :
 
 ```bash
-npx skills add <compte>/skills#<commit> --skill specs-ui prototype-ui requirements-doc -a claude-code -y --copy
+npx skills add <compte>/skills#<commit> --skill requirements-doc design-system -a claude-code -y --copy
+```
+
+`specs-ui` 3.15.0 et `prototype-ui` 2.7.0, les dernières versions de ce dépôt, restent installables à leur dernier commit, par exemple pour `migrate-layout.mjs`, qui range un projet à l'ancienne disposition :
+
+```bash
+npx skills add fpasquet/skills#c35fa33a6c2c2555390dc4d883e642c93682c0e0 --skill specs-ui prototype-ui
 ```
 
 Pour réinstaller depuis le lock (clone neuf, CI), `npx skills experimental_install` ne remplit que `.agents/skills/`. Un agent qui lit son propre dossier, comme Claude Code (`.claude/skills/`), passe par un petit script du projet qui relance `add` pour chaque source épinglée :
@@ -64,35 +73,32 @@ Le lancer avant toute commande qui appelle un script de skill (par exemple en t�
 Les skills s'utilisent aussi depuis le chat claude.ai, sans Claude Code. Chaque skill s'importe en ZIP : Paramètres → Personnaliser → Skills → Ajouter → Importer un Skill. L'exécution de code doit être activée (Paramètres → Capacités).
 
 ```bash
-cd skills && for s in specs-ui prototype-ui requirements-doc; do zip -rq "../$s.zip" "$s"; done
+cd skills && zip -rq ../requirements-doc.zip requirements-doc
 ```
 
-Importer les trois : dans ce mode, `prototype-ui` et `requirements-doc` reprennent les scripts et les consignes de `specs-ui`. Ce qui change dans le chat (détail dans [`claude-ai.md`](skills/specs-ui/references/claude-ai.md)) :
-
-- le projet se garde dans une archive `specs.zip`, à télécharger en fin de conversation et à joindre à la suivante ;
-- chaque livrable est un fichier HTML autonome, à ouvrir, télécharger ou partager, au lieu d'un artifact multi-pages mis à jour page par page ;
-- sans Chrome, les captures se limitent à des contrôles statiques. Ajouter `storage.googleapis.com` aux domaines autorisés permet d'en installer un.
+Importer `requirements-doc` avec `ui-specs` de screenspec (même procédure, voir son installation) : dans ce mode, il reprend les scripts et les consignes de `ui-specs`, dont [`claude-ai.md`](https://github.com/fpasquet/screenspec/blob/main/shared/references/claude-ai.md). Le projet se garde dans une archive `specs.zip`, à télécharger en fin de conversation et à joindre à la suivante, et le cahier des charges se livre en fichier HTML autonome.
 
 Une nouvelle version d'un skill se réimporte de la même façon. Claude Code sur le web (claude.ai/code) garde le fonctionnement complet : dépôt git, artifacts multi-pages, réseau réglable.
 
 ## 📦 Skills disponibles
 
-| Skill                                                      | Version | Description                                                                                     |
-| ---------------------------------------------------------- | ------- | ----------------------------------------------------------------------------------------------- |
-| [`specs-ui`](skills/specs-ui/README.md)                     | 3.11.0  | Specs UI maquettées en HTML + Tailwind (et daisyUI) : propositions d'identité, écrans desktop et mobile annotés, parcours, règles ; vue des changements d'une PR, site statique |
-| [`prototype-ui`](skills/prototype-ui/README.md)             | 2.7.0   | Prototype cliquable en HTML + Tailwind + Alpine.js, avec scénarios de test guidés et mode démo  |
-| [`requirements-doc`](skills/requirements-doc/README.md) | 2.6.0   | Cahier des charges en Markdown et en page HTML : fonctionnel, architecture, stack, lots chiffrés ; changements d'une branche, export vers l'application |
-| [`design-system`](skills/design-system/README.md)       | 1.2.1   | Design system React : tokens, classes sémantiques (du projet ou de daisyUI), shadcn/ui sur Radix, Storybook ; création, maintenance, migration |
-| [`github-tickets`](skills/github-tickets/README.md)     | 1.0.0   | Tickets GitHub selon les conventions du dépôt : créer au format des modèles, prendre, finir (PR en brouillon), trier ; type, statut et priorité dans le projet |
+| Skill                                                   | Version | Description |
+| ------------------------------------------------------- | ------- | ----------- |
+| [`requirements-doc`](skills/requirements-doc/README.md) | 3.0.0   | Cahier des charges en Markdown et en page HTML : fonctionnel, architecture, stack, lots chiffrés ; changements d'une branche, export vers l'application ; réflexions, dossiers techniques et calculateurs |
+| [`design-system`](skills/design-system/README.md)       | 1.3.0   | Design system React : tokens, classes sémantiques (du projet ou de daisyUI), shadcn/ui sur Radix, Storybook ; création, maintenance, migration |
+| [`github-tickets`](skills/github-tickets/README.md)     | 1.1.1   | Tickets GitHub selon les conventions du dépôt : créer au format des modèles, prendre, finir (PR en brouillon), trier ; type, statut et priorité dans le projet |
 
-Les trois skills de conception publient leur résultat comme un artifact claude.ai partageable, sur un site statique déployé par la CI (un bucket derrière IAP, par exemple, avec une preview par PR), ou les deux ; dans le chat claude.ai, un fichier HTML autonome. `design-system` travaille dans le code de l'application : il s'utilise depuis Claude Code ou un autre agent de code, pas depuis le chat. `github-tickets` aussi : il passe par `gh` et `git`.
+`requirements-doc` publie le cahier des charges comme un artifact claude.ai partageable, sur un site statique déployé par la CI avec les specs (une preview par PR), ou les deux ; dans le chat claude.ai, un fichier HTML autonome. `design-system` travaille dans le code de l'application : il s'utilise depuis Claude Code ou un autre agent de code, pas depuis le chat. `github-tickets` aussi : il passe par `gh` et `git`.
 
 ## 🔗 La chaîne de travail
 
 ```text
-specs-ui ──────────► prototype-ui ──────────► requirements-doc
- maquettes,           parcours câblés,          architecture, stack,
- règles, parcours     scénarios de test         lots et estimations
+fpasquet/screenspec                                      fpasquet/skills
+ui-directions ──► ui-specs ──► ui-prototype ──────────► requirements-doc
+ identité          maquettes,    parcours câblés,         architecture, stack,
+                   règles        scénarios de test        lots et estimations
+                      │
+                      └─ tokens ────────────────────────► design-system
 ```
 
 Les livrables vivent au choix **dans l'application** (dossier `specs/` du monorepo) ou dans un **dépôt de specs** séparé, dédié à un projet ou partagé entre plusieurs : les skills fonctionnent de la même façon. `<projet>` désigne le dossier des livrables d'un projet (`specs` dans l'application, `.` dans un dépôt dédié, `orbe/` dans un dépôt partagé) :
@@ -112,9 +118,9 @@ orbe-app/docs/requirements/   # l'application reçoit alors l'export du cahier d
 - **Dans l'application**, les specs passent par leur propre PR, qui ne touche que `specs/` et se relit sur sa preview et sa **vue des changements** (seuls les états d'écran ajoutés, modifiés ou retirés, avec leur version d'avant ; critères ajoutés ou modifiés du cahier des charges). Le code part d'une branche créée depuis la branche de specs, dans une PR empilée qui ne touche jamais `specs/` : chaque revue reste simple.
 - **Dans un dépôt de specs**, les droits se règlent à part (un client, plusieurs projets), et l'application reçoit un export.
 
-`prototype-ui` et `requirements-doc` lisent `<projet>/ui/` ; le cahier des charges reprend aussi le prototype s'il existe. Chaque dossier garde une mémoire courte (`CONTEXTE.md`, `PROTOTYPE.md`, `REQUIREMENTS.md`) avec les adresses de lecture : une nouvelle session reprend là où la précédente s'est arrêtée.
+`ui-prototype` et `requirements-doc` lisent `<projet>/ui/` ; le cahier des charges reprend aussi le prototype s'il existe. Chaque dossier garde une mémoire courte (`CONTEXTE.md`, `PROTOTYPE.md`, `REQUIREMENTS.md`) avec les adresses de lecture : une nouvelle session reprend là où la précédente s'est arrêtée.
 
-Le détail est dans [`depot-specs.md`](skills/specs-ui/references/depot-specs.md) (emplacements, PR de specs et PR de code, `.gitignore`, migration dans les deux sens avec l'historique) et [`hebergement.md`](skills/specs-ui/references/hebergement.md) (artifact ou site statique, Google Cloud avec IAP ou Cloudflare Pages, CI et previews). Un projet à l'ancienne disposition (`specs-ui/`, `prototype-ui/`, `cdc/` côte à côte) se range avec `migrate-layout.mjs` du skill `specs-ui`.
+Le détail est dans le dépôt screenspec : [`emplacement.md`](https://github.com/fpasquet/screenspec/blob/main/shared/references/emplacement.md) (emplacements, `.gitignore`, dépôt de specs), [`developpements.md`](https://github.com/fpasquet/screenspec/blob/main/skills/ui-specs/references/developpements.md) (PR de specs et PR de code) et [`publication.md`](https://github.com/fpasquet/screenspec/blob/main/shared/references/publication.md) (artifact ou site statique, CI et previews). Un projet à l'ancienne disposition (`specs-ui/`, `prototype-ui/`, `cdc/` côte à côte) se range avec `migrate-layout.mjs` de `specs-ui` 3.15.0 (version épinglée ci-dessus).
 
 ### Le design system de l'application
 
@@ -143,7 +149,7 @@ skills/
 │   └── validate-skills.mjs    # validation locale, sans dépendance
 ├── package.json               # outillage de lint uniquement
 └── skills/
-    └── specs-ui/
+    └── requirements-doc/
         ├── SKILL.md           # instructions lues par l'agent
         ├── README.md          # documentation lue par les humains
         ├── CHANGELOG.md       # historique des versions
@@ -214,7 +220,7 @@ La CI rejoue les trois sur chaque push et chaque PR. `--list` est le contrôle q
 ## 🤝 Contribution
 
 - **Branches** : `feat/`, `fix/`, `docs/`, `refactor/`, `chore/`
-- **Commits** : [Conventional Commits](https://www.conventionalcommits.org/), en anglais, avec le skill en portée : `feat(specs-ui): …`
+- **Commits** : [Conventional Commits](https://www.conventionalcommits.org/), en anglais, avec le skill en portée : `feat(requirements-doc): …`
 - **Versions** : une entrée de `CHANGELOG.md` et `metadata.version` mis à jour dans le même commit
 
 Les instructions destinées aux agents qui modifient ce dépôt sont dans [`AGENTS.md`](AGENTS.md).
