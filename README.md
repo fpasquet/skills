@@ -87,7 +87,7 @@ Une nouvelle version d'un skill se réimporte de la même façon. Claude Code su
 
 | Skill                                                   | Version | Description |
 | ------------------------------------------------------- | ------- | ----------- |
-| [`requirements-doc`](skills/requirements-doc/README.md) | 4.0.0   | Cahier des charges en Markdown et en page HTML : fonctionnel par fonctionnalité, architecture, stack, infrastructure, risques ; changements d'une branche, export vers l'application ; réflexions, dossiers techniques et calculateurs |
+| [`requirements-doc`](skills/requirements-doc/README.md) | 4.1.0   | Cahier des charges en Markdown et en page HTML : fonctionnel par fonctionnalité, architecture, stack, infrastructure, risques ; changements d'une branche, export vers l'application ; réflexions, dossiers techniques et calculateurs |
 | [`github-tickets`](skills/github-tickets/README.md)     | 1.1.2   | Tickets GitHub selon les conventions du dépôt : créer au format des modèles, prendre, finir (PR en brouillon), trier ; type, statut et priorité dans le projet |
 
 `requirements-doc` publie le cahier des charges comme un artifact claude.ai partageable, sur un site statique déployé par la CI avec les specs (une preview par PR), ou les deux ; dans le chat claude.ai, un fichier HTML autonome. `github-tickets` s'utilise depuis Claude Code ou un autre agent de code, pas depuis le chat : il passe par `gh` et `git`.

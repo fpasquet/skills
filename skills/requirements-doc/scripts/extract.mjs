@@ -66,8 +66,8 @@ function md(html) {
     .replace(/`{3,}/g, (run) => '\\`'.repeat(run.length))
     .trim();
 }
-// e13a → E13a (écran en capitales, état en minuscule, comme dans les specs)
-const label = (id) => id.replace(/^e/i, 'E');
+// e13a → E13a (écran en capitales, état en minuscule, comme dans les specs) ; variante de disposition : e5-a → E5-A
+const label = (id) => id.replace(/^e/i, 'E').replace(/-[a-z0-9]+/gi, (s) => s.toUpperCase());
 const items = (html) => [...html.matchAll(/<li\b[^>]*>([\s\S]*?)<\/li>/gi)].map((m) => md(m[1].replace(/^\s*<b\b[^>]*>\d+<\/b>/, '')));
 // Règles : texte et identifiant posé dans les specs (data-rf), s'il y en a un
 const ruleItems = (html) => [...html.matchAll(/<li\b([^>]*)>([\s\S]*?)<\/li>/gi)].map((m) => ({ mark: m[1].match(/\bdata-rf="([^"]+)"/)?.[1] ?? null, text: md(m[2].replace(/^\s*<b\b[^>]*>\d+<\/b>/, '')) }));
