@@ -1,8 +1,8 @@
 // Copie de shared/scripts/mdx.mjs du dépôt fpasquet/screenspec (format des sources de ui-specs) : ne pas modifier ici,
 // reprendre la version de screenspec, qui définit le format.
 /**
- * Sources MDX des specs : le texte dans un fichier .mdx, chaque maquette dans un fichier à part. Le build rend la même
- * section HTML qu'une source .html : le reste du site (pages, liens, vues) ne voit pas la différence.
+ * Sources MDX des specs : le texte dans un fichier .mdx, chaque maquette dans un fichier à part. Le build rend chaque
+ * source en une section HTML, celle du gabarit des specs : le reste du site (pages, liens, vues) part de ce HTML.
  *
  * Le nom du fichier dit ce qu'il décrit :
  *   <feature>/NNN-<id>.mdx     un état d'écran (e2, e3b…), ses maquettes dans <feature>/<id>/desktop.html et
@@ -11,7 +11,7 @@
  *   <feature>/NNN-regles.mdx   les règles fonctionnelles
  *   <feature>/NNN-ouverts.mdx  les points ouverts
  *   <feature>/NNN-journal.mdx  le journal des itérations
- * Les autres sections (écarts…) restent en HTML.
+ * Les autres sections (écarts, sections libres) s'écrivent en HTML : NNN-<id>.html, la section entière.
  *
  * Sous-ensemble strict de MDX, lu sans dépendance : tout écart est une erreur avec fichier et ligne. Frontmatter : une
  * clé par ligne ; une valeur qui commence par un symbole YAML (# [ " …), ou qui contient un deux-points suivi d'une
@@ -27,6 +27,9 @@
  *   from: "[E1](#e1) au clic sur une ligne"   Depuis (facultatif, Markdown en ligne)
  *   next: "[E1](#e1) après « Résoudre »"      Ensuite (facultatif)
  *   ---
+ *
+ *   Le statut d'implémentation n'y figure pas : il vit dans feature.json (status), suit le code et change sans
+ *   toucher aux specs.
  *
  *   Note : un ou plusieurs paragraphes.
  *
@@ -147,6 +150,7 @@ export function parseMdx(text, file) {
     const m = lines[i].match(/^([a-z]+):\s*(.*)$/);
     if (!m) fail(i + 1, `expected "key: value" in the frontmatter, got "${lines[i]}".`);
     const [, key, raw] = m;
+    if (kind === 'state' && (key === 'status' || key === 'note')) fail(i + 1, `no "${key}" in the frontmatter: the implementation status of a state goes in feature.json → status ("e2": "doing", or { "status": "gap", "note": "…" }), so it changes without touching the specs.`);
     if (!keys.includes(key)) fail(i + 1, `unknown key "${key}" (expected: ${keys.join(', ')}).`);
     if (key in data) fail(i + 1, `key "${key}" given twice.`);
     if (LISTS.has(key)) {

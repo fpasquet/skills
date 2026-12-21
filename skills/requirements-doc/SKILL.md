@@ -13,7 +13,7 @@ description: >
   dans le code ou calculateur, même sans prononcer le mot « cahier des charges ».
 metadata:
   author: fpasquet
-  version: "4.1.0"
+  version: "4.1.1"
 ---
 
 # Cahier des charges à partir des specs
