@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 4.1.1 · 21/12/2026
+
+- `scripts/mdx.mjs`, recopié de `fpasquet/screenspec` (`ui-specs` 4.2.0) : en-tête à jour (seules les sections libres s'écrivent encore en HTML ; le statut d'implémentation vit dans `feature.json`) et message dédié quand `status` ou `note` figure dans le frontmatter d'un état, déjà refusé. L'extraction ne change pas.
+
 ## 4.1.0 · 21/12/2026
 
 - **Variantes des specs MDX** (`ui-specs` 3.3.0) : `scripts/mdx.mjs`, recopié de `fpasquet/screenspec`, lit un état à plusieurs cadres de la même taille (`<Frame src="e4c/jira-desktop.html" label="Jira" />`), que la version précédente refusait (« unknown component »). L'extraction ne lit que le texte : rien ne change pour les états sans variante.
