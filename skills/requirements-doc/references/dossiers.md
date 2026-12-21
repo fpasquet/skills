@@ -25,7 +25,7 @@ Une page HTML autonome, avec son style et ses schémas. Un dossier :
 
 ## 3. Calculateur
 
-Une page HTML autonome, avec ses scripts. Ses valeurs (tarifs, réglages, relevés) indiquent leur source et leur date. Il sert à chiffrer les coûts de l'infrastructure (8.10), les volumes des exigences non fonctionnelles ou les hypothèses d'estimation ; le chiffre retenu s'écrit dans le cahier des charges, qui fait foi.
+Une page HTML autonome, avec ses scripts. Ses valeurs (tarifs, réglages, relevés) indiquent leur source et leur date. Il sert à chiffrer les coûts de l'infrastructure (8.10), ou les volumes des exigences non fonctionnelles ; le chiffre retenu s'écrit dans le cahier des charges, qui fait foi.
 
 ## 4. En-tête et publication
 

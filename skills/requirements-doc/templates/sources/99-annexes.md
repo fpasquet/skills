@@ -1,9 +1,9 @@
-## 11. Annexes
+## 10. Annexes
 
-### 11.1 Inventaire des écrans
+### 10.1 Inventaire des écrans
 
 <!-- include: generated/inventaire.md -->
 
-### 11.2 Décisions produit
+### 10.2 Décisions produit
 
 {{Décisions datées reprises de CONTEXTE.md (une ligne chacune).}}

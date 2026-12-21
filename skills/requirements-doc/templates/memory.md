@@ -23,10 +23,6 @@ Mémoire du cahier des charges. À lire en premier à chaque reprise, à mettre 
 
 - {{DT-01 · couche · choix retenu (date) · options écartées}}
 
-## Hypothèses d'estimation
-
-- {{équipe, inclus, marge}}
-
 ## À valider
 
 - {{question posée, en attente}}

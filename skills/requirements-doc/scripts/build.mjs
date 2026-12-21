@@ -5,10 +5,10 @@
  * Usage : node build.mjs <projet>/requirements [--changes [<ref>]]
  *
  * Lit <projet>/requirements/sources/*.md dans l'ordre de leur préfixe numérique (00-, 10-, 20-…), remplace chaque
- * <!-- include: generated/lot-sessions.md --> par le fichier indiqué (chemin relatif à <projet>/requirements/sources/),
+ * <!-- include: generated/feature-sessions.md --> par le fichier indiqué (chemin relatif à <projet>/requirements/sources/),
  * génère la table des matières à l'emplacement <!-- toc --> (titres de niveau 2 et 3) et écrit
  * <projet>/requirements/<output> (requirements.json → output, par défaut requirements.md). Les titres inclus sont décalés pour rester sous le titre qui les inclut :
- * <!-- include: generated/lot-sessions.md shift=0 --> pour ne pas décaler.
+ * <!-- include: generated/feature-sessions.md shift=0 --> pour ne pas décaler.
  * Ne pas lire le fichier produit : travailler dans les sources, puis lancer check.mjs.
  *
  * --changes [<ref>] : fait le build, puis écrit changes.md et changes.html dans <projet>/requirements/ : ce qui a

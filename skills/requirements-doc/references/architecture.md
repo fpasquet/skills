@@ -49,7 +49,7 @@ Chaque décision structurante devient une entrée **DT-xx**. Liste de contrôle,
 ## 4. Rédiger l'architecture (partie 6)
 
 - **Vue d'ensemble** : diagramme de contexte (acteurs, application, services externes) et un paragraphe.
-- **Composants** : diagramme des conteneurs (front, API, workers, base, file, stockage, sandboxes…), puis une ligne par composant : rôle, technologie (renvoi à la stack), lots qui l'utilisent.
+- **Composants** : diagramme des conteneurs (front, API, workers, base, file, stockage, sandboxes…), puis une ligne par composant : rôle, technologie (renvoi à la stack), fonctionnalités qui l'utilisent.
 - **Flux principaux** : 2 à 4 diagrammes de séquence choisis parmi les flux qui structurent l'architecture (réception d'un événement externe, lancement et suivi d'une tâche longue, connexion OAuth, réponse à une demande).
 - **Modèle de données** : entités tirées des objets des specs (mêmes noms que l'interface), relations, cardinalités, règles d'intégrité qui viennent des RF ; `erDiagram` pour le cœur, une liste pour le reste.
 - **Intégrations** : tableau par service (usage, mode, limites d'appels, erreurs, renouvellement des accès).
@@ -78,4 +78,4 @@ Détailler, chaque fois avec le choix et la raison :
 
 ## 7. Diagrammes
 
-En blocs ` ```mermaid ` : `flowchart` (contexte, conteneurs, réseau), `sequenceDiagram` (flux), `erDiagram` (données), `gantt` (planning). Libellés en français, noms des objets identiques aux specs, 15 nœuds au plus par diagramme. Chaque diagramme est suivi d'une phrase qui explique ce qu'il montre.
+En blocs ` ```mermaid ` : `flowchart` (contexte, conteneurs, réseau), `sequenceDiagram` (flux), `erDiagram` (données). Libellés en français, noms des objets identiques aux specs, 15 nœuds au plus par diagramme. Chaque diagramme est suivi d'une phrase qui explique ce qu'il montre.

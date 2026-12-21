@@ -5,12 +5,13 @@
  * section HTML qu'une source .html : le reste du site (pages, liens, vues) ne voit pas la différence.
  *
  * Le nom du fichier dit ce qu'il décrit :
- *   <lot>/NNN-<id>.mdx      un état d'écran (e2, e3b…), ses maquettes dans <lot>/<id>/desktop.html et mobile.html
- *   <lot>/000-header.mdx    l'en-tête du groupe : surtitre, titre, pastilles, contexte, parcours
- *   <lot>/NNN-regles.mdx    les règles fonctionnelles
- *   <lot>/NNN-ouverts.mdx   les points ouverts
- *   <lot>/NNN-journal.mdx   le journal des itérations
- * Les autres sections (annexe d'identité, écarts…) restent en HTML.
+ *   <feature>/NNN-<id>.mdx     un état d'écran (e2, e3b…), ses maquettes dans <feature>/<id>/desktop.html et
+ *                              mobile.html
+ *   <feature>/000-header.mdx   l'en-tête de la fonctionnalité : surtitre, titre, pastilles, contexte, parcours
+ *   <feature>/NNN-regles.mdx   les règles fonctionnelles
+ *   <feature>/NNN-ouverts.mdx  les points ouverts
+ *   <feature>/NNN-journal.mdx  le journal des itérations
+ * Les autres sections (écarts…) restent en HTML.
  *
  * Sous-ensemble strict de MDX, lu sans dépendance : tout écart est une erreur avec fichier et ligne. Frontmatter : une
  * clé par ligne ; une valeur qui commence par un symbole YAML (# [ " …), ou qui contient un deux-points suivi d'une
@@ -47,7 +48,7 @@
  *   title: Traitement des demandes clients
  *   pills:                                    pastilles (facultatif), une par ligne
  *     - Itération 1 · 13 oct. 2026
- *     - "Interface : proposition A · [voir l'annexe](#identite)"
+ *     - "Interface : proposition A · [voir l'identité](#identite)"
  *   ---
  *
  *   Contexte : un ou plusieurs paragraphes, avec l'exemple fil rouge.
@@ -102,7 +103,7 @@ export function mdxKind(file) {
 const plainOk = (v) => Boolean(v) && v === v.trim() && !/^[[\]{}'"#>|&*!%@`,]|^[-?:](?:\s|$)|\s#|:(?:\s|$)/.test(v);
 
 /**
- * Lit une source MDX ; file est son chemin (<lot>/<fichier>.mdx), dont le nom dit le genre. Rend { kind, data, … } :
+ * Lit une source MDX ; file est son chemin (<feature>/<fichier>.mdx), dont le nom dit le genre. Rend { kind, data, … } :
  * état : intro, frames [{ src, line }], annotations [{ n, text }], notes ; en-tête : intro, journeys
  * [{ label, steps: [{ text, href }] }] ; règles : rules [{ id, text }] ; points ouverts : rows [[cellules]] ; journal :
  * entries [{ title, date, paragraphs }].
@@ -634,7 +635,7 @@ const all = (html, re) => [...html.matchAll(re)];
 const flat = (html) => html.replace(/<!--[\s\S]*?-->/g, '').replace(/>[ \t\n\r]+</g, '><').replace(/[ \t\n\r]+/g, ' ').replace(/^ | $/g, '');
 
 /**
- * Source MDX tirée du HTML d'un en-tête ou d'une section d'index (file : <lot>/<fichier>.mdx, dont le nom dit le genre),
+ * Source MDX tirée du HTML d'un en-tête ou d'une section d'index (file : <feature>/<fichier>.mdx, dont le nom dit le genre),
  * ou null si le HTML ne rentre pas dans le format. Le MDX rendu doit redonner ce HTML, aux espaces entre balises et aux
  * commentaires près : sinon, null aussi.
  */

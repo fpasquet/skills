@@ -1,5 +1,16 @@
 # Journal des versions
 
+## 4.0.0 · 21/12/2026
+
+- **Fonctionnalités uniquement** (rupture, suit `ui-specs` 3.0.0) : les specs se découpent par fonctionnalités, le cahier des charges aussi. Les scripts lisent `site.json` → `features` et `feature.json`, et encore `lots` et `lot.json` d'un projet de specs plus ancien ; la clé `grouping` n'a plus d'effet. Le préfixe « Lot N · » d'un ancien libellé est retiré.
+- **Ni chiffrage ni planning** : la partie 9 disparaît (`90-lots.md`, `90-evolutions.md`, `90-evolutions-sans-estimation.md`, `references/estimations.md`), ainsi que `generated/a-livrer.md`, les hypothèses d'estimation de `REQUIREMENTS.md` et la clé `requirements.json` → `estimates`. Les risques et les annexes deviennent les parties 9 et 10.
+- **Nouveaux chemins** : `sources/features/<feature>-criteres.md` (au lieu de `sources/lots/<groupe>-criteres.md`), `generated/feature-<feature>.md` (au lieu de `generated/lot-<groupe>.md`), `features/<feature>.md` dans l'export (au lieu de `lots/<lot>.md`). L'extraction supprime les fichiers générés qu'elle n'écrit plus.
+- **Ancien cahier des charges toujours lu** : l'inclusion `generated/lot-<nom>.md` lit le nouveau fichier, `trace.mjs` reconnaît les anciens chemins (sources et export), et `check.mjs` note une ancienne partie 9 sans la compter comme un problème. `regroup.mjs` le met au nouveau format : critères dans `features/`, `90-*.md` dans `archive/`, risques et annexes renumérotés (idempotent), titre en fonctionnalités. Vérifié sur l'exemple Orbe, cahier des charges créé avec la 3.2.0 : aucun identifiant changé.
+- **`check.mjs`** : plus de contrôle des lots, des évolutions ni des fourchettes ; il signale une fonctionnalité des specs sans chapitre dans la partie 3.
+- **`trace.mjs`** : colonne « Fonctionnalité » ; la sortie `--json` nomme `features` ce qui s'appelait `lots`. **`export.mjs`** : `export.json` n'a plus de `grouping`, le README de l'export ne parle plus de chiffrage, et un dossier vidé par l'export (l'ancien `lots/`) est supprimé.
+- **Description du skill** mise à jour (fonctionnalités, sans chiffrage ni planning) : relancer à la main les évaluations de déclenchement.
+- **`scripts/mdx.mjs`**, recopié de `fpasquet/screenspec` : commentaires seulement.
+
 ## 3.2.0 · 19/12/2026
 
 - **En-tête et sections d'index des specs en MDX** (`ui-specs` 1.2.0, essai) : `extract.mjs` lit aussi `000-header.mdx`, `NNN-regles.mdx` (identifiant d'une règle en tête de sa puce : « - `CONN-03` … », repris en RF-CONN-03), `NNN-ouverts.mdx` et `NNN-journal.mdx`, grâce à la nouvelle copie de `scripts/mdx.mjs` (`fpasquet/screenspec`). Vérifié sur l'exemple Orbe, ces sections en HTML puis en MDX : fichiers générés identiques. La version précédente refusait ces sources (« unknown key "kicker" »).
