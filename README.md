@@ -1,8 +1,8 @@
 # skills
 
-> Skills d'agents pour passer des specs au code : **cahier des charges** pour l'équipe de développement, tiré des specs UI de [screenspec](https://github.com/fpasquet/screenspec), puis **design system** React (tokens, classes sémantiques, shadcn/ui, Storybook) qui reprend leur identité dans le code. S'y ajoutent des **tickets GitHub** gérés selon les conventions du dépôt.
+> Skills d'agents pour passer des specs au code : **cahier des charges** pour l'équipe de développement, tiré des specs UI de [screenspec](https://github.com/fpasquet/screenspec). S'y ajoutent des **tickets GitHub** gérés selon les conventions du dépôt.
 
-La conception d'interface (directions, specs UI maquettées, prototype cliquable, audit) vit dans le dépôt [`fpasquet/screenspec`](https://github.com/fpasquet/screenspec), qui reprend `specs-ui` et `prototype-ui` sous les noms `ui-specs` et `ui-prototype`.
+La conception d'interface (directions, specs UI maquettées, prototype cliquable, audit) et le design system de l'application vivent dans le dépôt [`fpasquet/screenspec`](https://github.com/fpasquet/screenspec), qui reprend `specs-ui` et `prototype-ui` sous les noms `ui-specs` et `ui-prototype`, ainsi que `design-system`.
 
 Un _skill_ est un ensemble d'instructions réutilisables qui étend les capacités d'un agent : un dossier, un fichier `SKILL.md`, et au besoin des références, des gabarits et des scripts. Ce dépôt s'installe avec le CLI [`skills`](https://github.com/vercel-labs/skills), qui suit la [spécification Agent Skills](https://agentskills.io) et installe les skills pour la plupart des agents de code (Claude Code, Cursor, Codex, opencode…).
 
@@ -16,8 +16,9 @@ npx skills add <source> --list
 npx skills add fpasquet/screenspec --skill ui-specs ui-prototype
 npx skills add <source> --skill requirements-doc
 
-# Dans le dépôt de l'application : design system, et traçabilité des critères en CI
-npx skills add <source> --skill design-system requirements-doc
+# Dans le dépôt de l'application : design system (screenspec), et traçabilité des critères en CI
+npx skills add fpasquet/screenspec --skill design-system
+npx skills add <source> --skill requirements-doc
 
 # Installer pour un agent précis, ou globalement pour tous vos projets
 npx skills add <source> --skill requirements-doc -a claude-code
@@ -37,8 +38,10 @@ npx skills update
 Une installation en portée projet écrit un `skills-lock.json` à la racine du projet. C'est lui qu'on versionne, et non les copies : toute l'équipe et la CI réinstallent les mêmes versions. Pour figer une version, épingler un commit ou un tag dans la source ; `skills-lock.json` garde alors une `ref` par skill :
 
 ```bash
-npx skills add <compte>/skills#<commit> --skill requirements-doc design-system -a claude-code -y --copy
+npx skills add <compte>/skills#<commit> --skill requirements-doc -a claude-code -y --copy
 ```
+
+`design-system` 1.3.1, sa dernière version dans ce dépôt, se remplace par la 1.4.0 de screenspec, au comportement identique : `npx skills add fpasquet/screenspec --skill design-system` met à jour sa source dans `skills-lock.json`.
 
 `specs-ui` 3.15.0 et `prototype-ui` 2.7.0, les dernières versions de ce dépôt, restent installables à leur dernier commit, par exemple pour `migrate-layout.mjs`, qui réorganise un projet suivant l'ancienne disposition :
 
@@ -85,10 +88,9 @@ Une nouvelle version d'un skill se réimporte de la même façon. Claude Code su
 | Skill                                                   | Version | Description |
 | ------------------------------------------------------- | ------- | ----------- |
 | [`requirements-doc`](skills/requirements-doc/README.md) | 4.0.0   | Cahier des charges en Markdown et en page HTML : fonctionnel par fonctionnalité, architecture, stack, infrastructure, risques ; changements d'une branche, export vers l'application ; réflexions, dossiers techniques et calculateurs |
-| [`design-system`](skills/design-system/README.md)       | 1.3.1   | Design system React : tokens, classes sémantiques (du projet ou de daisyUI), shadcn/ui sur Radix, Storybook ; création, maintenance, migration |
 | [`github-tickets`](skills/github-tickets/README.md)     | 1.1.2   | Tickets GitHub selon les conventions du dépôt : créer au format des modèles, prendre, finir (PR en brouillon), trier ; type, statut et priorité dans le projet |
 
-`requirements-doc` publie le cahier des charges comme un artifact claude.ai partageable, sur un site statique déployé par la CI avec les specs (une preview par PR), ou les deux ; dans le chat claude.ai, un fichier HTML autonome. `design-system` travaille dans le code de l'application : il s'utilise depuis Claude Code ou un autre agent de code, pas depuis le chat. `github-tickets` aussi : il passe par `gh` et `git`.
+`requirements-doc` publie le cahier des charges comme un artifact claude.ai partageable, sur un site statique déployé par la CI avec les specs (une preview par PR), ou les deux ; dans le chat claude.ai, un fichier HTML autonome. `github-tickets` s'utilise depuis Claude Code ou un autre agent de code, pas depuis le chat : il passe par `gh` et `git`.
 
 ## 🔗 La chaîne de travail
 
@@ -98,7 +100,8 @@ ui-directions ──► ui-specs ──► ui-prototype ────────
  identité          maquettes,    parcours câblés,         architecture, stack,
                    règles        scénarios de test        infrastructure
                       │
-                      └─ tokens ────────────────────────► design-system
+                      └─ tokens ──► design-system
+                                    (dans l'application)
 ```
 
 Les livrables vivent au choix **dans l'application** (dossier `specs/` du monorepo) ou dans un **dépôt de specs** séparé, dédié à un projet ou partagé entre plusieurs, et les skills fonctionnent de la même façon dans les deux cas. `<projet>` désigne le dossier des livrables d'un projet (`specs` dans l'application, `.` dans un dépôt dédié, `orbe/` dans un dépôt partagé) :
@@ -124,13 +127,13 @@ Le détail est dans le dépôt screenspec : [`emplacement.md`](https://github.co
 
 ### Le design system de l'application
 
-`design-system` copie dans l'application les tokens des specs (`<projet>/ui/tokens.css`), avec un commentaire de provenance, puis pose un thème shadcn/ui qui pointe vers ces tokens, des classes sémantiques et Storybook. Une couleur se change dans les specs, puis `tokens.mjs` recopie le fichier ; l'audit signale une copie modifiée à la main. Avec daisyUI, ses classes deviennent les classes sémantiques et son thème pointe vers les mêmes tokens. Le skill fonctionne aussi sans specs : il tire alors les tokens et les classes du code existant, ou migre un design system en place.
+Le skill [`design-system`](https://github.com/fpasquet/screenspec/tree/main/skills/design-system) de screenspec copie dans l'application les tokens des specs (`<projet>/ui/tokens.css`), avec leur provenance, et en tire les classes sémantiques, les composants (shadcn/ui ou daisyUI) et Storybook. Une couleur se change dans les specs, puis `tokens.mjs` recopie le fichier.
 
 ### Pendant les développements
 
 Le code reçoit seulement ce dont il a besoin, en fichiers générés qui ne se modifient jamais sur place :
 
-- **la copie des tokens** (`tokens.mjs`), dans la PR de code ;
+- **la copie des tokens** (`tokens.mjs` de `design-system`, screenspec), dans la PR de code ;
 - **l'export du cahier des charges** (`export.mjs`) : règles et critères d'acceptation par fonctionnalité, exigences non fonctionnelles, architecture, stack et infrastructure, en Markdown, un fichier par fonctionnalité, sans les risques ni les annexes. Nécessaire depuis un dépôt de specs, facultatif quand les specs sont dans l'application.
 
 Les specs suivent l'implémentation :

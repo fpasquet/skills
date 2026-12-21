@@ -6,7 +6,7 @@ Instructions pour les agents qui modifient ce dépôt. La documentation destiné
 
 Catalogue de skills d'agents, installés avec le CLI [`skills`](https://github.com/vercel-labs/skills) (`npx skills add`). Les skills suivent la [spécification Agent Skills](https://agentskills.io/specification) et ne dépendent d'aucun agent en particulier.
 
-La conception d'interface vit dans le dépôt [`fpasquet/screenspec`](https://github.com/fpasquet/screenspec) (`ui-directions`, `ui-specs`, `ui-prototype`, `ui-audit`), qui a repris `specs-ui` et `prototype-ui`. Ce dépôt garde les skills qui partent de leurs projets. `requirements-doc` (cahier des charges, document pour l'équipe de développement) lit le projet de `ui-specs` et le prototype de `ui-prototype`. Ces livrables vivent dans l'application (dossier `specs/`, une PR de specs puis une PR de code empilée) ou dans un **dépôt de specs** séparé (`emplacement.md` de `ui-specs`), et se lisent dans un artifact claude.ai ou sur un site statique déployé par la CI (`publication.md` de `ui-specs`) : aucun des deux ne doit devenir obligatoire. Le format de ces projets est un contrat entre les deux dépôts : un renvoi vers screenspec nomme le skill et son fichier (« `emplacement.md` du skill `ui-specs` »), et un changement de format se fait d'abord dans screenspec. `design-system` travaille dans le code de l'application (tokens, classes sémantiques, shadcn/ui, Storybook) ; il copie les tokens des specs quand elles existent, et fonctionne aussi sans elles. Depuis un dépôt de specs, l'application reçoit aussi l'export du cahier des charges (`export.mjs` de `requirements-doc`).
+La conception d'interface et le design system de l'application vivent dans le dépôt [`fpasquet/screenspec`](https://github.com/fpasquet/screenspec) (`ui-directions`, `ui-specs`, `ui-prototype`, `design-system`, `ui-audit`), qui a repris `specs-ui`, `prototype-ui` et `design-system`. Ce dépôt garde les skills qui partent de leurs projets. `requirements-doc` (cahier des charges, document pour l'équipe de développement) lit le projet de `ui-specs` et le prototype de `ui-prototype`. Ces livrables vivent dans l'application (dossier `specs/`, une PR de specs puis une PR de code empilée) ou dans un **dépôt de specs** séparé (`emplacement.md` de `ui-specs`), et se lisent dans un artifact claude.ai ou sur un site statique déployé par la CI (`publication.md` de `ui-specs`) : aucun des deux ne doit devenir obligatoire. Le format de ces projets est un contrat entre les deux dépôts : un renvoi vers screenspec nomme le skill et son fichier (« `emplacement.md` du skill `ui-specs` »), et un changement de format se fait d'abord dans screenspec. Depuis un dépôt de specs, l'application reçoit l'export du cahier des charges (`export.mjs` de `requirements-doc`), en plus de la copie des tokens (`tokens.mjs` de `design-system`).
 
 `github-tickets` est à part : il crée, prend, termine et trie les tickets d'un dépôt GitHub selon les conventions du dépôt visé (modèles, labels, projet), sans en imposer aucune.
 
@@ -26,7 +26,7 @@ La conception d'interface vit dans le dépôt [`fpasquet/screenspec`](https://gi
    - documentation, instructions, gabarits et textes produits en français, avec guillemets « » ;
    - code des scripts en anglais (identifiants, options, noms de fichiers générés), commentaires en français.
 7. **Aucune dépendance pour les scripts des skills** : Node 18+ suffit. Les dépendances éventuelles (Tailwind, Alpine…) s'installent dans le projet de la personne, jamais dans ce dépôt.
-8. **Économie de tokens** : chaque skill commence par sa section « Économiser… », garde une mémoire de projet courte (`REQUIREMENTS.md`, `DESIGN-SYSTEM.md`), fournit des résumés avant lecture et publie de façon incrémentale. Tout ajout doit respecter ces règles.
+8. **Économie de tokens** : chaque skill commence par sa section « Économiser… », garde une mémoire de projet courte (`REQUIREMENTS.md`), fournit des résumés avant lecture et publie de façon incrémentale. Tout ajout doit respecter ces règles.
 
 ## Piège YAML
 
@@ -58,6 +58,6 @@ Après toute modification d'une règle du validateur, la vérifier par un échec
 
 ## Commits
 
-[Conventional Commits](https://www.conventionalcommits.org/), en anglais, avec la portée du skill concerné : `feat(requirements-doc): …`, `fix(design-system): …`, `chore: …`. Identité git : `fpasquet <fab.pasquet@gmail.com>`, sans ligne `Co-Authored-By`.
+[Conventional Commits](https://www.conventionalcommits.org/), en anglais, avec la portée du skill concerné : `feat(requirements-doc): …`, `fix(github-tickets): …`, `chore: …`. Identité git : `fpasquet <fab.pasquet@gmail.com>`, sans ligne `Co-Authored-By`.
 
 `git push` et toute écriture distante nécessitent une confirmation explicite.
