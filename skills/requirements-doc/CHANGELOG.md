@@ -1,5 +1,10 @@
 # Journal des versions
 
+## 4.1.0 · 21/12/2026
+
+- **Variantes des specs MDX** (`ui-specs` 3.3.0) : `scripts/mdx.mjs`, recopié de `fpasquet/screenspec`, lit un état à plusieurs cadres de la même taille (`<Frame src="e4c/jira-desktop.html" label="Jira" />`), que la version précédente refusait (« unknown component »). L'extraction ne lit que le texte : rien ne change pour les états sans variante.
+- Une variante de disposition s'affiche comme dans les specs, en capitales après le tiret : `E5-A` (au lieu de `E5-a`) ; son ancre `#e5-a` ne change pas. Vérifié sur l'exemple Orbe avec un cadre Jira et un état E2-A : seuls l'inventaire et la fiche de E2-A changent.
+
 ## 4.0.0 · 21/12/2026
 
 - **Fonctionnalités uniquement** (rupture, suit `ui-specs` 3.0.0) : les specs se découpent par fonctionnalités, le cahier des charges aussi. Les scripts lisent `site.json` → `features` et `feature.json`, et encore `lots` et `lot.json` d'un projet de specs plus ancien ; la clé `grouping` n'a plus d'effet. Le préfixe « Lot N · » d'un ancien libellé est retiré.
