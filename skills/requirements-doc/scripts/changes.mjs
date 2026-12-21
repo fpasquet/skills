@@ -1,7 +1,7 @@
 /**
  * Changements du cahier des charges entre une référence git et l'arbre de travail (build.mjs --changes).
  *
- * « Avant » : les sources (sources/, generated/ et lots/ compris) lues dans git à la base commune de la référence
+ * « Avant » : les sources (sources/, generated/ et features/ compris) lues dans git à la base commune de la référence
  * et de HEAD, copiées dans un dossier temporaire et assemblées comme au build. « Après » : le document assemblé
  * depuis l'arbre de travail. Comparaison identifiant par identifiant : une définition est un élément de liste ou
  * un paragraphe qui commence par **ID**, **ID · titre** ou ~~**ID**~~ (retiré), ou une ligne de tableau dont la
@@ -74,7 +74,8 @@ const RETIRED = /^Retirée?(?!\p{L})/u;
 
 const indentOf = (line) => line.match(/^ */)[0].length;
 const clean = (line) => line.replace(/<a id="[^"]*"><\/a>/g, '').replace(/\s+/g, ' ').trim();
-// Clé d'un titre : sans numéro (« 3.1 », « 5. ») ni « Lot 2 · », pour qu'une renumérotation ne change rien
+// Clé d'un titre : sans numéro (« 3.1 », « 5. ») ni « Lot 2 · » (libellé d'avant la version 4.0.0), pour qu'une
+// renumérotation ne change rien
 const headingKey = (text) => text.replace(/^\d+(?:\.\d+)*\.?\s+/, '').replace(/^Lot \d+\s*·\s*/i, '').toLowerCase();
 
 function matchDefinition(line) {

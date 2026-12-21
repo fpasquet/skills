@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 /**
- * Exporte le cahier des charges vers le dépôt de l'application : la partie utile au code (règles et critères par lot,
- * exigences non fonctionnelles, architecture, stack, infrastructure), en Markdown, un fichier par partie et par lot.
- * Les lots chiffrés, le planning et les risques restent dans le dépôt de specs.
+ * Exporte le cahier des charges vers le dépôt de l'application : la partie utile au code (règles et critères par
+ * fonctionnalité, exigences non fonctionnelles, architecture, stack, infrastructure), en Markdown, un fichier par
+ * partie et par fonctionnalité. Les risques et les annexes restent dans le dépôt de specs.
  *
  * Usage : node export.mjs <projet>/requirements [--to <dossier>] [--check] [--force]
  *
@@ -13,16 +13,17 @@
  *   --force  écrit dans un dossier existant qui ne vient pas d'un export (sans export.json)
  *
  * requirements.json → export : { "to", "parts", "source" }
- *   parts   préfixes des sources à exporter (défaut : 10, 20, 30, 40, 50, 60, 70, 80) ; 00 (titre), 90 (lots et
- *           estimations), 95 (risques) et 99 (annexes) restent internes
+ *   parts   préfixes des sources à exporter (défaut : 10, 20, 30, 40, 50, 60, 70, 80) ; 00 (titre), 95 (risques) et
+ *           99 (annexes) restent internes
  *   source  nom du dépôt de specs affiché dans l'export (défaut : déduit de git remote, par exemple fpasquet/specs)
  *
  * Dans une source exportée, ce qui doit rester interne s'encadre de <!-- export:skip --> et <!-- /export:skip -->
- * (coûts de 80-infrastructure.md par exemple). Une partie qui inclut des lots (30-specs.md) donne un fichier par lot :
- * lots/<lot>.md. Les liens internes sont réécrits vers le bon fichier, ou gardés en texte quand leur cible n'est pas
- * exportée. Écrit aussi README.md (index, version, liens des artifacts, identifiants) et export.json (manifeste :
- * source, version, statut des écrans pour trace.mjs, empreinte de chaque fichier). Rien n'est réécrit quand le
- * contenu n'a pas changé ; un fichier d'un export précédent qui n'est plus produit est supprimé, et seulement lui.
+ * (coûts de 80-infrastructure.md par exemple). Une partie qui inclut des fonctionnalités (30-specs.md) donne un fichier
+ * par fonctionnalité : features/<feature>.md (lots/<lot>.md avant la version 4.0.0, supprimé au premier export). Les
+ * liens internes sont réécrits vers le bon fichier, ou gardés en texte quand leur cible n'est pas exportée. Écrit aussi
+ * README.md (index, version, liens des artifacts, identifiants) et export.json (manifeste : source, version, statut
+ * des écrans pour trace.mjs, empreinte de chaque fichier). Rien n'est réécrit quand le contenu n'a pas changé ; un
+ * fichier d'un export précédent qui n'est plus produit est supprimé, et seulement lui.
  */
 import { readFileSync, writeFileSync, existsSync, readdirSync, mkdirSync, rmSync } from 'node:fs';
 import { join, resolve, relative, dirname, basename, sep } from 'node:path';
@@ -30,7 +31,7 @@ import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { loadConfig, configPath, specsDirOf } from './config.mjs';
 import { anchorHeadings, CODE_BLOCKS, include, slug, sourceFiles } from './assemble.mjs';
-import { wordsOf } from './specs.mjs';
+import { featureFile } from './specs.mjs';
 
 const args = process.argv.slice(2);
 const valueOf = (flag) => (args.includes(flag) ? args[args.indexOf(flag) + 1] : null);
@@ -96,17 +97,17 @@ const headingText = (text) =>
     .replace(/<[^>]+>/g, '')
     .trim();
 
-// Une partie qui inclut des lots se découpe en un fichier par lot (chapitres ###)
+// Une partie qui inclut des fonctionnalités se découpe en un fichier par fonctionnalité (chapitres ###)
 const docs = []; // { path, source, text }
 const missing = [];
 for (const file of selected) {
   const raw = stripSkipped(readFileSync(join(sourcesDir, file), 'utf8'), file);
   const name = file.replace(/^\d+-/, '').replace(/\.md$/, '');
-  if (/<!--\s*include:\s*generated\/lot-/.test(raw)) {
+  if (/<!--\s*include:\s*generated\/(?:lot|feature)-/.test(raw)) {
     const chapters = raw.split(/^(?=### )/m).slice(1);
     for (const chapter of chapters) {
-      const lot = chapter.match(/<!--\s*include:\s*generated\/lot-([^\s>]+)\.md/)?.[1] ?? slug(chapter.match(/^### (.+)$/m)?.[1] ?? 'lot');
-      docs.push({ path: `lots/${lot}.md`, source: file, text: include(sourcesDir, chapter, missing) });
+      const feature = chapter.match(/<!--\s*include:\s*generated\/(?:lot|feature)-([^\s>]+)\.md/)?.[1] ?? slug(chapter.match(/^### (.+)$/m)?.[1] ?? 'feature');
+      docs.push({ path: `features/${feature}.md`, source: file, text: include(sourcesDir, chapter, missing) });
     }
   } else {
     docs.push({ path: `${name}.md`, source: file, text: include(sourcesDir, raw, missing) });
@@ -121,12 +122,12 @@ for (const doc of docs) {
 const screens = {};
 const specsDir = specsDirOf(root, config);
 const site = existsSync(join(specsDir, 'sources', 'site.json')) ? JSON.parse(readFileSync(join(specsDir, 'sources', 'site.json'), 'utf8')) : {};
-for (const name of site.lots ?? []) {
-  const file = join(specsDir, 'sources', name, 'lot.json');
-  if (!existsSync(file)) continue;
-  const lot = JSON.parse(readFileSync(file, 'utf8'));
-  for (const screen of new Set([...Object.keys(lot.screens ?? {}), ...Object.keys(lot.status ?? {})])) {
-    const raw = lot.status?.[screen] ?? 'todo';
+for (const name of site.features ?? site.lots ?? []) {
+  const file = featureFile(join(specsDir, 'sources', name));
+  if (!file) continue;
+  const feature = JSON.parse(readFileSync(file, 'utf8'));
+  for (const screen of new Set([...Object.keys(feature.screens ?? {}), ...Object.keys(feature.status ?? {})])) {
+    const raw = feature.status?.[screen] ?? 'todo';
     screens[screen] = typeof raw === 'string' ? raw : raw.status;
   }
 }
@@ -166,8 +167,7 @@ const readAt = { ...artifacts, ...(site.url ? { specs: site.url } : {}), ...(con
 const link = (key, label) => (readAt[key] ? `| ${label} | [${/^https:\/\/claude\.ai\//.test(readAt[key]) ? 'artifact' : 'site'}](${readAt[key]}) |\n` : '');
 let readme = `<!-- Généré par export.mjs (skill requirements-doc) depuis le cahier des charges : ne pas modifier ici. -->\n\n`;
 readme += `# ${product} · exigences de développement\n\n`;
-const byFeature = site.grouping === 'features';
-readme += `Extrait du cahier des charges pour l'équipe de développement et ses agents : règles et critères d'acceptation par ${wordsOf(site.grouping).one}, exigences non fonctionnelles, architecture et décisions techniques. Le document complet (${byFeature ? 'évolutions chiffrées' : 'lots chiffrés, planning'}, risques) se lit ${config.url ? 'sur le site du cahier des charges' : "dans l'artifact du cahier des charges"}.\n\n`;
+readme += `Extrait du cahier des charges pour l'équipe de développement et ses agents : règles et critères d'acceptation par fonctionnalité, exigences non fonctionnelles, architecture et décisions techniques. Le document complet (risques, annexes) se lit ${config.url ? 'sur le site du cahier des charges' : "dans l'artifact du cahier des charges"}.\n\n`;
 readme += `| | |\n|---|---|\n`;
 if (version) readme += `| Version | ${version}${status ? ` (${status})` : ''} |\n`;
 readme += link('requirements', 'Cahier des charges') + link('specs', 'Specs UI') + link('prototype', 'Prototype');
@@ -201,11 +201,11 @@ for (const doc of docs) {
   doc.text = `${doc.path === 'README.md' ? '' : `<!-- Généré par export.mjs (skill requirements-doc) depuis sources/${doc.source} : ne pas modifier ici. -->\n\n`}${doc.text.trim()}\n`;
 }
 
-// Ce qui ressemble à un coût ou à une charge, dans une partie exportée : à garder interne si besoin
+// Ce qui ressemble à un coût, dans une partie exportée (hébergement, licences) : à garder interne si besoin
 const COST = /\d[\d\s.,]*\s?(?:k?€|K€|euros?\b)|\bTJM\b|\bjours?[- ]hommes?\b|\bj\/h\b/i;
 for (const doc of docs.slice(1)) {
   doc.text.split('\n').forEach((line, i) => {
-    if (COST.test(line)) warnings.push(`${doc.path}:${i + 1} looks like a cost or an estimate; if it must stay internal, wrap it in <!-- export:skip --> … <!-- /export:skip --> in sources/${doc.source}`);
+    if (COST.test(line)) warnings.push(`${doc.path}:${i + 1} looks like a cost; if it must stay internal, wrap it in <!-- export:skip --> … <!-- /export:skip --> in sources/${doc.source}`);
   });
   const placeholders = (doc.text.match(/\{\{[^}]*\}\}/g) ?? []).length;
   if (placeholders) warnings.push(`${doc.path}: ${placeholders} unfilled placeholder(s) {{…}} (run check.mjs)`);
@@ -225,7 +225,6 @@ const manifest = {
   version,
   source: { ...source, commit: null },
   artifacts,
-  ...(byFeature ? { grouping: 'features' } : {}),
   screens,
   files,
 };
@@ -251,6 +250,10 @@ if (check) {
     writeFileSync(join(dest, doc.path), doc.text);
   }
   for (const path of removed) rmSync(join(dest, path));
+  // Dossier vidé par ces suppressions (lots/ d'un export d'avant la version 4.0.0)
+  for (const dir of new Set(removed.map((path) => dirname(path)).filter((d) => d !== '.'))) {
+    if (existsSync(join(dest, dir)) && !readdirSync(join(dest, dir)).length) rmSync(join(dest, dir), { recursive: true });
+  }
   manifest.source.commit = top ? git(root, 'rev-parse', '--short', 'HEAD') : null;
   writeFileSync(manifestFile, `${JSON.stringify(manifest, null, 2)}\n`);
   console.log(`Exported ${docs.length} file(s) to ${shown}: ${changed.length} written, ${removed.length} removed, ${docs.length - changed.length} unchanged.`);

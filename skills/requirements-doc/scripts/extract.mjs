@@ -6,24 +6,25 @@
  * Usage : node extract.mjs <projet>/requirements            (lit <projet>/requirements/requirements.json → specs, artifacts.specs)
  *
  * Écrit dans <projet>/requirements/sources/generated/ (régénéré à chaque fois, ne pas modifier à la main) :
- *   inventaire.md        tous les écrans et états, par groupe (lot ou fonctionnalité), avec le lien vers les specs
- *   lot-<nom>.md         par groupe : règles fonctionnelles, puis chaque écran (états, contexte, parcours,
+ *   inventaire.md        tous les écrans et états, par fonctionnalité, avec le lien vers les specs
+ *   feature-<nom>.md     par fonctionnalité : règles fonctionnelles, puis chaque écran (états, contexte, parcours,
  *                        règles annotées, portée mobile)
- *   a-livrer.md          états qui restent à livrer (statut d'implémentation autre que « Livré »), par groupe
- *   points-ouverts.md    points ouverts de tous les groupes (question, recommandé, à trancher par, écrans)
+ *   points-ouverts.md    points ouverts de toutes les fonctionnalités (question, recommandé, à trancher par, écrans)
  *   identite.md          tokens de l'identité visuelle (couleurs, polices, formes) depuis tokens.css
- * Affiche la taille de chaque fichier : c'est ce que liront le modèle et les rédacteurs, à la place du HTML.
+ * Un fichier qu'elle n'écrit plus est supprimé : fonctionnalité retirée des specs, ou nom d'avant la version 4.0.0
+ * (lot-<nom>.md, a-livrer.md). Affiche la taille de chaque fichier : c'est ce que liront le modèle et les rédacteurs,
+ * à la place du HTML.
  *
  * Une règle marquée data-rf="CONN-03" dans les specs (regroupement d'écrans ; en MDX, « - `CONN-03` … ») garde cet
  * identifiant (RF-CONN-03).
  * Une source MDX (état d'écran NNN-<id>.mdx et ses maquettes dans <id>/, en-tête, règles, points ouverts, journal) est
  * rendue comme par le build des specs (mdx.mjs), puis lue comme une source HTML : l'extraction ne dépend pas du format.
  */
-import { readFileSync, writeFileSync, existsSync, readdirSync, mkdirSync } from 'node:fs';
+import { readFileSync, writeFileSync, existsSync, readdirSync, mkdirSync, rmSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { configPath, loadConfig, specsDirOf } from './config.mjs';
 import { loadFrames, MdxError, parseMdx, renderMdx } from './mdx.mjs';
-import { readSpecs, ruleIds, stateCode, STATUS_LABELS } from './specs.mjs';
+import { featureFile, readSpecs, ruleIds, STATUS_LABELS } from './specs.mjs';
 
 const root = process.argv[2] && resolve(process.argv[2]);
 if (!root || !configPath(root)) {
@@ -38,7 +39,7 @@ if (!existsSync(join(sourcesDir, 'site.json'))) {
   process.exit(1);
 }
 const specs = readSpecs(specsDir);
-const { site, words } = specs;
+const { site } = specs;
 // Lien vers les specs : page de l'écran sur le site statique (site.json → url), sinon l'artifact
 const specsUrl = config.artifacts?.specs || site.artifact || '';
 const siteUrl = site.url ? site.url.replace(/\/?$/, '/') : '';
@@ -72,11 +73,11 @@ const items = (html) => [...html.matchAll(/<li\b[^>]*>([\s\S]*?)<\/li>/gi)].map(
 const ruleItems = (html) => [...html.matchAll(/<li\b([^>]*)>([\s\S]*?)<\/li>/gi)].map((m) => ({ mark: m[1].match(/\bdata-rf="([^"]+)"/)?.[1] ?? null, text: md(m[2].replace(/^\s*<b\b[^>]*>\d+<\/b>/, '')) }));
 
 // Source MDX (état d'écran, en-tête, section d'index) : le HTML qu'en tire le build des specs (skill ui-specs)
-function fromMdx(lotDir, lotName, file) {
-  const where = `${lotName}/${file}`;
+function fromMdx(featureDir, featureName, file) {
+  const where = `${featureName}/${file}`;
   try {
-    const doc = parseMdx(readFileSync(join(lotDir, file), 'utf8'), where);
-    return renderMdx(doc, loadFrames(doc, lotDir, where));
+    const doc = parseMdx(readFileSync(join(featureDir, file), 'utf8'), where);
+    return renderMdx(doc, loadFrames(doc, featureDir, where));
   } catch (e) {
     if (!(e instanceof MdxError)) throw e;
     console.error(`${e.message} (fix the specs source, then extract again)`);
@@ -84,18 +85,17 @@ function fromMdx(lotDir, lotName, file) {
   }
 }
 
-// ---------- Lots ----------
-const lots = [];
+// ---------- Fonctionnalités ----------
+const features = [];
 const openPoints = [];
-for (const name of site.lots ?? []) {
-  const lotDir = join(sourcesDir, name);
-  if (!existsSync(join(lotDir, 'lot.json'))) continue;
-  const lot = JSON.parse(readFileSync(join(lotDir, 'lot.json'), 'utf8'));
-  const files = readdirSync(lotDir).filter((f) => /^\d+-.*\.(?:html|mdx)$/.test(f)).sort((a, b) => parseInt(a, 10) - parseInt(b, 10));
+for (const { name, label: featureLabel } of specs.groups) {
+  const featureDir = join(sourcesDir, name);
+  const feature = JSON.parse(readFileSync(featureFile(featureDir), 'utf8'));
+  const files = readdirSync(featureDir).filter((f) => /^\d+-.*\.(?:html|mdx)$/.test(f)).sort((a, b) => parseInt(a, 10) - parseInt(b, 10));
   const rules = [];
   const states = [];
   for (const f of files) {
-    const html = f.endsWith('.mdx') ? fromMdx(lotDir, name, f) : readFileSync(join(lotDir, f), 'utf8');
+    const html = f.endsWith('.mdx') ? fromMdx(featureDir, name, f) : readFileSync(join(featureDir, f), 'utf8');
     if (/^\d+-regles/.test(f)) {
       rules.push(...ruleItems(html));
       continue;
@@ -113,7 +113,7 @@ for (const name of site.lots ?? []) {
         const cells = [...tr[1].matchAll(/<td\b[^>]*>([\s\S]*?)<\/td>/gi)].map((m) => md(m[1]));
         if (!cells.length) continue;
         openPoints.push({
-          lot: lot.label ?? name,
+          feature: featureLabel,
           question: cells[index.question] ?? '',
           recommended: recommended >= 0 ? cells[recommended] ?? '' : '',
           owner: cells[index.owner] ?? '',
@@ -137,7 +137,7 @@ for (const name of site.lots ?? []) {
     const mobile = html.match(/<p\b[^>]*>\s*<b[^>]*>Mobile<\/b>([\s\S]*?)<\/p>/i)?.[1];
     states.push({ id: id.toLowerCase(), screen: id.match(/^e\d+/i)[0].toLowerCase(), title, intro: intro && md(intro), from: from && md(from), next: next && md(next), notes, mobile: mobile && md(mobile).replace(/^[\s:]+/, '').replace(/^\(([^)]*)\)\s*:\s*/, '$1. ') });
   }
-  lots.push({ name, label: lot.label ?? name, screens: lot.screens ?? {}, status: lot.status ?? {}, rules, states });
+  features.push({ name, label: featureLabel, screens: feature.screens ?? {}, status: feature.status ?? {}, rules, states });
 }
 
 // ---------- Écriture ----------
@@ -147,47 +147,47 @@ const write = (file, content) => {
   written.push(`${file} (${Math.round(content.length / 1024)} Ko)`);
 };
 const header = (what) => `<!-- Généré par extract.mjs depuis les specs (${what}) : ne pas modifier, relancer l'extraction. -->\n\n`;
-const specsLink = (lot, screen) => (siteUrl ? `[specs](${siteUrl}${lot}/${screen}.html) · \`${lot}/${screen}.html\`` : specsUrl ? `[specs](${specsUrl}) · \`${lot}/${screen}.html\`` : `\`${lot}/${screen}.html\``);
+const specsLink = (feature, screen) => (siteUrl ? `[specs](${siteUrl}${feature}/${screen}.html) · \`${feature}/${screen}.html\`` : specsUrl ? `[specs](${specsUrl}) · \`${feature}/${screen}.html\`` : `\`${feature}/${screen}.html\``);
 
 // Inventaire
-// Statut d'implémentation des écrans (specs : site.json → implementation, lot.json → status)
+// Statut d'implémentation des écrans (specs : site.json → implementation, feature.json → status)
 const { tracking } = specs;
-const statusOf = (lot, screen) => {
-  const raw = lot.status[screen] ?? 'todo';
+const statusOf = (feature, screen) => {
+  const raw = feature.status[screen] ?? 'todo';
   const code = typeof raw === 'string' ? raw : raw.status;
   const note = typeof raw === 'object' && raw.note ? ` (${raw.note})` : '';
   return `${STATUS_LABELS[code] ?? code}${note}`;
 };
 let inv = header('inventaire');
-inv += tracking ? `| ${words.column} | Écran | Titre | États | Implémentation | Specs |\n|---|---|---|---|---|---|\n` : `| ${words.column} | Écran | Titre | États | Specs |\n|---|---|---|---|---|\n`;
-for (const lot of lots) {
+inv += tracking ? `| Fonctionnalité | Écran | Titre | États | Implémentation | Specs |\n|---|---|---|---|---|---|\n` : `| Fonctionnalité | Écran | Titre | États | Specs |\n|---|---|---|---|---|\n`;
+for (const feature of features) {
   const byScreen = new Map();
-  for (const s of lot.states) {
+  for (const s of feature.states) {
     if (!byScreen.has(s.screen)) byScreen.set(s.screen, []);
     byScreen.get(s.screen).push(s);
   }
   for (const [screen, list] of byScreen) {
-    inv += `| ${lot.label} | ${label(screen)} | ${lot.screens[screen] ?? list[0].title} | ${list.map((s) => `[${label(s.id)}](#${s.id})`).join(', ')} |${tracking ? ` ${statusOf(lot, screen)} |` : ''} ${specsLink(lot.name, screen)} |\n`;
+    inv += `| ${feature.label} | ${label(screen)} | ${feature.screens[screen] ?? list[0].title} | ${list.map((s) => `[${label(s.id)}](#${s.id})`).join(', ')} |${tracking ? ` ${statusOf(feature, screen)} |` : ''} ${specsLink(feature.name, screen)} |\n`;
   }
 }
 write('inventaire.md', inv);
 
-// Un fichier par lot. Les RF portent le numéro de la règle dans les specs : une règle ne change jamais
+// Un fichier par fonctionnalité. Les RF portent le numéro de la règle dans les specs : une règle ne change jamais
 // de numéro (une nouvelle règle va à la fin, une règle supprimée reste « retirée »), car le code et les
 // tests citent ces identifiants (trace.mjs)
-for (const lot of lots) {
-  let out = header(lot.name);
-  if (lot.rules.length) {
-    const ids = ruleIds(lot.rules.map((r) => r.mark), lot.name);
-    out += `#### Règles fonctionnelles ${words.of}\n\n${lot.rules.map((r, i) => `- **${ids[i]}** · ${r.text}`).join('\n')}\n\n`;
+for (const feature of features) {
+  let out = header(feature.name);
+  if (feature.rules.length) {
+    const ids = ruleIds(feature.rules.map((r) => r.mark), feature.name);
+    out += `#### Règles fonctionnelles de la fonctionnalité\n\n${feature.rules.map((r, i) => `- **${ids[i]}** · ${r.text}`).join('\n')}\n\n`;
   }
   let currentScreen = null;
-  for (const s of lot.states) {
+  for (const s of feature.states) {
     if (s.screen !== currentScreen) {
       currentScreen = s.screen;
       // Ancre de l'écran entier (renvois « E9 ») quand aucun état ne porte déjà cet identifiant
-      const screenAnchor = lot.states.some((x) => x.id === s.screen) ? '' : `<a id="${s.screen}"></a>`;
-      out += `#### ${screenAnchor}${label(s.screen)} · ${lot.screens[s.screen] ?? s.title}\n\n${specsLink(lot.name, s.screen)}${tracking ? ` · implémentation : **${statusOf(lot, s.screen)}**` : ''}\n\n`;
+      const screenAnchor = feature.states.some((x) => x.id === s.screen) ? '' : `<a id="${s.screen}"></a>`;
+      out += `#### ${screenAnchor}${label(s.screen)} · ${feature.screens[s.screen] ?? s.title}\n\n${specsLink(feature.name, s.screen)}${tracking ? ` · implémentation : **${statusOf(feature, s.screen)}**` : ''}\n\n`;
     }
     out += `##### <a id="${s.id}"></a>${label(s.id)} · ${s.title}\n\n`;
     if (s.intro) out += `${s.intro}\n\n`;
@@ -195,26 +195,14 @@ for (const lot of lots) {
     if (s.notes.length) out += `Règles de l'écran :\n\n${s.notes.map((n, i) => `${i + 1}. ${n}`).join('\n')}\n\n`;
     if (s.mobile) out += `**Mobile** : ${s.mobile}\n\n`;
   }
-  write(`lot-${lot.name}.md`, out);
+  write(`feature-${feature.name}.md`, out);
 }
-
-// États à livrer : statut d'implémentation autre que « Livré » (partie 9 d'un produit découpé par fonctionnalités)
-let todo = header('états à livrer');
-const pending = lots.flatMap((lot) => {
-  const group = specs.groups.find((g) => g.name === lot.name) ?? { status: lot.status };
-  return lot.states.map((s) => ({ lot, s, code: tracking ? stateCode(group, s.id, s.screen) : 'todo' })).filter((x) => x.code !== 'done');
-});
-if (!tracking) todo += `_Implémentation non suivie dans les specs (site.json → implementation) : tous les états comptent comme à livrer._\n\n`;
-todo += pending.length
-  ? `| ${words.column} | État | Titre | Statut |\n|---|---|---|---|\n${pending.map(({ lot, s, code }) => `| ${lot.label} | [${label(s.id)}](#${s.id}) | ${s.title} | ${STATUS_LABELS[code] ?? code} |`).join('\n')}\n`
-  : 'Aucun état à livrer : tous les écrans des specs sont livrés.\n';
-write('a-livrer.md', todo);
 
 // Points ouverts
 let open = header('points ouverts');
 const cell = (text) => (text || '—').replace(/\|/g, '\\|');
-open += `| ${words.column} | Question | Recommandé | À trancher par | Écrans |\n|---|---|---|---|---|\n`;
-open += openPoints.map((p) => `| ${p.lot} | ${cell(p.question)} | ${cell(p.recommended)} | ${cell(p.owner)} | ${cell(p.screens)} |`).join('\n') + '\n';
+open += `| Fonctionnalité | Question | Recommandé | À trancher par | Écrans |\n|---|---|---|---|---|\n`;
+open += openPoints.map((p) => `| ${p.feature} | ${cell(p.question)} | ${cell(p.recommended)} | ${cell(p.owner)} | ${cell(p.screens)} |`).join('\n') + '\n';
 write('points-ouverts.md', open);
 
 // Identité visuelle (tokens)
@@ -227,5 +215,11 @@ const rows = [...theme.matchAll(/--([\w-]+)\s*:\s*([^;]+);[ \t]*(?:\/\*([\s\S]*?
 );
 write('identite.md', header('tokens.css') + (rows.length ? `| Token | Valeur | Usage |\n|---|---|---|\n${rows.join('\n')}\n` : '_Aucun tokens.css trouvé._\n'));
 
-console.log(`Extracted ${lots.length} ${specs.grouping === 'features' ? 'feature' : 'lot'}(s), ${lots.reduce((n, l) => n + l.states.length, 0)} screen state(s) (${pending.length} to deliver), ${openPoints.length} open point(s) into ${outDir}:`);
+// Fichiers que l'extraction n'écrit plus : fonctionnalité retirée, ou nom d'avant la version 4.0.0
+const produced = new Set(written.map((w) => w.split(' ')[0]));
+const stale = readdirSync(outDir).filter((f) => /^(?:feature-.+|lot-.+|a-livrer)\.md$/.test(f) && !produced.has(f));
+for (const f of stale) rmSync(join(outDir, f));
+
+console.log(`Extracted ${features.length} feature(s), ${features.reduce((n, f) => n + f.states.length, 0)} screen state(s), ${openPoints.length} open point(s) into ${outDir}:`);
 written.forEach((w) => console.log(`  - ${w}`));
+if (stale.length) console.log(`  removed: ${stale.join(', ')}`);

@@ -21,7 +21,7 @@
  * ainsi que node_modules, dist, build… et les fichiers ignorés par git sont écartés.
  *
  * Signale :
- *   - par groupe (lot ou fonctionnalité) : critères testés, seulement référencés, non couverts ;
+ *   - par fonctionnalité : critères testés, seulement référencés, non couverts ;
  *   - les identifiants cités dans le code mais définis nulle part (faute de frappe, critère renuméroté), ou retirés ;
  *   - les écrans « Livré » dans les specs dont des critères ne sont pas testés.
  *   - sur un export : les fichiers modifiés à la main depuis l'export (empreintes de export.json).
@@ -34,7 +34,7 @@ import { readFileSync, writeFileSync, existsSync, readdirSync, statSync, mkdirSy
 import { join, resolve, relative, extname, sep, dirname } from 'node:path';
 import { createHash } from 'node:crypto';
 import { loadConfig, specsDirOf } from './config.mjs';
-import { wordsOf } from './specs.mjs';
+import { featureFile } from './specs.mjs';
 
 const args = process.argv.slice(2);
 const root = args[0] && !args[0].startsWith('--') && resolve(args[0]);
@@ -99,18 +99,19 @@ const listFiles = (dir, keep) =>
     if (e.isDirectory()) return keep(path, true) ? listFiles(path, keep) : [];
     return keep(path, false) ? [path] : [];
   });
-const definitions = new Map(); // id → { kind, lot, screen, text }
+const definitions = new Map(); // id → { kind, feature, screen, text }
 const definitionsDir = exported ? root : join(root, 'sources');
-// Lot d'un fichier : lots/<lot>-criteres.md et generated/lot-<lot>.md (sources), lots/<lot>.md (export)
-const LOT_FILE = exported ? /^lots\/(.+)()\.md$/ : /^(?:lots\/(.+)-criteres|generated\/lot-(.+))\.md$/;
+// Fonctionnalité d'un fichier : features/<feature>-criteres.md et generated/feature-<feature>.md (sources),
+// features/<feature>.md (export) ; lots/ et lot- avant la version 4.0.0
+const FEATURE_FILE = exported ? /^(?:features|lots)\/(.+)()\.md$/ : /^(?:(?:features|lots)\/(.+)-criteres|generated\/(?:feature|lot)-(.+))\.md$/;
 for (const file of listFiles(definitionsDir, (p, dir) => dir || p.endsWith('.md'))) {
-  const lot = relative(definitionsDir, file).split(sep).join('/').match(LOT_FILE);
+  const owner = relative(definitionsDir, file).split(sep).join('/').match(FEATURE_FILE);
   for (const line of readFileSync(file, 'utf8').split('\n')) {
     const m = line.match(/\*\*((?:CA|RF|NF)-(?:[A-Z]{2,5}-)?\d{2,3})\*\*\s*·?\s*(.*)$/);
     if (!m || definitions.has(m[1])) continue;
     const screen = m[2].match(/\]\([^)\s]*?#(e\d+)[a-z-]*\)/i)?.[1].toLowerCase() ?? null;
     const retired = /~~|\bRetirée?\b/.test(m[2]);
-    definitions.set(m[1], { kind: m[1].slice(0, 2), retired, lot: lot ? lot[1] ?? lot[2] : null, screen, text: m[2].replace(/\[([^\]]+)\]\([^)]*\)/g, '$1').slice(0, 140) });
+    definitions.set(m[1], { kind: m[1].slice(0, 2), retired, feature: owner ? owner[1] ?? owner[2] : null, screen, text: m[2].replace(/\[([^\]]+)\]\([^)]*\)/g, '$1').slice(0, 140) });
   }
 }
 
@@ -162,14 +163,13 @@ for (const codeRoot of codeRoots) {
 // ---------- Statut des écrans dans les specs ----------
 const screenStatus = new Map(exported ? Object.entries(manifest.screens ?? {}) : []); // e13 → done…
 const site = !exported && existsSync(join(specsDir, 'sources', 'site.json')) ? JSON.parse(readFileSync(join(specsDir, 'sources', 'site.json'), 'utf8')) : {};
-// Libellé des groupes : découpage des specs, ou celui noté dans l'export
-const groupColumn = wordsOf(exported ? manifest.grouping : site.grouping).column;
-for (const name of site.lots ?? []) {
-  const file = join(specsDir, 'sources', name, 'lot.json');
-  if (!existsSync(file)) continue;
-  const lot = JSON.parse(readFileSync(file, 'utf8'));
-  for (const screen of Object.keys(lot.screens ?? {})) {
-    const raw = lot.status?.[screen] ?? 'todo';
+const groupColumn = 'Fonctionnalité';
+for (const name of site.features ?? site.lots ?? []) {
+  const file = featureFile(join(specsDir, 'sources', name));
+  if (!file) continue;
+  const feature = JSON.parse(readFileSync(file, 'utf8'));
+  for (const screen of Object.keys(feature.screens ?? {})) {
+    const raw = feature.status?.[screen] ?? 'todo';
     screenStatus.set(screen, typeof raw === 'string' ? raw : raw.status);
   }
 }
@@ -177,14 +177,14 @@ for (const name of site.lots ?? []) {
 // ---------- Rapport ----------
 const criteria = [...definitions].filter(([, d]) => d.kind === 'CA' && !d.retired);
 const retiredCited = [...citations].filter(([id]) => definitions.get(id)?.retired).map(([id, c]) => ({ id, where: [...c.tests, ...c.code].slice(0, 3) }));
-const byLot = new Map();
+const byFeature = new Map();
 for (const [id, d] of criteria) {
   const c = citations.get(id);
   const state = c?.tests.length ? 'tested' : c?.code.length ? 'referenced' : 'uncovered';
-  const lot = byLot.get(d.lot ?? '?') ?? { tested: 0, referenced: 0, uncovered: 0, total: 0 };
-  lot[state]++;
-  lot.total++;
-  byLot.set(d.lot ?? '?', lot);
+  const counts = byFeature.get(d.feature ?? '?') ?? { tested: 0, referenced: 0, uncovered: 0, total: 0 };
+  counts[state]++;
+  counts.total++;
+  byFeature.set(d.feature ?? '?', counts);
 }
 const unknown = [...citations].filter(([id]) => !definitions.has(id)).map(([id, c]) => ({ id, where: [...c.tests, ...c.code].slice(0, 3) }));
 const untestedDelivered = criteria.filter(([id, d]) => d.screen && screenStatus.get(d.screen) === 'done' && !citations.get(id)?.tests.length).map(([id, d]) => ({ id, screen: d.screen, text: d.text }));
@@ -198,13 +198,13 @@ const editedExport = exported
   : [];
 
 if (args.includes('--json')) {
-  console.log(JSON.stringify({ scanned, lots: Object.fromEntries(byLot), unknown, retiredCited, untestedDelivered, citedRulesAndRequirements: otherCited, editedExport }, null, 2));
+  console.log(JSON.stringify({ scanned, features: Object.fromEntries(byFeature), unknown, retiredCited, untestedDelivered, citedRulesAndRequirements: otherCited, editedExport }, null, 2));
 } else {
   const pct = (n, total) => (total ? `${Math.round((100 * n) / total)} %` : '–');
   const retiredCount = [...definitions.values()].filter((d) => d.kind === 'CA' && d.retired).length;
   console.log(`Traced ${criteria.length} acceptance criteria${retiredCount ? ` (${retiredCount} retired, not counted)` : ''} against ${scanned} code file(s) in ${codeRoots.map((r) => relative(process.cwd(), r) || '.').join(', ') || 'no folder'}.`);
   console.log(`\n${groupColumn.padEnd(16)} tested  referenced  uncovered  total  tested %`);
-  for (const [lot, n] of byLot) console.log(`${lot.padEnd(16)} ${String(n.tested).padStart(6)}  ${String(n.referenced).padStart(10)}  ${String(n.uncovered).padStart(9)}  ${String(n.total).padStart(5)}  ${pct(n.tested, n.total).padStart(8)}`);
+  for (const [feature, n] of byFeature) console.log(`${feature.padEnd(16)} ${String(n.tested).padStart(6)}  ${String(n.referenced).padStart(10)}  ${String(n.uncovered).padStart(9)}  ${String(n.total).padStart(5)}  ${pct(n.tested, n.total).padStart(8)}`);
   if (otherCited.length) console.log(`\nRules and requirements cited in the code (${otherCited.length}): ${otherCited.join(', ')}`);
   if (unknown.length) console.log(`\nWARNING: identifiers cited in the code but defined nowhere (${unknown.length}): ${unknown.map((u) => `${u.id} (${u.where.join(', ')})`).join('; ')}`);
   if (retiredCited.length) console.log(`\nWARNING: retired identifiers still cited in the code (${retiredCited.length}): ${retiredCited.map((u) => `${u.id} (${u.where.join(', ')})`).join('; ')}`);
@@ -217,7 +217,7 @@ if (args.includes('--write')) {
   const label = { tested: 'testés', referenced: 'référencés seulement', uncovered: 'non couverts' };
   let md = `<!-- Généré par trace.mjs (couverture des critères d'acceptation par le code) : ne pas modifier, relancer trace.mjs --write. -->\n\n`;
   md += `| ${groupColumn} | CA ${label.tested} | CA ${label.referenced} | CA ${label.uncovered} | Total |\n|---|---|---|---|---|\n`;
-  for (const [lot, n] of byLot) md += `| ${lot} | ${n.tested} | ${n.referenced} | ${n.uncovered} | ${n.total} |\n`;
+  for (const [feature, n] of byFeature) md += `| ${feature} | ${n.tested} | ${n.referenced} | ${n.uncovered} | ${n.total} |\n`;
   if (untestedDelivered.length) md += `\nÉcrans livrés dont des critères ne sont pas encore testés :\n\n${untestedDelivered.map((u) => `- **${u.id}** · ${u.screen.toUpperCase()} · ${u.text}`).join('\n')}\n`;
   const out = join(root, 'sources', 'generated');
   mkdirSync(out, { recursive: true });

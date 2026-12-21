@@ -23,13 +23,25 @@ export const sourceFiles = (sourcesDir) =>
     .filter((f) => /^\d+-.*\.md$/.test(f))
     .sort((a, b) => parseInt(a, 10) - parseInt(b, 10));
 
+// Chemins d'avant la version 4.0.0 (generated/lot-<nom>.md, lots/<nom>-criteres.md) : lus sous leur nouveau nom
+const RENAMED = [
+  [/^generated\/lot-/, 'generated/feature-'],
+  [/^lots\//, 'features/'],
+];
+const resolveInclude = (sourcesDir, path) => {
+  const file = join(sourcesDir, path);
+  if (existsSync(file)) return file;
+  const renamed = RENAMED.reduce((p, [from, to]) => p.replace(from, to), path);
+  return join(sourcesDir, renamed);
+};
+
 /**
- * Remplace chaque <!-- include: generated/lot-sessions.md [shift=N] --> par le fichier indiqué (chemin relatif à
+ * Remplace chaque <!-- include: generated/feature-sessions.md [shift=N] --> par le fichier indiqué (chemin relatif à
  * sources/), sans son commentaire d'en-tête. Les chemins introuvables vont dans `missing`.
  */
 export function include(sourcesDir, text, missing = [], depth = 0) {
   return text.replace(/<!--\s*include:\s*([^\s>]+)(?:\s+shift=(\d+))?\s*-->/g, (_, path, shiftArg) => {
-    const file = join(sourcesDir, path);
+    const file = resolveInclude(sourcesDir, path);
     if (!existsSync(file) || depth > 3) {
       missing.push(path);
       return `> **Fichier manquant** : \`${path}\``;
