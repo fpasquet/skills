@@ -5,8 +5,8 @@
  * source en une section HTML, celle du gabarit des specs : le reste du site (pages, liens, vues) part de ce HTML.
  *
  * Le nom du fichier dit ce qu'il décrit :
- *   <feature>/NNN-<id>.mdx     un état d'écran (e2, e3b…), ses maquettes dans <feature>/<id>/desktop.html et
- *                              mobile.html
+ *   <feature>/NNN-<id>.mdx     un état d'écran (e2, e3b…), ses maquettes dans <feature>/<id>/desktop.html,
+ *                              tablet.html et mobile.html, selon la cible du produit
  *   <feature>/000-header.mdx   l'en-tête de la fonctionnalité : surtitre, titre, pastilles, contexte, parcours
  *   <feature>/NNN-regles.mdx   les règles fonctionnelles
  *   <feature>/NNN-ouverts.mdx  les points ouverts
@@ -44,15 +44,19 @@
  *
  *   **Mobile** : paragraphe facultatif après la liste.
  *
- * Plusieurs cadres de la même taille (intégration GitHub ou Jira…) : chaque variante a ses fichiers,
- * <id>/<variante>-desktop.html et <id>/<variante>-mobile.html, élément racine data-frame="<id>-<variante>-desktop",
- * et une légende facultative (label, par défaut le nom de la variante) :
+ * Trois formats, dans cet ordre : desktop, tablet (<id>/tablet.html, data-frame="e2-tablet") et mobile. La cible du
+ * produit (site.json → platform, web par défaut) dit lesquels sont permis (PLATFORMS) : web, les trois ; mobile
+ * (application iOS, Android), tablet et mobile ; desktop (application macOS, Windows, Linux), desktop seul, la fenêtre.
+ *
+ * Plusieurs cadres du même format (intégration GitHub ou Jira, conventions iOS et Android, taille minimale d'une
+ * fenêtre…) : chaque variante a ses fichiers, <id>/<variante>-desktop.html, <id>/<variante>-mobile.html…, élément
+ * racine data-frame="<id>-<variante>-desktop", et une légende facultative (label, par défaut le nom de la variante) :
  *
  *   <Frame src="e4c/desktop.html" label="GitHub Issues" />
  *   <Frame src="e4c/jira-desktop.html" label="Jira" />
  *   <Frame src="e4c/mobile.html" />
  *
- * Les cadres desktop viennent avant les cadres mobiles. Des variantes de disposition à choisir (E5-A, E5-B) sont des
+ * Des variantes de disposition à choisir (E5-A, E5-B) sont des
  * états à part, chacun avec sa note « À choisir si » : 040-e5-a.mdx, 050-e5-b.mdx.
  *
  * En-tête :
@@ -98,7 +102,18 @@ const BADGES = {
   Modifié: 'bg-doc-changed/15 px-1.5 py-0.5 font-doc text-xs font-semibold text-doc-changed',
   Existant: 'bg-doc-line px-1.5 py-0.5 font-doc text-xs font-semibold text-doc-muted',
 };
-const SIZES = { desktop: 'Desktop', mobile: 'Mobile' };
+// Formats de maquette, dans leur ordre dans une source ; la légende du cadre et le nom dans un texte (« maquette tablette »)
+const SIZES = { desktop: 'Desktop', tablet: 'Tablette', mobile: 'Mobile' };
+const SIZE_WORDS = { desktop: 'desktop', tablet: 'tablette', mobile: 'mobile' };
+const ORDER = Object.keys(SIZES);
+const SIZE_RE = ORDER.join('|');
+/** Cible du produit (site.json → platform) → formats de maquette permis. */
+export const PLATFORMS = { web: ['desktop', 'tablet', 'mobile'], mobile: ['tablet', 'mobile'], desktop: ['desktop'] };
+/** Nom d'un cadre dans un texte, depuis sa clé (desktop, jira-desktop) : « maquette desktop (jira) ». */
+export function frameName(key) {
+  const [, variant, size] = key.match(new RegExp(`^(?:(.+)-)?(${SIZE_RE})$`)) ?? [null, null, key];
+  return `${SIZE_WORDS[size] ?? size}${variant ? ` (${variant})` : ''}`;
+}
 
 export class MdxError extends Error {}
 
@@ -357,12 +372,13 @@ export function loadFrames(doc, dir, file, files = null) {
   };
   const seen = new Set();
   const frames = doc.frames.map(({ src, label, line }) => {
-    const m = src.match(/^([a-z0-9-]+)\/(?:([a-z0-9]+(?:-[a-z0-9]+)*)-)?(desktop|mobile)\.html$/);
-    if (!m || m[1] !== doc.data.id) fail(line, `<Frame src="${src}" />: expected "${doc.data.id}/desktop.html", "${doc.data.id}/mobile.html" or, for a variant, "${doc.data.id}/<variant>-desktop.html".`);
+    const m = src.match(new RegExp(`^([a-z0-9-]+)/(?:([a-z0-9]+(?:-[a-z0-9]+)*)-)?(${SIZE_RE})\\.html$`));
+    if (!m || m[1] !== doc.data.id) fail(line, `<Frame src="${src}" />: expected "${doc.data.id}/desktop.html", "${doc.data.id}/tablet.html", "${doc.data.id}/mobile.html" or, for a variant, "${doc.data.id}/<variant>-desktop.html".`);
     const [, , variant = null, size] = m;
     const key = variant ? `${variant}-${size}` : size;
     if (seen.has(key)) fail(line, `two ${variant ? `"${variant}" ` : ''}${size} mockups.`);
-    if (size === 'desktop' && [...seen].some((k) => k.endsWith('mobile'))) fail(line, 'desktop mockups go before mobile ones.');
+    const later = [...seen].find((k) => ORDER.indexOf(k.match(new RegExp(`(${SIZE_RE})$`))[1]) > ORDER.indexOf(size));
+    if (later) fail(line, `${size} mockups go before ${later.match(new RegExp(`(${SIZE_RE})$`))[1]} ones (order: ${ORDER.join(', ')}).`);
     seen.add(key);
     const raw = files ? files.get(src) : existsSync(join(dir, src)) ? readFileSync(join(dir, src), 'utf8') : undefined;
     if (raw === undefined) fail(line, `mockup not found: ${src}.`);
@@ -376,7 +392,7 @@ export function loadFrames(doc, dir, file, files = null) {
     const markers = [...html.matchAll(/<span class="anno\b[^"]*">(\d+)<\/span>/g)].map((x) => Number(x[1]));
     return { size, variant, key, label, src, html, width, height, markers };
   });
-  if (!frames.length) fail(1, 'no mockup: add <Frame src="…/desktop.html" /> and <Frame src="…/mobile.html" />.');
+  if (!frames.length) fail(1, 'no mockup: add <Frame src="…/desktop.html" />, <Frame src="…/mobile.html" />…, the formats of the product target.');
   // Pastilles et annotations : chaque numéro des maquettes a son annotation, et chaque annotation sa pastille
   const marked = new Set(frames.flatMap((f) => f.markers));
   const numbers = new Set(doc.annotations.map((a) => a.n));
@@ -418,9 +434,10 @@ function renderState(doc, frames) {
   const flowItem = (word, md) => `<span><b class="font-semibold text-doc-fg">${word}</b> ${inline(md, { link: 'font-semibold text-doc-accent hover:underline' })}</span>`;
   const flow = [data.from && flowItem('Depuis', data.from), data.next && flowItem('Ensuite', data.next)].filter(Boolean);
   if (flow.length) out.push(`  <p class="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-sm text-doc-muted">${flow.join('')}</p>`);
-  for (const desktop of frames.filter((f) => f.size === 'desktop')) {
-    out.push('', `  <p class="mt-4 mb-1.5 font-mono text-xs text-doc-muted">${legend(desktop)}</p>`);
-    out.push('  <div class="w-fit max-w-full overflow-x-auto rounded-xl border border-doc-line bg-doc-card">', indent(desktop.html, '    '), '  </div>');
+  // Desktop puis tablette, chacun sur toute la largeur ; les cadres mobiles ensuite, à côté des annotations
+  for (const wide of frames.filter((f) => f.size !== 'mobile')) {
+    out.push('', `  <p class="mt-4 mb-1.5 font-mono text-xs text-doc-muted">${legend(wide)}</p>`);
+    out.push('  <div class="w-fit max-w-full overflow-x-auto rounded-xl border border-doc-line bg-doc-card">', indent(wide.html, '    '), '  </div>');
   }
   const mobiles = frames.filter((f) => f.size === 'mobile');
   const notes = [
@@ -548,12 +565,12 @@ export function mdxReasons(before, after) {
   if (touched.length) reasons.push(`annotation${touched.length > 1 ? 's' : ''} ${touched.join(', ')}`);
   const notes = (parts) => [...parts.texts.keys()].filter((k) => k.startsWith('note')).map((k) => parts.texts.get(k)).join('\n');
   if (notes(before) !== notes(after)) reasons.push('remarque mobile');
-  // Cadres : desktop puis mobile, la variante entre parenthèses (« maquette desktop (jira) »)
-  const keys = [...new Set([...before.frames.keys(), ...after.frames.keys()])].sort((a, b) => a.endsWith('mobile') - b.endsWith('mobile'));
+  // Cadres : desktop, tablette puis mobile, la variante entre parenthèses (« maquette desktop (jira) »)
+  const rank = (key) => ORDER.findIndex((size) => key.endsWith(size));
+  const keys = [...new Set([...before.frames.keys(), ...after.frames.keys()])].sort((a, b) => rank(a) - rank(b));
   for (const key of keys) {
     if (before.frames.get(key) === after.frames.get(key)) continue;
-    const [, variant, size] = key.match(/^(?:(.+)-)?(desktop|mobile)$/);
-    const name = `maquette ${size}${variant ? ` (${variant})` : ''}`;
+    const name = `maquette ${frameName(key)}`;
     if (!before.frames.has(key)) reasons.push(`${name} ajoutée`);
     else if (!after.frames.has(key)) reasons.push(`${name} retirée`);
     else reasons.push(name);
@@ -770,8 +787,8 @@ function dedent(html) {
 
 /**
  * Source MDX tirée du HTML d'un état d'écran (file : <feature>/NNN-<id>.mdx) : { mdx, frames: [{ src, html }] }, les
- * maquettes à écrire dans <id>/desktop.html et <id>/mobile.html (<id>/<variante>-desktop.html pour une variante, nommée
- * par le data-frame du cadre). null si le HTML ne rentre pas dans le format : le MDX rendu doit redonner ce HTML, aux
+ * maquettes à écrire dans <id>/desktop.html, tablet.html et mobile.html (<id>/<variante>-desktop.html pour une
+ * variante, nommée par le data-frame du cadre). null si le HTML ne rentre pas dans le format : le MDX rendu doit redonner ce HTML, aux
  * espaces entre balises et aux commentaires hors des maquettes près.
  */
 export function htmlStateToMdx(html, file) {
@@ -794,9 +811,12 @@ export function htmlStateToMdx(html, file) {
     if (/^\d+ × \d+$/.test(parts.at(-1) ?? '')) parts.pop();
     return parts.length ? parts.join(' · ') : null;
   };
-  const frame = (box, size) => {
+  // Cadre d'un des formats sizes, celui que dit son data-frame
+  const frame = (box, sizes) => {
     const html = dedent(box.inner);
     const key = html.replace(/^(?:\s*<!--[\s\S]*?-->)*\s*/, '').match(/^<div\b[^>]*\bdata-frame="([^"]+)"/)?.[1];
+    const size = sizes.find((s) => key?.endsWith(`-${s}`));
+    if (!size) return false;
     const variant = key?.startsWith(`${id}-`) && key.endsWith(`-${size}`) ? key.slice(id.length + 1, -size.length - 1) || null : undefined;
     if (variant === undefined || (variant && !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(variant))) return false;
     const src = `${id}/${variant ? `${variant}-` : ''}${size}.html`;
@@ -826,7 +846,7 @@ export function htmlStateToMdx(html, file) {
       if (!flow) return null;
     } else if (el.tag === 'p' && /\bfont-mono\b/.test(cls)) caption = captionOf(el); // dimensions : tirées de la maquette
     else if (el.tag === 'div' && /\bw-fit\b/.test(cls)) {
-      if (!frame(el, 'desktop')) return null;
+      if (!frame(el, ['desktop', 'tablet'])) return null;
     } else if (el.tag === 'div' && /\bgrid\b/.test(cls)) {
       // Colonne de gauche : les cadres mobiles, chacun sous sa légende ; colonne de droite : les annotations
       const [left, right, ...rest] = childrenOf(el.inner) ?? [];
@@ -835,7 +855,7 @@ export function htmlStateToMdx(html, file) {
       if (!boxes.length || rest.length) return null;
       for (const c of column) {
         if (c.tag === 'p' && /\bfont-mono\b/.test(classOf(c))) caption = captionOf(c);
-        else if (c.tag !== 'div' || !frame(c, 'mobile')) return null;
+        else if (c.tag !== 'div' || !frame(c, ['mobile'])) return null;
       }
       if (right && !notes(right)) return null;
     } else if (el.tag !== 'div' || !notes(el)) return null;

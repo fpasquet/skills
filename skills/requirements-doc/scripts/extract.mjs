@@ -6,9 +6,10 @@
  * Usage : node extract.mjs <projet>/requirements            (lit <projet>/requirements/requirements.json → specs, artifacts.specs)
  *
  * Écrit dans <projet>/requirements/sources/generated/ (régénéré à chaque fois, ne pas modifier à la main) :
- *   inventaire.md        tous les écrans et états, par fonctionnalité, avec le lien vers les specs
+ *   inventaire.md        cible du produit (site.json → platform) et ses formats de maquette, puis tous les écrans et
+ *                        états, par fonctionnalité, avec le lien vers les specs
  *   feature-<nom>.md     par fonctionnalité : règles fonctionnelles, puis chaque écran (états, contexte, parcours,
- *                        règles annotées, portée mobile)
+ *                        maquettes s'il y a une tablette ou des variantes, règles annotées, portée mobile)
  *   points-ouverts.md    points ouverts de toutes les fonctionnalités (question, recommandé, à trancher par, écrans)
  *   identite.md          tokens de l'identité visuelle (couleurs, polices, formes) depuis tokens.css
  * Un fichier qu'elle n'écrit plus est supprimé : fonctionnalité retirée des specs, ou nom d'avant la version 4.0.0
@@ -23,7 +24,7 @@
 import { readFileSync, writeFileSync, existsSync, readdirSync, mkdirSync, rmSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { configPath, loadConfig, specsDirOf } from './config.mjs';
-import { loadFrames, MdxError, parseMdx, renderMdx } from './mdx.mjs';
+import { PLATFORMS, frameName, loadFrames, MdxError, parseMdx, renderMdx } from './mdx.mjs';
 import { featureFile, readSpecs, ruleIds, STATUS_LABELS } from './specs.mjs';
 
 const root = process.argv[2] && resolve(process.argv[2]);
@@ -40,6 +41,13 @@ if (!existsSync(join(sourcesDir, 'site.json'))) {
 }
 const specs = readSpecs(specsDir);
 const { site } = specs;
+// Cible du produit : elle oriente l'architecture et la stack (site web, application native ou multiplateforme)
+const platform = site.platform ?? 'web';
+if (!PLATFORMS[platform]) {
+  console.error(`sources/site.json: unknown platform "${platform}" (expected: ${Object.keys(PLATFORMS).join(', ')}).`);
+  process.exit(1);
+}
+const PLATFORM_LABELS = { web: 'site ou application web responsive', mobile: 'application mobile (iOS, Android)', desktop: 'application desktop (macOS, Windows, Linux)' };
 // Lien vers les specs : page de l'écran sur le site statique (site.json → url), sinon l'artifact
 const specsUrl = config.artifacts?.specs || site.artifact || '';
 const siteUrl = site.url ? site.url.replace(/\/?$/, '/') : '';
@@ -72,12 +80,14 @@ const items = (html) => [...html.matchAll(/<li\b[^>]*>([\s\S]*?)<\/li>/gi)].map(
 // Règles : texte et identifiant posé dans les specs (data-rf), s'il y en a un
 const ruleItems = (html) => [...html.matchAll(/<li\b([^>]*)>([\s\S]*?)<\/li>/gi)].map((m) => ({ mark: m[1].match(/\bdata-rf="([^"]+)"/)?.[1] ?? null, text: md(m[2].replace(/^\s*<b\b[^>]*>\d+<\/b>/, '')) }));
 
-// Source MDX (état d'écran, en-tête, section d'index) : le HTML qu'en tire le build des specs (skill ui-specs)
+// Source MDX (état d'écran, en-tête, section d'index) : le HTML qu'en tire le build des specs (skill ui-specs), et
+// les maquettes d'un état
 function fromMdx(featureDir, featureName, file) {
   const where = `${featureName}/${file}`;
   try {
     const doc = parseMdx(readFileSync(join(featureDir, file), 'utf8'), where);
-    return renderMdx(doc, loadFrames(doc, featureDir, where));
+    const frames = loadFrames(doc, featureDir, where);
+    return { html: renderMdx(doc, frames), frames };
   } catch (e) {
     if (!(e instanceof MdxError)) throw e;
     console.error(`${e.message} (fix the specs source, then extract again)`);
@@ -95,7 +105,7 @@ for (const { name, label: featureLabel } of specs.groups) {
   const rules = [];
   const states = [];
   for (const f of files) {
-    const html = f.endsWith('.mdx') ? fromMdx(featureDir, name, f) : readFileSync(join(featureDir, f), 'utf8');
+    const { html, frames } = f.endsWith('.mdx') ? fromMdx(featureDir, name, f) : { html: readFileSync(join(featureDir, f), 'utf8'), frames: [] };
     if (/^\d+-regles/.test(f)) {
       rules.push(...ruleItems(html));
       continue;
@@ -135,7 +145,9 @@ for (const { name, label: featureLabel } of specs.groups) {
     const ols = [...html.matchAll(/<ol\b[^>]*>([\s\S]*?)<\/ol>/gi)];
     const notes = ols.length ? items(ols[ols.length - 1][1]) : [];
     const mobile = html.match(/<p\b[^>]*>\s*<b[^>]*>Mobile<\/b>([\s\S]*?)<\/p>/i)?.[1];
-    states.push({ id: id.toLowerCase(), screen: id.match(/^e\d+/i)[0].toLowerCase(), title, intro: intro && md(intro), from: from && md(from), next: next && md(next), notes, mobile: mobile && md(mobile).replace(/^[\s:]+/, '').replace(/^\(([^)]*)\)\s*:\s*/, '$1. ') });
+    // Maquettes nommées quand elles disent plus que les formats de la cible : tablette, variantes (Jira, Android…)
+    const mockups = frames.some((fr) => fr.variant || fr.size === 'tablet') ? frames.map((fr) => frameName(fr.key) + (fr.label && fr.label.toLowerCase() !== fr.variant ? ` « ${fr.label} »` : '')) : [];
+    states.push({ id: id.toLowerCase(), mockups, screen: id.match(/^e\d+/i)[0].toLowerCase(), title, intro: intro && md(intro), from: from && md(from), next: next && md(next), notes, mobile: mobile && md(mobile).replace(/^[\s:]+/, '').replace(/^\(([^)]*)\)\s*:\s*/, '$1. ') });
   }
   features.push({ name, label: featureLabel, screens: feature.screens ?? {}, status: feature.status ?? {}, rules, states });
 }
@@ -159,6 +171,7 @@ const statusOf = (feature, screen) => {
   return `${STATUS_LABELS[code] ?? code}${note}`;
 };
 let inv = header('inventaire');
+inv += `**Cible du produit** : ${PLATFORM_LABELS[platform]} (formats de maquette : ${PLATFORMS[platform].map(frameName).join(', ')}).\n\n`;
 inv += tracking ? `| Fonctionnalité | Écran | Titre | États | Implémentation | Specs |\n|---|---|---|---|---|---|\n` : `| Fonctionnalité | Écran | Titre | États | Specs |\n|---|---|---|---|---|\n`;
 for (const feature of features) {
   const byScreen = new Map();
@@ -192,6 +205,7 @@ for (const feature of features) {
     out += `##### <a id="${s.id}"></a>${label(s.id)} · ${s.title}\n\n`;
     if (s.intro) out += `${s.intro}\n\n`;
     if (s.from || s.next) out += [s.from && `- **Depuis** ${s.from}`, s.next && `- **Ensuite** ${s.next}`].filter(Boolean).join('\n') + '\n\n';
+    if (s.mockups.length) out += `Maquettes : ${s.mockups.join(', ')}.\n\n`;
     if (s.notes.length) out += `Règles de l'écran :\n\n${s.notes.map((n, i) => `${i + 1}. ${n}`).join('\n')}\n\n`;
     if (s.mobile) out += `**Mobile** : ${s.mobile}\n\n`;
   }

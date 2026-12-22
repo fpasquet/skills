@@ -6,7 +6,7 @@
 
 ### 4.2 Identité visuelle (tokens)
 
-Les tokens sont le contrat entre les maquettes et le code : ils se reprennent tels quels (bloc `@theme` de Tailwind CSS v4).
+Les tokens sont le contrat entre les maquettes et le code : ils se reprennent tels quels (bloc `@theme` de Tailwind CSS v4 ; pour une application native, `tokens.json` de la référence design des specs, au format DTCG).
 
 <!-- include: generated/identite.md -->
 
@@ -14,9 +14,9 @@ Les tokens sont le contrat entre les maquettes et le code : ils se reprennent te
 
 {{Composants récurrents des specs (coquilles, en-têtes, badges d'état, tableaux, panneaux) ; lien vers le Design System s'il existe.}}
 
-### 4.4 Responsive et mobile
+### 4.4 Cible et formats
 
-{{Portée mobile par écran (complète / simplifiée), points de rupture.}}
+{{Cible du produit (site ou application web responsive, application mobile, application desktop : voir l'inventaire) ; formats maquettés et portée par écran (complète / simplifiée) ; points de rupture d'un site, conventions iOS et Android, taille minimale d'une fenêtre.}}
 
 ### 4.5 Accessibilité
 
