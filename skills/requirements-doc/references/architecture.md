@@ -6,7 +6,7 @@ Sommaire : 1. Lire les besoins dans les specs · 2. Les décisions à prendre ·
 
 ## 1. Lire les besoins dans les specs
 
-Partir des règles fonctionnelles (**RF-…**) et des écrans. Chaque besoin technique cite la règle ou l'écran qui le justifie. Signaux fréquents :
+Partir de la **cible du produit**, en tête de `generated/inventaire.md` (site ou application web responsive, application mobile, application desktop), puis des règles fonctionnelles (**RF-…**) et des écrans. Chaque besoin technique cite la règle ou l'écran qui le justifie. Signaux fréquents :
 
 | Ce que disent les specs | Besoin technique |
 |---|---|
@@ -21,6 +21,9 @@ Partir des règles fonctionnelles (**RF-…**) et des écrans. Chaque besoin tec
 | Recherche, filtres, palette de commandes | Index de recherche ou requêtes plein texte |
 | Fichiers, pièces jointes, journaux volumineux | Stockage objet, rétention |
 | Mobile « complet pour le suivi » | Front responsive (ou PWA), notifications push si demandées |
+| Cible application mobile (iOS, Android) | Application native ou multiplateforme, publication sur les stores, notifications push, hors ligne et synchronisation, versions minimales des systèmes |
+| Cible application desktop (macOS, Windows, Linux) | Application native ou web embarquée (Electron, Tauri), signature et distribution, mises à jour, accès aux fichiers locaux |
+| Variantes iOS et Android d'un écran (« Maquettes » d'un état) | Composants propres à chaque système, à prévoir dans la stack et les tests |
 
 Noter aussi les **volumes** (nombre d'utilisateurs, de projets, de tâches par jour), les **contraintes** (souveraineté, RGPD, SSO) et les **compétences de l'équipe**. Ce qu'on ignore se demande (étape 3) au lieu d'être inventé.
 
@@ -34,7 +37,8 @@ Chaque décision structurante devient une entrée **DT-xx**. Liste de contrôle,
 - **Exécution isolée** (si le produit en a) : technologie, durée de vie, quotas, réseau, nettoyage.
 - **Identité** : authentification (OAuth fournisseur, SSO), sessions, autorisations, comptes de service.
 - **Intégrations** : par service externe (mode, limites d'appels, erreurs, renouvellement).
-- **Front** : framework, Tailwind CSS v4 et les tokens des specs (imposés : la parité avec les maquettes en dépend), composants, état côté client, tests.
+- **Front** : framework, Tailwind CSS v4 et les tokens des specs (imposés : la parité avec les maquettes en dépend), composants, état côté client, tests. Pour une application native (SwiftUI, Jetpack Compose, Flutter…), les tokens viennent de `tokens.json` (format DTCG) de la référence design des specs (`site/design-system/`), convertis pour chaque plateforme (Style Dictionary…) ; les maquettes HTML décrivent les écrans, leurs classes ne se recopient pas.
+- **Distribution** (application mobile ou desktop) : stores, signature, canaux de test, mises à jour (forcées ou non), versions minimales des systèmes.
 - **Hébergement** : fournisseur, services managés ou auto-hébergés, régions.
 - **Livraison** : dépôts (monorepo ou non), CI/CD, environnements, IaC.
 - **Exploitation** : observabilité, sauvegardes, astreinte, coûts.

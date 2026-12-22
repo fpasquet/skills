@@ -1,5 +1,12 @@
 # Journal des versions
 
+## 4.2.0 · 22/12/2026
+
+- **Cible du produit** (`ui-specs` 4.5.0, `site.json` → `platform`) : `extract.mjs` l'écrit en tête de `inventaire.md`, avec ses formats de maquette (site ou application web responsive, application mobile, application desktop). Une cible inconnue arrête l'extraction.
+- Un état qui a une maquette tablette ou des variantes (Jira, iOS et Android…) les liste dans `feature-<nom>.md` (« Maquettes : mobile « iOS », mobile (android) »).
+- `scripts/mdx.mjs`, recopié de `fpasquet/screenspec` : format tablette (`<id>/tablet.html`) et formats permis par la cible.
+- `architecture.md` : la cible oriente l'architecture et la stack (application native ou multiplateforme, distribution, hors ligne), et une application native reprend les tokens par `tokens.json` (DTCG). Gabarit `40-interface.md` : « 4.4 Cible et formats ».
+
 ## 4.1.1 · 21/12/2026
 
 - `scripts/mdx.mjs`, recopié de `fpasquet/screenspec` (`ui-specs` 4.2.0) : en-tête à jour (seules les sections libres s'écrivent encore en HTML ; le statut d'implémentation vit dans `feature.json`) et message dédié quand `status` ou `note` figure dans le frontmatter d'un état, déjà refusé. L'extraction ne change pas.

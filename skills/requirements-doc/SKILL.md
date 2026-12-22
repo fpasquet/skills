@@ -13,7 +13,7 @@ description: >
   dans le code ou calculateur, même sans prononcer le mot « cahier des charges ».
 metadata:
   author: fpasquet
-  version: "4.1.1"
+  version: "4.2.0"
 ---
 
 # Cahier des charges à partir des specs
@@ -86,7 +86,7 @@ Rien de technique ne s'écrit comme décidé sans validation : une recommandatio
 - **Le modèle principal rédige** :
   - `10-presentation.md` ;
   - `20-utilisateurs.md` (matrice des rôles depuis les RF) ;
-  - `40-interface.md` (principes, composants, mobile, accessibilité ; les tokens sont générés) ;
+  - `40-interface.md` (principes, composants, cible et formats, accessibilité ; les tokens sont générés) ;
   - `50-exigences-non-fonctionnelles.md` (chiffrées, en reprenant d'abord les valeurs des specs).
 
 ## Étape 4 · Risques et décisions
