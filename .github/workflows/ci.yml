@@ -41,7 +41,13 @@ jobs:
         run: |
           set -euo pipefail
 
-          expected=$(find skills -name SKILL.md -type f | wc -l | tr -d ' ')
+          # Le dépôt n'héberge plus de skill (voir le README) : sans SKILL.md, rien à découvrir
+          expected=0
+          if [ -d skills ]; then expected=$(find skills -name SKILL.md -type f | wc -l | tr -d ' '); fi
+          if [ "$expected" -eq 0 ]; then
+            echo "Aucun skill dans le dépôt : rien à découvrir."
+            exit 0
+          fi
           output=$(npx -y skills@1 add . --list 2>&1 \
             | sed -e 's/\x1b\[[0-9;?]*[a-zA-Z]//g')
           found=$(grep -oE 'Found [0-9]+ skill' <<<"$output" | grep -oE '[0-9]+' | head -1 || true)
